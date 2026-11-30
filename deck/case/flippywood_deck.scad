@@ -406,3 +406,22 @@ else if(part == "btn_back") print_round(bk_c, bk_d);
 else if(part == "btn_mode") print_mode();
 else if(part == "bezel") print_bezel();
 else if(part == "fit_test") print_fit_test();
+// Pieces en place, sans couleur, pour le prototype 3D interactif (deck/tools/make_prototype.py)
+else if(part == "proto_front") front_shell();
+else if(part == "proto_back") back_shell();
+else if(part == "proto_bezel") bezel_inlay();
+else if(part == "proto_carrier") carrier();
+else if(part == "proto_dpad") dpad_cap();
+else if(part == "proto_ok") round_cap(ok_c, ok_d);
+else if(part == "proto_back_btn") round_cap(bk_c, bk_d);
+else if(part == "proto_mode") mode_cap();
+else if(part == "proto_stripes") translate([0, 0, 0.1]) depth(0.05, 0.6) logo_stripes2d();
+else if(part == "proto_logo") translate([0, 0, 0.1]) depth(0.05, 0.6) logo_text2d();
+else if(part == "proto_glass") depth(front_t + 0.05, d_pcb_f) translate(aa_c) rrect([aa_w + 6, aa_h + 4], 0.5);
+else if(part == "proto_pcb") depth(d_pcb_f, d_pcb_b) translate(pcb_c) square([pcb_w, pcb_h], center = true);
+else if(part == "proto_switches") {
+    for(s = switches) switch_visual(s);
+    translate([mode_x_bracket + 2, mode_y - 3, -mode_dc - 3]) cube([3.5, 6, 6]);
+}
+else if(part == "proto_esp") depth(D - back_t - 2, D - back_t - 1) translate([0, esp_y0 + esp[1] / 2]) square(esp, center = true);
+else if(part == "proto_usb") translate([-4.5, esp_y0 - 0.8, -(usb_d + 1.6)]) cube([9, 7.5, 3.2]);

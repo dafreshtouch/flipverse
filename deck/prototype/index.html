@@ -1,0 +1,463 @@
+<meta charset="utf-8">
+<title>Flippywood Deck 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=VT323&display=swap">
+<style>
+/* VOICE everyday: a maker showing a prototype on a workbench
+   IDEA a product turntable: the printed case lit in a dark studio, alive, buttons you can press
+   PICTURE the 3D case itself, its screen running the real Flippywood apps
+   COLOUR graphite studio ground, beige plastic, Flipper orange accent, phosphor green for live states
+   TYPE Inter Tight 700 + Inter, VT323 on the case screen
+   LAYOUT laptop: title strip, stage filling the screen, controls bar below; phone: same order, stage ~60% */
+:root{color-scheme:dark;--bg:#151719;--bg2:#24282c;--ink:#efe9dc;--dim:#a8a297;--line:#34393e;--accent:#ff7a1a;--live:#6cff3c;--panel:#1c1f22}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(120% 90% at 50% 38%,var(--bg2),var(--bg) 70%);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:6px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+h1{font:700 clamp(24px,3.2vw,34px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0}
+h1 span{color:var(--accent)}
+.sub{margin:4px 0 0;color:var(--dim);font-size:14px}
+.state{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--dim);white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--live);box-shadow:0 0 8px var(--live)}
+.dot.off{background:#555;box-shadow:none}
+.stage{position:relative;touch-action:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none}
+.stage img{position:absolute;inset:0;margin:auto;max-height:100%;max-width:100%;object-fit:contain}
+.msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--dim);font-size:15px;text-align:center;padding:0 16px}
+.tip{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(20,22,24,.78);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--dim);white-space:nowrap;pointer-events:none;transition:opacity .4s}
+.dock{border-top:1px solid var(--line);background:rgba(18,20,22,.86);padding-top:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));display:grid;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.apps button,.seg button,.btn{font:500 14px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:40px;cursor:pointer}
+.apps button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#1a0d00;font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:#30353a}
+button:hover{border-color:#5a6168}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label.ex{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--dim)}
+input[type=range]{accent-color:var(--accent);width:150px}
+.keys{margin:0;font-size:13px;color:var(--dim)}
+.keys b{color:var(--ink);font-weight:600}
+.spacer{flex:1}
+@media(max-width:600px){.apps button{padding:7px 9px;font-size:13px;min-height:36px}.tip{font-size:12px}input[type=range]{width:110px}.keys{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.tip{transition:none}}
+</style>
+
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>Flippywood <span>Deck</span></h1>
+      <p class="sub">Prototype 3D du boîtier grand écran, avec les vraies apps compilées</p>
+    </div>
+    <div class="state"><span class="dot" id="dot"></span><span id="stateText">Chargement</span></div>
+  </header>
+
+  <main class="stage" id="stage">
+    <canvas id="gl" tabindex="0" aria-label="Boîtier Flippywood Deck en 3D. Glisser pour tourner, cliquer sur les boutons du boîtier pour piloter l'app."></canvas>
+    <p class="msg" id="msg">Chargement du boîtier…</p>
+    <div class="tip" id="tip">Glisse pour tourner · clique la croix, OK, Retour et MODE</div>
+  </main>
+
+  <section class="dock">
+    <div class="row apps" role="tablist" id="apps"></div>
+    <div class="row">
+      <div class="seg" id="views">
+        <button data-view="front" aria-pressed="true">Face</button>
+        <button data-view="three">3/4</button>
+        <button data-view="back">Dos</button>
+      </div>
+      <label class="ex" for="explode">Éclaté <input id="explode" type="range" min="0" max="100" value="0"></label>
+      <span class="spacer"></span>
+      <button class="btn" id="sound" aria-pressed="false">Son : coupé</button>
+    </div>
+    <p class="keys"><b>Croix, OK, Retour</b> : comme sur le Flipper · <b>MODE</b> (bouton orange sur le côté droit) : couleurs · <b>MODE + haut/bas</b> : luminosité · <b>MODE + gauche/droite</b> : style des pixels · Clavier : flèches, Entrée, Échap, M</p>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+
+/* ---------- Apps (WebAssembly de l'emulateur) ---------- */
+const APPS = [
+  {id: 'flippywood_docking', label: 'Docking', title: 'DOCKING'},
+  {id: 'flippywood', label: 'Flippywood', title: 'FLIPPYWOOD'},
+  {id: 'flippywood_space', label: 'Space & Clock', title: 'SPACE & CLOCK'},
+  {id: 'flippywood_savers', label: 'Screensavers', title: 'SCREENSAVERS'},
+  {id: 'flippywood_marine', label: 'Marine', title: 'MARINE'},
+  {id: 'flippywood_toolbox', label: 'Toolbox', title: 'TOOLBOX'},
+];
+const DEFAULT_PAL = {DOCKING: 0, FLIPPYWOOD: 0, 'SPACE & CLOCK': 0, SCREENSAVERS: 1, MARINE: 3, TOOLBOX: 2};
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('fw-deck3d-' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('fw-deck3d-' + k, JSON.stringify(v)); } catch (e) {} },
+};
+
+// Carte SD en memoire. settings.bin pre-rempli : son, theme Dark, Brussels, Big screen ON
+const sd = new Map();
+const settings = new Uint8Array([4, 0, 0x48, 0x48, 30, 0, 1, 1, 5, 5, 0, 25, 1, 0, 0, 0]);
+sd.set('/ext/apps_data/flippywood/settings.bin', settings);
+const saved = store.get('sd', null);
+if (saved) for (const [k, v] of Object.entries(saved)) sd.set(k, Uint8Array.from(v));
+const sdSave = () => store.set('sd', Object.fromEntries([...sd].map(([k, v]) => [k, [...v]])));
+
+let audio = null, osc = null, gain = null, soundOn = false;
+function tone(freq, vol) {
+  if (!soundOn || !audio) return;
+  const t = audio.currentTime;
+  if (freq > 0 && vol > 0) { osc.frequency.setValueAtTime(freq, t); gain.gain.setTargetAtTime(0.06 * vol, t, 0.005); }
+  else gain.gain.setTargetAtTime(0, t, 0.005);
+}
+$('sound').onclick = () => {
+  soundOn = !soundOn;
+  try {
+    if (soundOn && !audio) {
+      audio = new AudioContext(); osc = audio.createOscillator(); gain = audio.createGain();
+      osc.type = 'square'; gain.gain.value = 0; osc.connect(gain).connect(audio.destination); osc.start();
+    }
+    if (audio && audio.state === 'suspended') audio.resume();
+  } catch (e) { soundOn = false; }
+  if (!soundOn) tone(0, 0);
+  $('sound').textContent = soundOn ? 'Son : actif' : 'Son : coupé';
+  $('sound').setAttribute('aria-pressed', soundOn);
+};
+
+async function instantiate(app) {
+  let mem = null;
+  const str = p => { const u = new Uint8Array(mem.buffer); let e = p; while (u[e]) e++; return new TextDecoder().decode(u.subarray(p, e)); };
+  const host = {
+    tone, notify: ev => { if (ev === 3) shake = 1; },
+    random: () => (Math.random() * 4294967296) >>> 0,
+    file_size: p => { const f = sd.get(str(p)); return f ? f.length : -1; },
+    file_read: (p, buf, size) => { const f = sd.get(str(p)); if (!f) return 0; const n = Math.min(size, f.length); new Uint8Array(mem.buffer, buf, n).set(f.subarray(0, n)); return n; },
+    file_write: (p, data, size) => { sd.set(str(p), new Uint8Array(mem.buffer, data, size).slice()); sdSave(); return size; },
+  };
+  const wasi = new Proxy({ fd_write: () => 0, fd_close: () => 0, fd_seek: () => 70, proc_exit: c => { throw new Error('exit ' + c); } }, { get: (t, k) => t[k] || (() => 52) });
+  const bytes = await (await fetch('apps/' + app.id + '.wasm')).arrayBuffer();
+  const { instance } = await WebAssembly.instantiate(bytes, { host, wasi_snapshot_preview1: wasi });
+  mem = instance.exports.memory;
+  instance.exports._initialize();
+  return { x: instance.exports, mem };
+}
+
+/* ---------- Ecran du boitier : meme rendu que deck/firmware/src/main.cpp ---------- */
+const PAL = [['PHOSPHOR', 0x6cff3c, 0x031203], ['AMBER', 0xffb020, 0x160a00], ['FLIPPER', 0xff8c1a, 0x1a0c00], ['ICE', 0x7fe3ff, 0x02121a], ['PAPER', 0xe6e0cc, 0x1c1a16], ['SYNTH', 0xff5ad2, 0x12001c]];
+const STYLES = ['FLAT PIXELS', 'SCANLINES', 'LCD DOTS'];
+const BRIGHT = [255, 190, 130, 80, 40];
+const S = 3, X0 = 48, Y0 = 64, K = 2;
+const rgb = c => [(c >> 16) & 255, (c >> 8) & 255, c & 255];
+const mix = (a, b, t) => rgb(a).map((v, i) => (v * t + rgb(b)[i] * (256 - t)) >> 8);
+const css = a => `rgb(${a[0]},${a[1]},${a[2]})`;
+let pal = 0, style = store.get('style', 1), bright = store.get('bright', 0);
+const pat = { lit: [], ink: [] };
+function buildPatterns() {
+  const [, lit, ink] = PAL[pal];
+  for (let r = 0; r < S; r++) for (let c = 0; c < S; c++) {
+    const edge = r === S - 1 || (style === 2 && c === S - 1);
+    let a = rgb(lit), b = rgb(ink);
+    if (style === 1 && edge) a = mix(lit, ink, 150);
+    if (style === 2 && edge) { a = mix(lit, ink, 90); b = mix(lit, ink, 12); }
+    pat.lit[r * S + c] = a; pat.ink[r * S + c] = b;
+  }
+}
+
+const scr = document.createElement('canvas'); scr.width = 480 * K; scr.height = 320 * K;
+const sc = scr.getContext('2d');
+const fbc = document.createElement('canvas'); fbc.width = 128 * S; fbc.height = 64 * S;
+const fx = fbc.getContext('2d'); const fimg = fx.createImageData(128 * S, 64 * S);
+const mini = document.createElement('canvas'); mini.width = 128; mini.height = 64;
+const mx = mini.getContext('2d', { willReadFrequently: true });
+
+function blit(bit) { // bit(x, y) : 1 = pixel noir du Flipper (encre)
+  const d = fimg.data, W = 128 * S;
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 128; x++) {
+    const p = bit(x, y) ? pat.ink : pat.lit;
+    for (let r = 0; r < S; r++) for (let c = 0; c < S; c++) {
+      const o = ((y * S + r) * W + x * S + c) * 4, q = p[r * S + c];
+      d[o] = q[0]; d[o + 1] = q[1]; d[o + 2] = q[2]; d[o + 3] = 255;
+    }
+  }
+  fx.putImageData(fimg, 0, 0);
+  sc.imageSmoothingEnabled = false;
+  sc.drawImage(fbc, X0 * K, Y0 * K, 128 * S * K, 64 * S * K);
+}
+
+// Ecrans du boitier sans app : dessines en 1 bit, comme sur le Flipper, puis agrandis
+function station(cx, cy) {
+  mx.fillStyle = '#fff'; mx.fillRect(cx - 29, cy, 59, 1);
+  for (const px of [-29, -18, 9, 20]) {
+    mx.fillStyle = '#fff'; mx.fillRect(cx + px, cy - 8, 9, 6); mx.fillRect(cx + px, cy + 3, 9, 6);
+    mx.fillStyle = '#000'; for (let k = 2; k < 9; k += 3) { mx.fillRect(cx + px + k, cy - 8, 1, 6); mx.fillRect(cx + px + k, cy + 3, 1, 6); }
+  }
+  mx.fillStyle = '#fff'; mx.fillRect(cx - 7, cy - 2, 15, 5); mx.fillRect(cx - 2, cy - 6, 5, 13);
+  mx.fillStyle = '#000'; mx.fillRect(cx - 1, cy - 1, 3, 3);
+}
+function miniScreen(kind, step) {
+  mx.fillStyle = '#000'; mx.fillRect(0, 0, 128, 64);
+  mx.fillStyle = '#fff'; mx.textBaseline = 'top'; mx.textAlign = 'center';
+  if (kind === 'idle') {
+    station(64, 11);
+    mx.font = '20px VT323'; mx.fillText('FLIPPYWOOD', 64, 21);
+    mx.font = '10px VT323'; mx.fillText('APP CLOSED - PRESS OK' + (step & 1 ? '_' : ' '), 64, 42);
+    mx.fillText('Menu > Big screen: ON', 64, 53);
+  } else {
+    mx.textAlign = 'left'; mx.font = '20px VT323'; mx.fillText('DOCKING' + '.'.repeat(step % 4), 4, 2);
+    station(64, 31);
+    mx.strokeStyle = '#fff'; mx.lineWidth = 1;
+    for (let r = 0; r < 3; r++) { mx.beginPath(); mx.arc(64, 190, 136 - r, 0, Math.PI * 2); mx.stroke(); }
+  }
+  const px = mx.getImageData(0, 0, 128, 64).data;
+  blit((x, y) => px[(y * 128 + x) * 4] < 128);
+}
+
+let toast = '', toastUntil = 0;
+function chrome(status, live) {
+  const [, lit] = PAL[pal], dim = mix(lit, 0, 96);
+  sc.fillStyle = '#000'; sc.fillRect(0, 0, scr.width, scr.height);
+  sc.textBaseline = 'top'; sc.font = `${30 * K / 2}px VT323`;
+  sc.fillStyle = css(rgb(lit)); sc.fillText('FLIPPYWOOD', X0 * K, 20 * K);
+  sc.fillStyle = '#ff8c1a';
+  const sx = (X0 + 104) * K;
+  for (let i = 0; i < 4; i++) { const x = sx + i * 8 * K; sc.beginPath(); sc.moveTo(x + 5 * K, 22 * K); sc.lineTo(x + 8 * K, 22 * K); sc.lineTo(x + 3 * K, 36 * K); sc.lineTo(x, 36 * K); sc.fill(); }
+  sc.textAlign = 'right'; sc.fillStyle = css(live ? rgb(lit) : dim);
+  sc.fillText(status, (X0 + 384 - 20) * K, 20 * K); sc.textAlign = 'left';
+  sc.beginPath(); sc.arc((X0 + 384 - 6) * K, 29 * K, 6 * K, 0, Math.PI * 2);
+  if (live) { sc.fillStyle = css(rgb(lit)); sc.fill(); } else { sc.strokeStyle = css(dim); sc.lineWidth = K; sc.stroke(); }
+  sc.strokeStyle = css(dim); sc.lineWidth = K; sc.beginPath();
+  sc.roundRect ? sc.roundRect((X0 - 5) * K, (Y0 - 5) * K, 394 * K, 202 * K, 5 * K) : sc.rect((X0 - 5) * K, (Y0 - 5) * K, 394 * K, 202 * K);
+  sc.stroke();
+  const foot = performance.now() < toastUntil ? toast : live ? '' : 'MODE: colors   MODE+UP/DOWN: light   MODE+L/R: style';
+  if (foot) { sc.textAlign = 'center'; sc.font = `${22 * K / 2}px VT323`; sc.fillStyle = css(performance.now() < toastUntil ? rgb(lit) : dim); sc.fillText(foot, 240 * K, 284 * K); sc.textAlign = 'left'; }
+}
+
+/* ---------- Etat : app en cours, amarrage, touches ---------- */
+let cur = null, tickMs = 0, dockingUntil = 0, step = 0, dirty = true, shake = 0;
+const palKey = () => 'pal-' + (cur ? cur.title : '');
+function loadPalette() { pal = store.get(palKey(), cur ? (DEFAULT_PAL[cur.title] ?? 2) : 0) % PAL.length; buildPatterns(); dirty = true; }
+
+function setClock() { const d = new Date(); cur.inst.x.emu_set_clock(tickMs, d.getFullYear(), d.getMonth() + 1, d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds()); }
+
+async function select(app) {
+  if (app === cur) return;
+  releaseAll();
+  if (cur && cur.inst) cur.inst.x.emu_stop();
+  cur = app;
+  document.querySelectorAll('#apps button').forEach(b => b.setAttribute('aria-selected', b.dataset.id === app.id));
+  try {
+    if (!app.inst) app.inst = await instantiate(app);
+  } catch (e) { $('stateText').textContent = 'App indisponible'; return; }
+  setClock(); app.inst.x.emu_start();
+  dockingUntil = performance.now() + 900; loadPalette();
+  store.set('app', app.id);
+}
+
+const TYPES = { press: 0, release: 1, short: 2, long: 3, repeat: 4 };
+function send(key, type) {
+  if (!cur || !cur.inst) return;
+  setClock();
+  const x = cur.inst.x;
+  if (!x.emu_running()) { if (key === 4 && type === TYPES.short) { x.emu_start(); dockingUntil = performance.now() + 900; } dirty = true; return; }
+  x.emu_input(key, type); dirty = true;
+}
+
+let modeDown = false, modeUsed = false;
+function showToast(t) { toast = t; toastUntil = performance.now() + 1500; dirty = true; }
+function deckSetting(key) {
+  if (key === 0 || key === 1) { bright = Math.max(0, Math.min(BRIGHT.length - 1, bright + (key === 0 ? -1 : 1))); store.set('bright', bright); showToast(`BRIGHTNESS ${Math.round(BRIGHT[bright] * 100 / 255)}%`); }
+  else if (key === 2 || key === 3) { style = (style + (key === 2 ? 1 : 2)) % 3; store.set('style', style); buildPatterns(); showToast('STYLE: ' + STYLES[style]); }
+  else if (key === -1) { pal = (pal + 1) % PAL.length; store.set(palKey(), pal); buildPatterns(); showToast('COLORS: ' + PAL[pal][0]); }
+}
+
+// Memes temps que le Flipper : appui long a 300 ms, puis repetition toutes les 150 ms
+const held = new Map();
+function press(key) {
+  if (held.has(key)) return;
+  const h = { long: false, timer: null, count: 0, captured: false };
+  held.set(key, h); pressVisual(key, true);
+  if (key === -1) { modeDown = true; modeUsed = false; return; }
+  if (modeDown) { h.captured = true; modeUsed = true; deckSetting(key); return; }
+  send(key, TYPES.press);
+  h.timer = setInterval(() => { h.count++; if (h.count === 2) { h.long = true; send(key, TYPES.long); } else if (h.count > 2) send(key, TYPES.repeat); }, 150);
+}
+function release(key) {
+  const h = held.get(key); if (!h) return;
+  clearInterval(h.timer); held.delete(key); pressVisual(key, held.has(key));
+  if (key === -1) { if (!modeUsed) deckSetting(-1); modeDown = false; return; }
+  if (h.captured) return;
+  if (!h.long) send(key, TYPES.short);
+  send(key, TYPES.release);
+}
+function releaseAll() { [...held.keys()].forEach(release); }
+
+const KEYMAP = { ArrowUp: 0, ArrowDown: 1, ArrowRight: 2, ArrowLeft: 3, Enter: 4, ' ': 4, Escape: 5, Backspace: 5, m: -1, M: -1 };
+addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey || (e.target && e.target.tagName === 'INPUT')) return; const k = KEYMAP[e.key]; if (k === undefined) return; e.preventDefault(); if (!e.repeat) press(k); });
+addEventListener('keyup', e => { const k = KEYMAP[e.key]; if (k !== undefined) release(k); });
+addEventListener('blur', releaseAll);
+
+/* ---------- Scene 3D ---------- */
+const canvas = $('gl'), stage = $('stage');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
+catch (e) {
+  $('msg').hidden = true; $('tip').hidden = true;
+  const img = new Image(); img.src = 'deck_front.png'; img.alt = 'Rendu du boîtier Flippywood Deck, vu de face'; stage.append(img);
+}
+if (renderer) {
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(28, 1, 1, 3000);
+const controls = new THREE.OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.enablePan = false; controls.minDistance = 120; controls.maxDistance = 900;
+const TARGET = new THREE.Vector3(0, 58, -12);
+controls.target.copy(TARGET);
+
+scene.add(new THREE.HemisphereLight(0xfff4e6, 0x1c2024, 0.7));
+const key = new THREE.DirectionalLight(0xffffff, 0.85); key.position.set(120, 220, 260); scene.add(key);
+const rim = new THREE.DirectionalLight(0xa9bcff, 0.4); rim.position.set(-260, 40, -120); scene.add(rim);
+const fill = new THREE.DirectionalLight(0xffe2c4, 0.22); fill.position.set(-120, -60, 200); scene.add(fill);
+
+const device = new THREE.Group(); scene.add(device);
+const COLORS = {
+  front: [0xe3dccb, 0.62, 0], back: [0xd2c9b6, 0.66, 0], bezel: [0x121212, 0.35, 0], carrier: [0x2d6b39, 0.5, 0],
+  dpad: [0x2b2b2b, 0.48, 0], ok: [0xff7a1a, 0.42, 0], back_btn: [0x1f1f1f, 0.45, 0], mode: [0xff7a1a, 0.42, 0],
+  stripes: [0xff7a1a, 0.5, 0], logo: [0x3a3a3a, 0.6, 0], glass: [0x0c0f0d, 0.2, 0], pcb: [0x1d4f8a, 0.55, 0],
+  switches: [0x222222, 0.5, 0], esp: [0x202428, 0.5, 0], usb: [0xc8c8c8, 0.3, 0.8],
+};
+// Decalages de la vue eclatee, comme assembly(1) dans flippywood_deck.scad
+const EXPLODE = { bezel: [0, 0, 6], glass: [0, 0, -8], pcb: [0, 0, -8], screen: [0, 0, -8], carrier: [0, 0, -22], switches: [0, 0, -22],
+  dpad: [0, 0, 14], ok: [0, 0, 14], back_btn: [0, 0, 14], mode: [12, 0, 0], back: [0, 0, -40], esp: [0, 0, -40], usb: [0, 0, -40] };
+const parts = {};
+const PRESS = { 0: 'dpad', 1: 'dpad', 2: 'dpad', 3: 'dpad', 4: 'ok', 5: 'back_btn', [-1]: 'mode' };
+
+const tex = new THREE.CanvasTexture(scr);
+tex.encoding = THREE.sRGBEncoding; tex.magFilter = THREE.NearestFilter; tex.anisotropy = 4;
+const screenMat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
+const screen = new THREE.Mesh(new THREE.PlaneGeometry(73.44, 48.96), screenMat);
+screen.position.set(0, 83.85, -1.98); screen.userData.base = screen.position.clone();
+device.add(screen); parts.screen = screen;
+
+new THREE.GLTFLoader().load('deck.gltf.json', gltf => {
+  gltf.scene.traverse(o => {
+    if (!o.isMesh || !COLORS[o.name]) return;
+    const [c, r, m] = COLORS[o.name];
+    // Couleurs donnees en sRGB, eclairage calcule en lineaire
+    o.material = new THREE.MeshStandardMaterial({ color: new THREE.Color(c).convertSRGBToLinear(), roughness: r, metalness: m });
+    parts[o.name] = o;
+  });
+  for (const name of Object.keys(parts)) parts[name].userData.base = parts[name].position.clone();
+  device.add(gltf.scene);
+  $('msg').hidden = true;
+  setView('front', false);
+  applyExplode();
+}, undefined, () => { $('msg').textContent = 'Le boîtier n’a pas pu se charger.'; });
+
+function pressVisual(k, down) {
+  const p = parts[PRESS[k]]; if (!p) return;
+  p.userData.press = down ? 1 : 0;
+}
+let explode = 0;
+function applyExplode() {
+  for (const [name, o] of Object.entries(parts)) {
+    const b = o.userData.base; if (!b) continue;
+    const e = EXPLODE[name] || [0, 0, 0], pr = o.userData.press || 0;
+    o.position.set(b.x + e[0] * explode - (name === 'mode' ? 0.7 * pr : 0), b.y + e[1] * explode, b.z + e[2] * explode - (name === 'mode' ? 0 : 0.8 * pr));
+  }
+}
+$('explode').oninput = e => { explode = e.target.value / 100; applyExplode(); };
+
+// Vues : la camera recule assez pour que le boitier tienne dans le cadre
+const VIEWS = { front: [0, 0, 1], three: [0.62, 0.38, 0.69], back: [-0.25, 0.25, -0.94] };
+let fly = null;
+function fitDistance() {
+  const a = camera.aspect, t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  return Math.max(62 / t, 62 / (t * a)) * 1.12;
+}
+function setView(name, animate = true) {
+  document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === name));
+  const dir = new THREE.Vector3(...VIEWS[name]).normalize();
+  const to = TARGET.clone().add(dir.multiplyScalar(fitDistance()));
+  if (!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { camera.position.copy(to); controls.update(); return; }
+  fly = { from: camera.position.clone(), to, t: 0 };
+}
+document.querySelectorAll('#views button').forEach(b => b.onclick = () => setView(b.dataset.view));
+
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / Math.max(h, 1); camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage); resize();
+camera.position.set(0, 58, 330);
+
+// Boutons du boitier : on les touche dans la scene
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let pointerKey = null;
+canvas.addEventListener('pointerdown', e => {
+  const r = canvas.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const targets = ['dpad', 'ok', 'back_btn', 'mode'].map(n => parts[n]).filter(Boolean);
+  const hit = ray.intersectObjects(targets, false)[0];
+  if (!hit) return;
+  let k;
+  if (hit.object.name === 'dpad') {
+    const dx = hit.point.x + 31, dy = hit.point.y - 24;
+    k = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 3) : (dy > 0 ? 0 : 1);
+  } else k = { ok: 4, back_btn: 5, mode: -1 }[hit.object.name];
+  // Un bouton touche : la camera ne tourne pas
+  e.stopImmediatePropagation(); e.preventDefault();
+  controls.enabled = false; pointerKey = k; press(k);
+  canvas.setPointerCapture(e.pointerId);
+  $('tip').style.opacity = 0;
+}, { capture: true });
+const up = () => { if (pointerKey !== null) { release(pointerKey); pointerKey = null; } controls.enabled = true; };
+canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+controls.addEventListener('start', () => { $('tip').style.opacity = 0; fly = null; });
+
+/* ---------- Boucle : 20 ticks par seconde pour l'app, rendu a chaque image ---------- */
+let last = performance.now(), acc = 0, animAt = 0;
+function frame(now) {
+  if (cur && cur.inst) {
+    acc += now - last;
+    let n = 0;
+    while (acc >= 50 && n < 8) { tickMs += 50; setClock(); cur.inst.x.emu_tick(); acc -= 50; n++; dirty = true; }
+    if (acc > 400) acc = 0;
+    const running = cur.inst.x.emu_running(), docking = now < dockingUntil;
+    if (now - animAt > (docking ? 200 : 500)) { animAt = now; step++; if (!running || docking) dirty = true; }
+    if (dirty || now < toastUntil + 100) {
+      chrome(docking ? 'DOCKING' : running ? cur.title : 'NO LINK', running && !docking);
+      if (docking) miniScreen('docking', step);
+      else if (!running) miniScreen('idle', step);
+      else { const fb = new Uint8Array(cur.inst.mem.buffer, cur.inst.x.emu_draw(), 1024); blit((x, y) => (fb[(y >> 3) * 128 + x] >> (y & 7)) & 1); }
+      tex.needsUpdate = true; dirty = false;
+    }
+    $('dot').className = 'dot' + (running ? '' : ' off');
+    $('stateText').textContent = running ? (docking ? 'Amarrage…' : cur.label + ' en marche') : 'App fermée · OK pour relancer';
+  }
+  last = now;
+  screenMat.color.setScalar(BRIGHT[bright] / 255);
+  if (fly) { fly.t = Math.min(1, fly.t + 0.06); const e = 1 - (1 - fly.t) ** 3; camera.position.lerpVectors(fly.from, fly.to, e); if (fly.t >= 1) fly = null; }
+  if (shake > 0) { device.position.x = Math.sin(now / 12) * 0.8 * shake; shake = Math.max(0, shake - 0.05); } else device.position.x = 0;
+  applyExplode();
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- Demarrage ---------- */
+$('apps').innerHTML = APPS.map(a => `<button role="tab" data-id="${a.id}" aria-selected="false">${a.label}</button>`).join('');
+document.querySelectorAll('#apps button').forEach(b => b.onclick = () => select(APPS.find(a => a.id === b.dataset.id)));
+buildPatterns();
+const first = APPS.find(a => a.id === store.get('app', '')) || APPS[0];
+(document.fonts ? document.fonts.load('20px VT323').catch(() => {}) : Promise.resolve()).then(() => select(first));
+requestAnimationFrame(frame);
+}
+}
+</script>

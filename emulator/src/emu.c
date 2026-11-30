@@ -38,6 +38,7 @@ EMU_EXPORT(emu_stop) void emu_stop(void) {
     Platform* p = emu_platform;
     if(!p) return;
     hh_beep_stop(&p->app);
+    if(p->deck) deck_stop(p->deck);
     settings_save(&p->app);
     notification_message(p->notifications, &sequence_reset_rgb);
     notification_message(p->notifications, &sequence_display_backlight_enforce_auto);
@@ -55,6 +56,7 @@ EMU_EXPORT(emu_tick) void emu_tick(void) {
     if(!p) return;
     if(p->speaker && furi_get_tick() >= p->beep_until) hh_beep_stop(&p->app);
     hh_tick(&p->app);
+    deck_sync(p); // grand ecran : le boitier de deck_stub.c est toujours branche
 }
 
 /* One input event; returns 0 when the app has exited */
