@@ -1,10 +1,10 @@
 name: Weekly data update
 
 # Chaque lundi : telecharge les elements orbitaux (TLE) a jour, les enregistre dans le depot,
-# recompile les apps et publie une "release" avec les .fap et le fichier tle.txt.
-# Liens stables vers la derniere version :
-#   https://github.com/<compte>/<depot>/releases/latest/download/tle.txt
-#   https://github.com/<compte>/<depot>/releases/latest/download/flippywood_space.fap
+# recompile les apps et remet a jour la release "data" (pre-release, distincte des versions
+# vX.Y.Z) avec les .fap et le fichier tle.txt. Liens stables :
+#   https://github.com/dafreshtouch/flippywood/releases/download/data/tle.txt
+#   https://github.com/dafreshtouch/flippywood/releases/download/data/flippywood_space.fap
 
 on:
   schedule:
@@ -45,13 +45,13 @@ jobs:
           sdk-channel: release
           sdk-index-url: https://up.momentum-fw.dev/firmware/directory.json
 
-      - name: Publish release
+      - name: Publish data release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="data-$(date -u +%Y%m%d)"
-          gh release delete "$tag" --yes --cleanup-tag 2>/dev/null || true
-          gh release create "$tag" dist/*.fap data/tle.txt \
-            --title "Weekly build $(date -u +%Y-%m-%d)" \
-            --notes "Automatic weekly build with fresh satellite data (TLE). Copy the .fap files to SD Card/apps/, or only tle.txt to SD Card/apps_data/flippywood/." \
-            --latest
+          gh release delete data --yes --cleanup-tag 2>/dev/null || true
+          gh release create data dist/*.fap data/tle.txt \
+            --title "Weekly data $(date -u +%Y-%m-%d)" \
+            --notes "Fresh satellite data (TLE) and apps rebuilt with it, every Monday. Copy tle.txt to SD Card/apps_data/flippywood/, or the .fap files to SD Card/apps/. Versioned releases are the vX.Y.Z ones." \
+            --prerelease \
+            --latest=false

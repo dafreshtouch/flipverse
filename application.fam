@@ -1,5 +1,9 @@
-# Trois apps qui partagent le moteur (main.c, core.c, gfx.c, zones.c) et les reglages
-# (apps_data/flippywood/settings.bin : son, theme, ville). Chacune reste legere en memoire.
+# Flippywood : cinq apps Flipper Zero qui partagent le moteur (src/main.c, core.c, gfx.c,
+# zones.c) et les reglages (apps_data/flippywood/settings.bin : son, theme, ville).
+# Chacune reste legere en memoire.
+#
+# Version : une seule pour tout le projet, dans le fichier VERSION (x.y.z).
+# fap_version reprend x.y ; ne pas la modifier a la main : python3 tools/version.py bump ...
 
 App(
     appid="flippywood",
@@ -11,7 +15,7 @@ App(
     stack_size=4 * 1024,
     fap_category="Tools",
     fap_icon="icons/icon.png",
-    fap_version="0.8",
+    fap_version="0.9",
     fap_author="dafreshtouch",
     fap_description="Fake movie screens, retro boot sequences and a shortwave radio encyclopedia with schedules",
 )
@@ -26,7 +30,7 @@ App(
     stack_size=4 * 1024,
     fap_category="Tools",
     fap_icon="icons/icon_savers.png",
-    fap_version="0.8",
+    fap_version="0.9",
     fap_author="dafreshtouch",
     fap_description="Retro, demoscene and space screensavers: starfield, fire, plasma, rocket launch, hyperspace, docking",
 )
@@ -52,7 +56,7 @@ App(
     stack_size=4 * 1024,
     fap_category="Tools",
     fap_icon="icons/icon_space.png",
-    fap_version="0.8",
+    fap_version="0.9",
     fap_author="dafreshtouch",
     fap_description="ISS tracker with passes, planets, Mars clock, Voyager, world clocks, moon and sun tools",
 )
@@ -67,7 +71,7 @@ App(
     stack_size=4 * 1024,
     fap_category="Games",
     fap_icon="icons/icon_docking.png",
-    fap_version="0.8",
+    fap_version="0.9",
     fap_author="dafreshtouch",
     fap_description="Dock your capsule to a space station: 6 degrees of freedom, Newtonian thrusters, three levels",
 )

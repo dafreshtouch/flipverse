@@ -1,16 +1,27 @@
-name: Build FAP
+name: Build
+
+# A chaque push et pull request : verifie la version, compile les .fap avec ufbt,
+# teste les cinq apps dans l'emulateur (AddressSanitizer + UBSan) et publie
+# l'emulateur web en artifact (onglet Actions > ce run > Artifacts).
 
 on:
   push:
+    branches: ["**"]
   pull_request:
   workflow_dispatch:
 
 jobs:
-  build:
+  version:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - name: Check VERSION, application.fam and CHANGELOG.md
+        run: python3 tools/version.py check
+
+  fap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
 
       - name: Build with ufbt (Momentum SDK)
         uses: flipperdevices/flipperzero-ufbt-action@v0.1
@@ -19,8 +30,36 @@ jobs:
           sdk-channel: release
           sdk-index-url: https://up.momentum-fw.dev/firmware/directory.json
 
-      - name: Upload app artifacts
+      - name: Upload .fap files
         uses: actions/upload-artifact@v4
         with:
           name: ${{ github.event.repository.name }}-${{ steps.build-app.outputs.suffix }}
           path: ${{ steps.build-app.outputs.fap-artifacts }}
+
+  emulator:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install clang for WebAssembly
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q clang lld wasi-libc "libclang-rt-$(clang -dumpversion | cut -d. -f1)-dev-wasm32"
+
+      - name: Smoke test (native, sanitizers)
+        run: python3 emulator/build.py --test
+
+      - name: Build web emulator
+        run: python3 emulator/build.py
+
+      - name: Upload emulator
+        uses: actions/upload-artifact@v4
+        with:
+          name: flippywood-emulator
+          path: emulator/dist/flippywood-emulator.html
+
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: flippywood-screenshots
+          path: emulator/build/shots/

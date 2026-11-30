@@ -1,0 +1,47 @@
+name: Release
+
+# Publie une version quand un tag vX.Y.Z est pousse (voir README, section Versions et releases) :
+# verifie que le tag correspond a VERSION et au CHANGELOG, compile les .fap et l'emulateur,
+# puis cree la release GitHub avec les notes du CHANGELOG.
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check version
+        run: python3 tools/version.py check --tag "$GITHUB_REF_NAME"
+
+      - name: Build with ufbt (Momentum SDK)
+        uses: flipperdevices/flipperzero-ufbt-action@v0.1
+        id: build-app
+        with:
+          sdk-channel: release
+          sdk-index-url: https://up.momentum-fw.dev/firmware/directory.json
+
+      - name: Build web emulator
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q clang lld wasi-libc "libclang-rt-$(clang -dumpversion | cut -d. -f1)-dev-wasm32"
+          python3 emulator/build.py --test
+          python3 emulator/build.py
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          python3 tools/version.py notes "$version" > notes.md
+          gh release create "$GITHUB_REF_NAME" dist/*.fap data/tle.txt emulator/dist/flippywood-emulator.html \
+            --title "Flippywood $version" \
+            --notes-file notes.md \
+            --verify-tag \
+            --latest
