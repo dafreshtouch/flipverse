@@ -24,6 +24,9 @@
  *
  * C'est une prediction astronomique : le vent et la pression peuvent decaler le niveau reel de
  * plusieurs decimetres. Ne remplace ni les tables officielles ni les cartes.
+ *
+ * SPDX-FileCopyrightText: 2026 dafreshtouch
+ * SPDX-License-Identifier: MIT
  */
 
 #include "app.h"

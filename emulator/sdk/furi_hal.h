@@ -1,6 +1,13 @@
-#pragma once
+/*
+ * Flippywood - emulator/sdk/furi_hal.h
+ *
+ * Flippywood emulator: RTC, random and speaker from the Flipper Zero HAL.
+ *
+ * SPDX-FileCopyrightText: 2026 dafreshtouch
+ * SPDX-License-Identifier: MIT
+ */
 
-/* Flippywood emulator: RTC, random and speaker from the Flipper Zero HAL. */
+#pragma once
 
 #include <furi.h>
 

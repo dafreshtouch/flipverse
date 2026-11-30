@@ -9,6 +9,9 @@
  *   est calculee en double ; la partie periodique en float (FPU du Flipper) ;
  * - repere terrestre, coordonnees geographiques, azimut / elevation depuis la Home zone ;
  * - position du Soleil, ombre de la Terre, recherche des prochains passages.
+ *
+ * SPDX-FileCopyrightText: 2026 dafreshtouch
+ * SPDX-License-Identifier: MIT
  */
 
 #include "app.h"

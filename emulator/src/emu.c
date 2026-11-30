@@ -1,9 +1,14 @@
 /*
+ * Flippywood - emulator/src/emu.c
+ *
  * Emulator entry points. This file includes the app's real main.c, so the
  * emulator uses the same settings, SD card files, sound and LED code as the
  * Flipper. Only the event loop of hh_main() is replaced: the host calls
  * emu_tick() every 50 ms, emu_input() on each key event and emu_draw() to
  * get the screen.
+ *
+ * SPDX-FileCopyrightText: 2026 dafreshtouch
+ * SPDX-License-Identifier: MIT
  */
 
 #include "main.c"

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 dafreshtouch
+# SPDX-License-Identifier: MIT
 """Met a jour les elements orbitaux (TLE) des satellites suivis par FW Space & Clock.
 
 Telecharge les TLE sur CelesTrak, verifie leur somme de controle, puis ecrit :
@@ -22,6 +24,9 @@ HEADER = [
     " *",
     " * Elements orbitaux integres a l'app, utilises s'il n'y a pas de tle.txt sur la carte SD.",
     " * Genere par tools/update_tle.py : ne pas modifier a la main.",
+    " *",
+    " * SPDX-FileCopyrightText: 2026 dafreshtouch",
+    " * SPDX-License-Identifier: MIT",
     " */",
 ]
 

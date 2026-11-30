@@ -4,6 +4,9 @@
  *
  * Ecrans de veille retro. Tous tournent tout seuls ;
  * OK relance l'animation, Haut / Bas regle la vitesse des etoiles.
+ *
+ * SPDX-FileCopyrightText: 2026 dafreshtouch
+ * SPDX-License-Identifier: MIT
  */
 
 #include "app.h"

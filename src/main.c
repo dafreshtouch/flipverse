@@ -4,6 +4,9 @@
  *
  * Glue Flipper : fenetre plein ecran, timer d'animation, son, LED, vibreur,
  * et lecture optionnelle des lignes perso du terminal sur la carte SD.
+ *
+ * SPDX-FileCopyrightText: 2026 dafreshtouch
+ * SPDX-License-Identifier: MIT
  */
 
 #include "app.h"

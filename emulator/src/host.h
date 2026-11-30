@@ -1,10 +1,15 @@
-#pragma once
-
 /*
+ * Flippywood - emulator/src/host.h
+ *
  * What the emulator core needs from its host.
  * In the browser these functions are imported from JavaScript (module "host"),
  * in the native runner they are plain C functions (emulator/native/run.c).
+ *
+ * SPDX-FileCopyrightText: 2026 dafreshtouch
+ * SPDX-License-Identifier: MIT
  */
+
+#pragma once
 
 #include <stdbool.h>
 #include <stdint.h>

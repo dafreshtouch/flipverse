@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 dafreshtouch
+# SPDX-License-Identifier: MIT
 """Version unique de Flippywood : fichier VERSION, application.fam, CHANGELOG.md et badge du README.
 
 Le projet suit le versionnage semantique MAJEUR.MINEUR.CORRECTIF. Les cinq apps partagent

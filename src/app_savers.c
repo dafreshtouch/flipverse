@@ -4,6 +4,9 @@
  *
  * Point d'entree de l'app, ses pages de menu et ses modules.
  * Contenu : ecrans de veille retro, demoscene et spatiaux.
+ *
+ * SPDX-FileCopyrightText: 2026 dafreshtouch
+ * SPDX-License-Identifier: MIT
  */
 
 #include "app.h"

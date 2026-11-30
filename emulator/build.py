@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 dafreshtouch
+# SPDX-License-Identifier: MIT
 """
 Build the Flippywood emulator from the app's real C sources.
 

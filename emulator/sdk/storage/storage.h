@@ -1,6 +1,13 @@
-#pragma once
+/*
+ * Flippywood - emulator/sdk/storage/storage.h
+ *
+ * Flippywood emulator: SD card files, backed by the host (browser storage or a folder).
+ *
+ * SPDX-FileCopyrightText: 2026 dafreshtouch
+ * SPDX-License-Identifier: MIT
+ */
 
-/* Flippywood emulator: SD card files, backed by the host (browser storage or a folder). */
+#pragma once
 
 #include <furi.h>
 

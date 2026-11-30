@@ -1,6 +1,13 @@
-#pragma once
+/*
+ * Flippywood - emulator/sdk/notification/notification_messages.h
+ *
+ * Flippywood emulator: the notification sequences the app sends (LED, vibro, backlight).
+ *
+ * SPDX-FileCopyrightText: 2026 dafreshtouch
+ * SPDX-License-Identifier: MIT
+ */
 
-/* Flippywood emulator: the notification sequences the app sends (LED, vibro, backlight). */
+#pragma once
 
 #include <furi.h>
 

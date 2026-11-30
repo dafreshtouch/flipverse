@@ -4,6 +4,9 @@
  *
  * Point d'entree de l'app, ses pages de menu et ses modules.
  * Contenu : traceur ISS, planetes, Mars, Voyager, horloges et outils.
+ *
+ * SPDX-FileCopyrightText: 2026 dafreshtouch
+ * SPDX-License-Identifier: MIT
  */
 
 #include "app.h"

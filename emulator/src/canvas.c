@@ -1,6 +1,11 @@
 /*
+ * Flippywood - emulator/src/canvas.c
+ *
  * Flipper Zero canvas API on top of u8g2, configured like the firmware:
  * 128 x 64 full buffer, transparent fonts, same five fonts, same alignment rules.
+ *
+ * SPDX-FileCopyrightText: 2026 dafreshtouch
+ * SPDX-License-Identifier: MIT
  */
 
 #include <gui/canvas.h>

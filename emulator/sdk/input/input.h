@@ -1,6 +1,13 @@
-#pragma once
+/*
+ * Flippywood - emulator/sdk/input/input.h
+ *
+ * Flippywood emulator: input keys and event types, same order as the Flipper Zero SDK.
+ *
+ * SPDX-FileCopyrightText: 2026 dafreshtouch
+ * SPDX-License-Identifier: MIT
+ */
 
-/* Flippywood emulator: input keys and event types, same order as the Flipper Zero SDK. */
+#pragma once
 
 #include <furi.h>
 

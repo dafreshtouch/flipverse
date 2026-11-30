@@ -1,9 +1,14 @@
-#pragma once
-
 /*
+ * Flippywood - emulator/sdk/furi.h
+ *
  * Flippywood emulator: the slice of the Flipper Zero SDK (furi) that the app uses.
  * Same names and signatures as the real SDK, implemented in emulator/src/furi.c.
+ *
+ * SPDX-FileCopyrightText: 2026 dafreshtouch
+ * SPDX-License-Identifier: MIT
  */
+
+#pragma once
 
 #include <stdbool.h>
 #include <stddef.h>

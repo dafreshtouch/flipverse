@@ -7,6 +7,9 @@
  * - Hyperspace : croisiere, saut, tunnel, sortie pres d'une planete ;
  * - Starship : vaisseau 3D a facettes ombrees (tramage), a tourner avec les fleches ;
  * - Docking : approche d'un port d'amarrage de station, avec la telemetrie.
+ *
+ * SPDX-FileCopyrightText: 2026 dafreshtouch
+ * SPDX-License-Identifier: MIT
  */
 
 #include "app.h"

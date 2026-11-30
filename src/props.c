@@ -4,6 +4,9 @@
  *
  * Accessoires de film : tout ce qui passe bien en plan serre.
  * Les textes sont volontairement en anglais (convention cinema).
+ *
+ * SPDX-FileCopyrightText: 2026 dafreshtouch
+ * SPDX-License-Identifier: MIT
  */
 
 #include "app.h"

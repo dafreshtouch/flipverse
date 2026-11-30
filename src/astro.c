@@ -4,6 +4,9 @@
  *
  * Utilitaires d'astronomie : planetes (systeme solaire et ciel de ce soir), heure de Mars
  * avec les sols des rovers, distance des sondes Voyager. Tout est calcule localement.
+ *
+ * SPDX-FileCopyrightText: 2026 dafreshtouch
+ * SPDX-License-Identifier: MIT
  */
 
 #include "app.h"

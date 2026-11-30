@@ -1,6 +1,13 @@
-#pragma once
+/*
+ * Flippywood - emulator/sdk/gui/gui.h
+ *
+ * Flippywood emulator: GUI records and view ports (no-ops, the emulator drives drawing).
+ *
+ * SPDX-FileCopyrightText: 2026 dafreshtouch
+ * SPDX-License-Identifier: MIT
+ */
 
-/* Flippywood emulator: GUI records and view ports (no-ops, the emulator drives drawing). */
+#pragma once
 
 #include <gui/canvas.h>
 #include <input/input.h>

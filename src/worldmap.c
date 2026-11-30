@@ -3,6 +3,9 @@
  * Utilise par : FW Space & Clock
  *
  * Masques terre / mer generes depuis global-land-mask (donnees GLOBE, NOAA). 1 = terre.
+ *
+ * SPDX-FileCopyrightText: 2026 dafreshtouch
+ * SPDX-License-Identifier: MIT
  */
 
 #include "app.h"

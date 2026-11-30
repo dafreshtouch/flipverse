@@ -1,3 +1,10 @@
+/*
+ * Flippywood - src/app.h
+ *
+ * SPDX-FileCopyrightText: 2026 dafreshtouch
+ * SPDX-License-Identifier: MIT
+ */
+
 #pragma once
 
 /*

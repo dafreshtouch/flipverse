@@ -4,6 +4,9 @@
  *
  * Point d'entree de l'app, ses pages de menu et ses modules.
  * Contenu : jeu d'amarrage a une station spatiale.
+ *
+ * SPDX-FileCopyrightText: 2026 dafreshtouch
+ * SPDX-License-Identifier: MIT
  */
 
 #include "app.h"

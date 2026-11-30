@@ -6,6 +6,9 @@
  * OK relance l'animation ; Haut / Bas regle la vitesse ou l'intensite.
  * Les effets "pleins" (feu, tunnel, plasma) sont calcules pixel par pixel
  * puis tramés en 1 bit pour simuler des niveaux de gris.
+ *
+ * SPDX-FileCopyrightText: 2026 dafreshtouch
+ * SPDX-License-Identifier: MIT
  */
 
 #include "app.h"

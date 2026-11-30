@@ -4,6 +4,9 @@
  *
  * Point d'entree de l'app, ses pages de menu et ses modules.
  * Contenu : marees de la cote belge, vives-eaux, cap et distance, lune et soleil.
+ *
+ * SPDX-FileCopyrightText: 2026 dafreshtouch
+ * SPDX-License-Identifier: MIT
  */
 
 #include "app.h"

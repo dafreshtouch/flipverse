@@ -1,4 +1,6 @@
 /*
+ * Flippywood - emulator/native/run.c
+ *
  * Native runner: plays a script of key presses on one app and saves
  * screenshots as PNG. Built with AddressSanitizer and UBSan by
  * `python3 emulator/build.py --native`, it is also the smoke test.
@@ -13,6 +15,9 @@
  *   shot:FILE.png                save the screen
  *   fuzz:N                       N random key events with ticks in between
  *   restart                      start the app again if it has exited
+ *
+ * SPDX-FileCopyrightText: 2026 dafreshtouch
+ * SPDX-License-Identifier: MIT
  */
 
 #include <stdio.h>

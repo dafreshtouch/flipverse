@@ -8,6 +8,9 @@
  * Vues du traceur (Haut / Bas) : carte, donnees, passages, ciel, globe.
  * Gauche / Droite : satellite. OK : zoom (carte), passage suivant (passages, ciel),
  * centrage (globe).
+ *
+ * SPDX-FileCopyrightText: 2026 dafreshtouch
+ * SPDX-License-Identifier: MIT
  */
 
 #include "app.h"

@@ -6,6 +6,9 @@
  * Les quatre machines "texte" partagent un petit moteur de script ;
  * le bureau annees 90 est dessine a part.
  * OK : rejouer la sequence.
+ *
+ * SPDX-FileCopyrightText: 2026 dafreshtouch
+ * SPDX-License-Identifier: MIT
  */
 
 #include "app.h"

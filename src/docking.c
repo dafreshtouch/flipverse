@@ -12,6 +12,9 @@
  *   MOVE : Gauche / Droite / Haut / Bas = translation laterale et verticale
  *   TURN : Gauche / Droite = lacet, Haut / Bas = tangage
  *   FWD  : Haut = avancer, Bas = freiner / reculer, Gauche / Droite = roulis
+ *
+ * SPDX-FileCopyrightText: 2026 dafreshtouch
+ * SPDX-License-Identifier: MIT
  */
 
 #include "app.h"

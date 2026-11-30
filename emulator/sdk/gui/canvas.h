@@ -1,6 +1,13 @@
-#pragma once
+/*
+ * Flippywood - emulator/sdk/gui/canvas.h
+ *
+ * Flippywood emulator: the Flipper Zero canvas API, drawn with u8g2 like the real one.
+ *
+ * SPDX-FileCopyrightText: 2026 dafreshtouch
+ * SPDX-License-Identifier: MIT
+ */
 
-/* Flippywood emulator: the Flipper Zero canvas API, drawn with u8g2 like the real one. */
+#pragma once
 
 #include <furi.h>
 

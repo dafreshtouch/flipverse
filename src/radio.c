@@ -12,6 +12,9 @@
  * Gauche / Droite : station precedente / suivante
  * OK              : couper / remettre le son
  * Bas / Haut      : recepteur -> decodeur -> fiche (Haut / Bas font defiler la fiche)
+ *
+ * SPDX-FileCopyrightText: 2026 dafreshtouch
+ * SPDX-License-Identifier: MIT
  */
 
 #include "app.h"

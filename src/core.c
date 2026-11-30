@@ -5,6 +5,9 @@
  * Moteur de menu et aiguillage vers les modes, communs aux cinq apps.
  * Les menus et les modules de chaque app sont dans les fichiers app_*.c.
  * Retour : revient au menu depuis un mode, quitte l'app depuis le menu principal.
+ *
+ * SPDX-FileCopyrightText: 2026 dafreshtouch
+ * SPDX-License-Identifier: MIT
  */
 
 #include "app.h"

@@ -1,8 +1,13 @@
 /*
+ * Flippywood - emulator/src/furi.c
+ *
  * The Flipper Zero services used by main.c, backed by the emulator host:
  * tick counter and RTC set by the host, speaker -> host_tone, notifications ->
  * host_notify, SD card files -> host_file_*. Threads, queues and view ports are
  * not needed (the host calls tick, input and draw itself) and are no-ops.
+ *
+ * SPDX-FileCopyrightText: 2026 dafreshtouch
+ * SPDX-License-Identifier: MIT
  */
 
 #include <furi.h>

@@ -5,6 +5,9 @@
  * Horloges et outils.
  * Retour revient au menu ; le chronometre et le Pomodoro continuent de tourner
  * en arriere-plan, et le Pomodoro sonne meme depuis un autre ecran.
+ *
+ * SPDX-FileCopyrightText: 2026 dafreshtouch
+ * SPDX-License-Identifier: MIT
  */
 
 #include "app.h"

@@ -7,6 +7,9 @@
  * L'horloge du Flipper donne l'heure locale, sans notion de fuseau. On lui dit
  * donc dans quelle ville on se trouve ("Home zone" dans le menu) ; l'heure des
  * autres villes s'en deduit, changements d'heure ete / hiver compris.
+ *
+ * SPDX-FileCopyrightText: 2026 dafreshtouch
+ * SPDX-License-Identifier: MIT
  */
 
 #include "app.h"
