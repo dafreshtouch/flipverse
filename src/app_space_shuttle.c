@@ -1,5 +1,5 @@
 /*
- * Flippywood - src/app_space_shuttle.c
+ * Flipverse - src/app_space_shuttle.c
  * Utilise par : Space Shuttle
  *
  * Point d'entree de l'app, ses pages de menu et ses modules.

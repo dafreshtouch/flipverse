@@ -1,5 +1,5 @@
 /*
- * Flippywood - emulator/sdk/input/input.h
+ * Flipverse - emulator/sdk/input/input.h
  *
  * Flippywood emulator: input keys and event types, same order as the Flipper Zero SDK.
  *

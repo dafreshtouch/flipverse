@@ -1,5 +1,5 @@
 /*
- * Flippywood - src/radio.c
+ * Flipverse - src/radio.c
  * Utilise par : Skywave
  *
  * Ondes courtes : une petite encyclopedie des signaux radio celebres,

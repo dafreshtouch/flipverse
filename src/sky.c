@@ -1,5 +1,5 @@
 /*
- * Flippywood - src/sky.c
+ * Flipverse - src/sky.c
  * Utilise par : Flippywood, Space Shuttle, Marlin, Chronoflip
  *
  * Lune et soleil, partages par plusieurs apps :

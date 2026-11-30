@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 dafreshtouch
+# SPDX-License-Identifier: MIT
+"""
+Regenerate the screenshots in docs/screens/ from the native emulator.
+
+    python3 emulator/build.py --native   # once, builds emulator/build/native/<appid>
+    python3 emulator/screens.py          # docs/screens/<appid>.png and docs/screens/apps.png
+
+Each app gets one picture of six screens, played by a key script at a fixed date and seed,
+so the pictures only change when the app's drawing changes. Needs Pillow.
+"""
+
+import pathlib
+import subprocess
+import sys
+import tempfile
+
+from PIL import Image, ImageDraw, ImageFont
+
+EMU = pathlib.Path(__file__).resolve().parent
+ROOT = EMU.parent
+OUT = ROOT / "docs" / "screens"
+NATIVE = EMU / "build" / "native"
+TIME = "2026-11-30 21:00:00"
+SCALE = 3
+
+# (titre, sous-titre, [(legende, touches), ...]) ; chaque capture repart d'une app neuve
+APPS = {
+    "flippywood": ("Flippywood", "cinema", [
+        ("Menu", []),
+        ("Hacker terminal", ["ok", "ok", "wait:70"]),
+        ("Access granted", ["ok", "down", "ok", "wait:45"]),
+        ("PC BIOS", ["down", "ok", "ok", "wait:80"]),
+        ("Slate", ["down", "down", "ok", "ok", "down", "down", "wait:6"]),
+        ("Depth of field", ["down", "down", "ok", "down", "down", "down", "ok"]),
+    ]),
+    "skywave": ("Skywave", "radio", [
+        ("Menu", []),
+        ("Receiver", ["ok", "wait:40"]),
+        ("Decoder", ["ok", "down", "wait:40"]),
+        ("Schedule", ["down", "down", "ok", "right", "right", "right", "right", "right", "right", "down", "down", "wait:5"]),
+        ("DCF77, live", ["down", "down", "down", "ok", "wait:40"]),
+        ("Fact sheet", ["down", "down", "ok", "down", "down", "down", "wait:5"]),
+    ]),
+    "space_shuttle": ("Space Shuttle", "space", [
+        ("Menu", []),
+        ("ISS tracker", ["ok", "wait:20"]),
+        ("Passes over Brussels", ["ok", "down", "down", "wait:100"]),
+        ("Planets", ["down", "ok", "wait:10"]),
+        ("Voyager", ["down", "down", "down", "ok", "wait:10"]),
+        ("Docking game", ["up", "up", "up", "up", "ok", "ok", "wait:40"]),
+    ]),
+    "marlin": ("Marlin", "sea", [
+        ("Menu", []),
+        ("Tide table", ["ok", "wait:10"]),
+        ("Tide curve", ["down", "ok", "wait:10"]),
+        ("Depth & draft", ["down", "down", "ok", "wait:10"]),
+        ("Springs & neaps", ["down", "down", "down", "ok", "wait:30"]),
+        ("Course & distance", ["down", "down", "down", "down", "ok", "wait:5"]),
+    ]),
+    "afterglow": ("Afterglow", "screensavers", [
+        ("Menu", []),
+        ("Starfield", ["ok", "ok", "wait:40"]),
+        ("3D maze", ["ok", "down", "down", "down", "ok", "wait:40"]),
+        ("Plasma", ["down", "ok", "down", "down", "down", "down", "ok", "wait:30"]),
+        ("Rocket launch", ["down", "down", "ok", "ok", "wait:140"]),
+        ("Hyperspace", ["down", "down", "ok", "down", "ok", "wait:120"]),
+    ]),
+    "chronoflip": ("Chronoflip", "clocks", [
+        ("Menu", []),
+        ("Binary clock", ["ok", "wait:5"]),
+        ("Nixie clock", ["down", "ok", "wait:5"]),
+        ("Flip clock", ["down", "down", "ok", "wait:5"]),
+        ("Calendar", ["up", "up", "up", "up", "up", "up", "ok"]),
+        ("Sun & golden hour", ["up", "up", "up", "up", "ok", "wait:5"]),
+    ]),
+    "ohm_sweet_ohm": ("Ohm Sweet Ohm", "electronics", [
+        ("Menu", []),
+        ("Resistor colors", ["ok"]),
+        ("LED resistor", ["down", "ok"]),
+        ("Voltage divider", ["down", "down", "ok"]),
+        ("555 timer", ["down", "down", "down", "ok"]),
+        ("Number bases", ["down", "down", "down", "down", "ok"]),
+    ]),
+}
+
+BG = (27, 19, 11)
+INK = (255, 207, 159)
+ACCENT = (255, 140, 40)
+
+
+def font(size):
+    for path in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"):
+        if pathlib.Path(path).exists():
+            return ImageFont.truetype(path, size)
+    return ImageFont.load_default()
+
+
+def shoot(appid, keys, tmp, name):
+    binary = NATIVE / appid
+    if not binary.exists():
+        sys.exit(f"{binary} missing: run python3 emulator/build.py --native first")
+    sd = tmp / f"sd-{appid}"
+    tle = ROOT / "data" / "tle.txt"
+    (sd / "apps_data" / "flipverse").mkdir(parents=True, exist_ok=True)
+    if tle.exists():
+        (sd / "apps_data" / "flipverse" / "tle.txt").write_bytes(tle.read_bytes())
+    settings = sd / "apps_data" / "flipverse" / "settings.bin"
+    if settings.exists():
+        settings.unlink()  # chaque capture part des reglages par defaut
+    png = tmp / f"{name}.png"
+    cmd = [binary, "--time", TIME, "--seed", "7", "--sd", sd, "--scale", str(SCALE), *keys, f"shot:{png}"]
+    subprocess.run([str(c) for c in cmd], check=True, capture_output=True)
+    return Image.open(png).convert("RGB")
+
+
+def sheet(title, subtitle, shots):
+    w, h = 128 * SCALE, 64 * SCALE
+    gap, top, caption = 16, 64, 30
+    cols = 3
+    rows = (len(shots) + cols - 1) // cols
+    img = Image.new("RGB", (cols * w + (cols + 1) * gap, top + rows * (h + caption + gap)), BG)
+    draw = ImageDraw.Draw(img)
+    draw.text((gap, 14), title, font=font(30), fill=ACCENT)
+    tw = draw.textlength(title, font=font(30))
+    draw.text((gap + tw + 14, 24), subtitle, font=font(18), fill=INK)
+    for i, (label, shot) in enumerate(shots):
+        x = gap + (i % cols) * (w + gap)
+        y = top + (i // cols) * (h + caption + gap)
+        img.paste(shot, (x, y))
+        draw.text((x, y + h + 6), label, font=font(16), fill=INK)
+    return img
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    menus = []
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp = pathlib.Path(tmpdir)
+        for appid, (title, subtitle, steps) in APPS.items():
+            shots = [(label, shoot(appid, keys, tmp, f"{appid}-{i}")) for i, (label, keys) in enumerate(steps)]
+            sheet(title, subtitle, shots).save(OUT / f"{appid}.png", optimize=True)
+            menus.append((title, shots[0][1]))
+            print(f"screens {appid}.png")
+    cols = 4
+    w, h = 128 * SCALE, 64 * SCALE
+    # Les 7 menus : grille de 4 colonnes
+    gap, top, caption = 16, 64, 30
+    rows = (len(menus) + cols - 1) // cols
+    sheet_all = Image.new("RGB", (cols * w + (cols + 1) * gap, top + rows * (h + caption + gap)), BG)
+    draw = ImageDraw.Draw(sheet_all)
+    draw.text((gap, 14), "Flipverse", font=font(30), fill=ACCENT)
+    draw.text((gap + draw.textlength("Flipverse", font=font(30)) + 14, 24), "seven apps, one per domain", font=font(18), fill=INK)
+    for i, (label, shot) in enumerate(menus):
+        x = gap + (i % cols) * (w + gap)
+        y = top + (i // cols) * (h + caption + gap)
+        sheet_all.paste(shot, (x, y))
+        draw.text((x, y + h + 6), label, font=font(16), fill=INK)
+    sheet_all.save(OUT / "apps.png", optimize=True)
+    print("screens apps.png")
+
+
+if __name__ == "__main__":
+    main()

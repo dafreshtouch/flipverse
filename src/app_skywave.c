@@ -1,5 +1,5 @@
 /*
- * Flippywood - src/app_skywave.c
+ * Flipverse - src/app_skywave.c
  * Utilise par : Skywave
  *
  * Point d'entree de l'app, ses pages de menu et ses modules.

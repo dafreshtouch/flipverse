@@ -1,5 +1,5 @@
 /*
- * Flippywood - src/tle_builtin.inc
+ * Flipverse - src/tle_builtin.inc
  * Utilise par : Space Shuttle (inclus par src/space.c)
  *
  * Elements orbitaux integres a l'app, utilises s'il n'y a pas de tle.txt sur la carte SD.

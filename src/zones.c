@@ -1,5 +1,5 @@
 /*
- * Flippywood - src/zones.c
+ * Flipverse - src/zones.c
  * Utilise par : toutes les apps (moteur commun)
  *
  * Fuseaux horaires et calendrier.

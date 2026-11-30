@@ -1,5 +1,5 @@
 /*
- * Flippywood - src/app.h
+ * Flipverse - src/app.h
  *
  * SPDX-FileCopyrightText: 2026 dafreshtouch
  * SPDX-License-Identifier: MIT
@@ -8,7 +8,7 @@
 #pragma once
 
 /*
- * Flippywood - src/app.h
+ * Flipverse - src/app.h
  * Utilise par : toutes les apps (moteur commun)
  *
  * En-tete unique du projet : modes, etat de chaque ecran (union App.s), menus,

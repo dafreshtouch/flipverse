@@ -1,5 +1,5 @@
 /*
- * Flippywood - src/onset.c
+ * Flipverse - src/onset.c
  * Utilise par : Flippywood
  *
  * Outils de tournage et de photo :

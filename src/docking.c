@@ -1,5 +1,5 @@
 /*
- * Flippywood - src/docking.c
+ * Flipverse - src/docking.c
  * Utilise par : Space Shuttle
  *
  * Jeu d'amarrage a une station spatiale (design original).

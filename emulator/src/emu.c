@@ -1,5 +1,5 @@
 /*
- * Flippywood - emulator/src/emu.c
+ * Flipverse - emulator/src/emu.c
  *
  * Emulator entry points. This file includes the app's real main.c, so the
  * emulator uses the same settings, SD card files, sound and LED code as the

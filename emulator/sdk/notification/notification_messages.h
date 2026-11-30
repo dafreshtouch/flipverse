@@ -1,5 +1,5 @@
 /*
- * Flippywood - emulator/sdk/notification/notification_messages.h
+ * Flipverse - emulator/sdk/notification/notification_messages.h
  *
  * Flippywood emulator: the notification sequences the app sends (LED, vibro, backlight).
  *

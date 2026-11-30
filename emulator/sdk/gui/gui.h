@@ -1,5 +1,5 @@
 /*
- * Flippywood - emulator/sdk/gui/gui.h
+ * Flipverse - emulator/sdk/gui/gui.h
  *
  * Flippywood emulator: GUI records and view ports (no-ops, the emulator drives drawing).
  *

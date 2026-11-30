@@ -1,5 +1,5 @@
 /*
- * Flippywood - src/app_ohm_sweet_ohm.c
+ * Flipverse - src/app_ohm_sweet_ohm.c
  * Utilise par : Ohm Sweet Ohm
  *
  * Point d'entree de l'app, ses pages de menu et ses modules.

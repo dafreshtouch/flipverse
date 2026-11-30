@@ -1,5 +1,5 @@
 /*
- * Flippywood - src/core.c
+ * Flipverse - src/core.c
  * Utilise par : toutes les apps (moteur commun)
  *
  * Moteur de menu et aiguillage vers les modes, communs a toutes les apps.

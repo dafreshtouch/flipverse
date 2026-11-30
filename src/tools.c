@@ -1,5 +1,5 @@
 /*
- * Flippywood - src/tools.c
+ * Flipverse - src/tools.c
  * Utilise par : Flippywood, Ohm Sweet Ohm
  *
  * Briques communes des outils de Flippywood (plateau) et d'Ohm Sweet Ohm (electronique) : bandeau, champs de formulaire, ligne d'aide,

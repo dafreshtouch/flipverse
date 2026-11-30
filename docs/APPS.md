@@ -1,24 +1,30 @@
-# Flippywood — fiche des apps pour la charte graphique et la promo
+# Flipverse — fiche des apps pour la charte graphique et la promo
 
 Document de travail pour créer l'identité visuelle et les visuels de promotion.
 Il décrit chaque app, ce qu'elle montre à l'écran, à qui elle parle et l'ambiance à donner.
-Les captures d'écran sont dans `docs/screens/`.
+Les captures d'écran sont dans `docs/screens/` ; elles se régénèrent avec
+`python3 emulator/screens.py`.
 
-## 1. La famille en une phrase
+## 1. L'écosystème en une phrase
 
-**Flippywood** est une collection de cinq apps open source pour Flipper Zero, dessinées en
-1 bit sur un écran de 128 × 64 pixels : des accessoires de tournage, des écrans de veille,
-des outils d'astronomie, un jeu d'amarrage spatial et des outils pour les marins.
+**Flipverse** est un écosystème de sept apps open source pour Flipper Zero, une par domaine,
+dessinées en 1 bit sur un écran de 128 × 64 pixels : le cinéma, la radio, l'espace, la mer,
+les écrans de veille, les horloges et l'électronique.
 
-Fil conducteur : **de vrais calculs dans un tout petit écran rétro**, sans internet.
+Fil conducteur : **de vrais calculs dans un tout petit écran rétro**, sans internet. Chaque
+app porte un nom qui dit son domaine, avec un clin d'œil.
 
-| App | Nom affiché | Fichier | En bref |
+| App | Domaine | Fichier | En bref |
 | --- | --- | --- | --- |
-| Flippywood | Flippywood | `flippywood.fap` | Faux écrans de film, démarrages rétro, radio ondes courtes |
-| Écrans de veille | FW Screensavers | `flippywood_savers.fap` | 15 animations rétro, démoscène et spatiales |
-| Espace et horloges | FW Space & Clock | `flippywood_space.fap` | Traceur ISS, planètes, Mars, Voyager, horloges |
-| Jeu | FW Docking | `flippywood_docking.fap` | Amarrage à une station spatiale, 6 axes |
-| Marine | FW Marine | `flippywood_marine.fap` | Marées belges, profondeur, cap et distance |
+| Flippywood | Cinéma | `flippywood.fap` | Faux écrans de film, démarrages rétro, outils de plateau |
+| Skywave | Radio | `skywave.fap` | 30 stations ondes courtes mythiques, horaires en direct |
+| Space Shuttle | Espace | `space_shuttle.fap` | Traceur ISS, planètes, Mars, Voyager, jeu d'amarrage |
+| Marlin | Mer | `marlin.fap` | Marées belges, profondeur, cap et distance |
+| Afterglow | Écrans de veille | `afterglow.fap` | 15 animations rétro, démoscène et spatiales |
+| Chronoflip | Horloges | `chronoflip.fap` | Horloges de geek, chronomètre, Pomodoro, soleil |
+| Ohm Sweet Ohm | Électronique | `ohm_sweet_ohm.fap` | Résistances, LED, pont diviseur, NE555, bases |
+
+Vue d'ensemble : `screens/apps.png`.
 
 ## 2. Contraintes visuelles communes
 
@@ -35,7 +41,8 @@ Fil conducteur : **de vrais calculs dans un tout petit écran rétro**, sans int
   lissage, pour garder des pixels nets.
 - **À ne pas utiliser** : le dauphin, le logo et le nom « Flipper » comme élément de marque
   (ils appartiennent à Flipper Devices), ni les logos ou vaisseaux de marques existantes
-  (SpaceX, NASA, films). On peut écrire « pour Flipper Zero ».
+  (SpaceX, NASA, films). On peut écrire « pour Flipper Zero ». Pour Space Shuttle : une navette
+  dessinée pour l'occasion, jamais le logo ni les photos de la NASA.
 
 Pistes pour la charte :
 
@@ -43,51 +50,50 @@ Pistes pour la charte :
   d'accent par app (voir chaque fiche) pour les distinguer sur une grille.
 - **Motifs** : grille de pixels, trames de points, bandeaux pleins, coins carrés.
 - **Ton** : geek, rétro, précis, un peu pince-sans-rire. Pas de jargon inutile.
-- **Format d'icône** : chaque app a une icône 10 × 10 pixels (`icon*.png`) : elles peuvent
-  servir de base à des pictogrammes agrandis.
+- **Format d'icône** : chaque app a une icône 10 × 10 pixels (`icons/icon_<appid>.png`) :
+  elles peuvent servir de base à des pictogrammes agrandis.
 
-## 3. Flippywood (app principale)
+## 3. Flippywood (cinéma)
 
-- **Promesse** : transformer le Flipper en accessoire de tournage et en machine à remonter
-  le temps.
-- **Pour qui** : vidéastes, équipes de tournage, créateurs de contenu, amateurs de rétro
-  informatique et de radio.
+- **Promesse** : ton Flipper sur le plateau, devant la caméra et derrière.
+- **Le nom** : Hollywood, version Flipper. C'est l'app d'origine du projet.
+- **Pour qui** : vidéastes, équipes de tournage, créateurs de contenu, photographes, amateurs
+  de rétro informatique.
 - **Contenu**
   - *Movie props* : terminal de piratage qui tape tout seul, ACCESS GRANTED, ACCESS DENIED,
     compte à rebours, barre de téléchargement. Texte du terminal personnalisable.
   - *Boot simulator* : BIOS de PC, invite DOS, BASIC 8 bits, console Unix, bureau de 1990.
-  - *Shortwave radio* : encyclopédie de 30 stations (UVB-76, stations de nombres, signaux
-    horaires…) avec un récepteur façon radioamateur, un décodeur simulé et les horaires
-    d'émission.
-- **Écrans les plus photogéniques** : ACCESS GRANTED, le terminal de piratage, le récepteur
-  radio avec sa fréquence en gros chiffres, la séquence de BIOS.
-- **Ambiance** : film d'espionnage, salle des machines, guerre froide, VHS.
-- **Mots-clés** : faux écran, plan serré, rétro, ondes courtes, stations de nombres.
+  - *On set* : clap numérique avec timecode, timelapse, filtre ND et pose longue, profondeur
+    de champ, golden hour.
+- **Écrans les plus photogéniques** : ACCESS GRANTED, le terminal de piratage, la séquence
+  de BIOS, le clap avec son timecode en gros chiffres.
+- **Ambiance** : film d'espionnage, plateau de tournage, VHS.
+- **Mots-clés** : faux écran, plan serré, clap, rétro.
+- **Accent suggéré** : rouge tapis rouge.
+- **Captures** : `screens/flippywood.png`.
+
+## 4. Skywave (radio)
+
+- **Promesse** : les signaux les plus mystérieux des ondes courtes, avec leurs horaires.
+- **Le nom** : l'onde de ciel, celle qui rebondit sur l'ionosphère et fait le tour du monde.
+- **Pour qui** : radioamateurs, écouteurs d'ondes courtes, curieux de guerre froide.
+- **Contenu** : encyclopédie de 30 stations (UVB-76, stations de nombres, signaux horaires,
+  balises, légendes de la guerre froide) avec un récepteur façon radioamateur, un décodeur
+  simulé, les horaires à l'heure locale et une fiche par station. DCF77, WWV, CHU et les
+  balises NCDXF en temps réel.
+- **Écrans les plus photogéniques** : le récepteur avec sa fréquence en gros chiffres et son
+  waterfall, la grille horaire d'une station de nombres.
+- **Ambiance** : guerre froide, poste à galène, espionnage, nuits d'écoute.
+- **Mots-clés** : ondes courtes, stations de nombres, UVB-76, ionosphère.
 - **Accent suggéré** : vert phosphore.
-- **Captures** : `screens/menus.png`, `screens/radio.png`, `screens/props.png`.
+- **Captures** : `screens/skywave.png`.
 
-## 4. FW Screensavers
+## 5. Space Shuttle (espace)
 
-- **Promesse** : quinze animations à laisser tourner, du champ d'étoiles au saut en
-  hyperespace.
-- **Pour qui** : ceux qui posent leur Flipper sur le bureau, décors de tournage, fans de
-  démoscène.
-- **Contenu**
-  - *Retro* : champ d'étoiles, pluie de code, tuyaux, labyrinthe 3D, disquettes volantes.
-  - *Demoscene* : logo qui rebondit, jeu de la vie, feu, tunnel, plasma, Lissajous.
-  - *Space* : lancement de fusée avec télémétrie, saut en hyperespace, vaisseau 3D à
-    facettes, amarrage à une station.
-- **Écrans les plus photogéniques** : le lancement de fusée (compte à rebours puis montée),
-  le tunnel d'hyperespace, le feu, le plasma.
-- **Ambiance** : économiseurs d'écran des années 90, démos sur disquette, science-fiction.
-- **Mots-clés** : hypnotique, nostalgie, pixels, boucle infinie.
-- **Accent suggéré** : magenta.
-- **Captures** : `screens/menus.png`, `screens/space.png` (dernière ligne).
-
-## 5. FW Space & Clock
-
-- **Promesse** : savoir où est l'ISS et quand la voir passer, sans réseau.
-- **Pour qui** : curieux d'espace, astronomes amateurs, radioamateurs, enseignants.
+- **Promesse** : savoir où est l'ISS et quand la voir passer, sans réseau, et apprendre à
+  s'amarrer.
+- **Le nom** : la navette, l'image même du voyage spatial.
+- **Pour qui** : curieux d'espace, astronomes amateurs, radioamateurs, enseignants, joueurs.
 - **Contenu**
   - *ISS tracker* : carte du monde avec la trace de l'orbite et la limite jour / nuit,
     données en direct, prochains passages au-dessus de ta ville (visibles à l'œil nu
@@ -95,34 +101,22 @@ Pistes pour la charte :
   - *Planets* : système solaire vu de dessus, planètes visibles ce soir.
   - *Mars clock* : heure martienne et jour de mission des rovers.
   - *Voyager* : distance qui défile au kilomètre près.
-  - *Clocks & tools* : horloge binaire multi-fuseaux, Nixie, à palettes, analogique,
-    chronomètre, Pomodoro, calendrier, phase de lune, soleil et golden hour.
+  - *Moon phase*, *Earth globe*.
+  - *Docking game* : amarrer une capsule à une station, six axes, physique newtonienne,
+    trois niveaux.
 - **Argument fort** : position de l'ISS à quelques mètres du calcul de référence, heures de
   passage à la seconde.
 - **Écrans les plus photogéniques** : la carte du monde avec l'orbite, le globe, le compteur
-  Voyager, l'horloge martienne.
+  Voyager, le port d'amarrage avec la croix d'alignement.
 - **Ambiance** : salle de contrôle, mission spatiale, instruments de bord.
-- **Mots-clés** : orbite, passage visible, calcul embarqué, hors ligne.
+- **Mots-clés** : orbite, passage visible, calcul embarqué, six axes.
 - **Accent suggéré** : bleu nuit.
-- **Captures** : `screens/space.png`, `screens/menus.png`.
+- **Captures** : `screens/space_shuttle.png`.
 
-## 6. FW Docking (jeu)
-
-- **Promesse** : amarrer une capsule à une station spatiale, avec de la vraie physique.
-- **Pour qui** : joueurs, fans d'espace, amateurs de simulateurs exigeants.
-- **Contenu** : six axes à contrôler (trois translations, trois rotations), propulseurs à
-  impulsions, rien ne freine tout seul. Trois niveaux : Easy, Normal, Hard (dérive et
-  carburant limité). Score selon le temps, le carburant et la précision.
-- **Écrans les plus photogéniques** : la station au loin avec ses panneaux solaires, le
-  port d'amarrage en gros plan avec la croix d'alignement, le bandeau DOCKED!.
-- **Ambiance** : calme, tension, précision. Lent et hypnotique plutôt qu'arcade.
-- **Mots-clés** : six axes, newtonien, patience, contact.
-- **Accent suggéré** : blanc froid ou cyan.
-- **Captures** : `screens/docking.png`.
-
-## 7. FW Marine
+## 6. Marlin (mer)
 
 - **Promesse** : les marées de la côte belge et de l'Escaut dans la poche, sans réseau.
+- **Le nom** : le marlin, poisson du large, rapide et précis.
 - **Pour qui** : plaisanciers, pêcheurs, kayakistes, kitesurfeurs, promeneurs d'estran.
 - **Contenu**
   - *Tide table* et *Tide curve* : pleines et basses mers, hauteur à une heure donnée.
@@ -142,31 +136,87 @@ Pistes pour la charte :
 - **Ambiance** : mer du Nord, cartes marines, instruments de passerelle.
 - **Mots-clés** : marée, tirant d'eau, côte belge, hors ligne.
 - **Accent suggéré** : bleu-vert mer du Nord.
-- **Captures** : `screens/marine.png`.
+- **Captures** : `screens/marlin.png`.
 
-## 8. Idées de visuels de promo
+## 7. Afterglow (écrans de veille)
 
-- **Grille des cinq apps** : cinq écrans orange alignés, une couleur d'accent chacun.
+- **Promesse** : quinze animations à laisser tourner, du champ d'étoiles au saut en
+  hyperespace.
+- **Le nom** : la lueur qui reste sur un vieil écran à tube quand l'image s'éteint.
+- **Pour qui** : ceux qui posent leur Flipper sur le bureau, décors de tournage, fans de
+  démoscène.
+- **Contenu**
+  - *Retro* : champ d'étoiles, pluie de code, tuyaux, labyrinthe 3D, disquettes volantes.
+  - *Demoscene* : logo FLIPVERSE qui rebondit, jeu de la vie, feu, tunnel, plasma,
+    Lissajous.
+  - *Space* : lancement de fusée avec télémétrie, saut en hyperespace, vaisseau 3D à
+    facettes, amarrage à une station.
+- **Écrans les plus photogéniques** : le lancement de fusée, le tunnel d'hyperespace, le
+  plasma, le labyrinthe.
+- **Ambiance** : économiseurs d'écran des années 90, démos sur disquette, science-fiction.
+- **Mots-clés** : hypnotique, nostalgie, pixels, boucle infinie.
+- **Accent suggéré** : magenta.
+- **Captures** : `screens/afterglow.png`.
+
+## 8. Chronoflip (horloges)
+
+- **Promesse** : l'heure, version geek.
+- **Le nom** : l'horloge à palettes qui bascule chaque minute.
+- **Pour qui** : bureaux de geeks, étudiants (Pomodoro), photographes (golden hour).
+- **Contenu** : horloge binaire multi-fuseaux, Nixie, à palettes, analogique, chronomètre,
+  Pomodoro, calendrier avec semaines ISO, phase de lune, soleil et golden hour.
+- **Écrans les plus photogéniques** : les tubes Nixie, l'horloge à palettes, l'horloge
+  binaire.
+- **Ambiance** : bureau d'ingénieur, objets vintage, lumière chaude.
+- **Mots-clés** : binaire, Nixie, palettes, Pomodoro.
+- **Accent suggéré** : ambre.
+- **Captures** : `screens/chronoflip.png`.
+
+## 9. Ohm Sweet Ohm (électronique)
+
+- **Promesse** : les calculs de l'établi, dans la poche.
+- **Le nom** : « Home sweet home », avec l'ohm de la loi d'Ohm.
+- **Pour qui** : bricoleurs d'électronique, makers, étudiants, utilisateurs du GPIO du
+  Flipper.
+- **Contenu** : code couleur des résistances à 4 ou 5 bagues, résistance de LED, pont
+  diviseur avec la meilleure paire E24, NE555 en astable (qu'on peut écouter), bases
+  numériques.
+- **Écrans les plus photogéniques** : la résistance dessinée avec ses bagues, le schéma du
+  pont diviseur, le signal du 555.
+- **Ambiance** : établi, plaque d'essai, fer à souder, schémas.
+- **Mots-clés** : ohm, résistance, LED, 555, maker.
+- **Accent suggéré** : vert circuit imprimé.
+- **Captures** : `screens/ohm_sweet_ohm.png`.
+
+## 10. Idées de visuels de promo
+
+- **Grille des sept apps** : sept écrans orange alignés, une couleur d'accent chacun
+  (`screens/apps.png` comme point de départ).
 - **Avant / après** : le Flipper éteint, puis ACCESS GRANTED en plein écran.
 - **Série « un écran, un chiffre »** : « 30 stations », « 6 axes », « 4 minutes d'écart »,
-  « 25 milliards de km » (Voyager).
+  « 25 milliards de km » (Voyager), « 4,7 kΩ ».
 - **Boucles animées courtes** (GIF ou vidéo verticale) : lancement de fusée, saut en
-  hyperespace, courbe de marée qui défile, ISS qui traverse la carte.
+  hyperespace, courbe de marée qui défile, ISS qui traverse la carte, clap.
 - **Affiche rétro** par app, dans le style des notices d'ordinateurs des années 80.
 
-## 9. Textes courts réutilisables
+## 11. Textes courts réutilisables
 
+- Flipverse : « Sept mondes. Un Flipper. »
 - Flippywood : « Ton Flipper fait son cinéma. »
-- FW Screensavers : « Quinze façons de ne rien faire, en 1 bit. »
-- FW Space & Clock : « L'ISS passe ce soir. Ton Flipper sait quand. »
-- FW Docking : « Six axes. Zéro frein. »
-- FW Marine : « La marée, hors ligne. »
+- Skywave : « Les ondes courtes ont des secrets. Et des horaires. »
+- Space Shuttle : « L'ISS passe ce soir. Ton Flipper sait quand. »
+- Marlin : « La marée, hors ligne. »
+- Afterglow : « Quinze façons de ne rien faire, en 1 bit. »
+- Chronoflip : « L'heure, en binaire, en Nixie ou en palettes. »
+- Ohm Sweet Ohm : « Jaune, violet, rouge, or : 4,7 kΩ. »
 
 Ce sont des propositions de départ, à réécrire avec ta voix.
 
-## 10. Informations pratiques
+## 12. Informations pratiques
 
 - Dépôt : `github.com/dafreshtouch/flippywood`
-- Compatibilité : Flipper Zero, firmware Momentum (testé en simulateur, compilé pour
-  Momentum).
+- Compatibilité : Flipper Zero, firmware Momentum (testé dans l'émulateur du dépôt, compilé
+  pour Momentum).
+- Installation : le pack `flipverse-X.Y.Z-sd-card.zip` de chaque release, à décompresser à
+  la racine de la carte SD.
 - Licence : MIT (voir `LICENSE` ; auteur dafreshtouch, écrit avec Claude, voir `AUTHORS.md`).

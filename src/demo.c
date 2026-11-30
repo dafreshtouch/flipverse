@@ -1,5 +1,5 @@
 /*
- * Flippywood - src/demo.c
+ * Flipverse - src/demo.c
  * Utilise par : Afterglow
  *
  * Ecrans de veille facon demoscene.

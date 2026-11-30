@@ -1,5 +1,5 @@
 /*
- * Flippywood - src/app_afterglow.c
+ * Flipverse - src/app_afterglow.c
  * Utilise par : Afterglow
  *
  * Point d'entree de l'app, ses pages de menu et ses modules.

@@ -1,5 +1,5 @@
 /*
- * Flippywood - emulator/sdk/furi_hal.h
+ * Flipverse - emulator/sdk/furi_hal.h
  *
  * Flippywood emulator: RTC, random and speaker from the Flipper Zero HAL.
  *

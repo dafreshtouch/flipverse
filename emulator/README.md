@@ -1,20 +1,20 @@
-# Émulateur Flippywood
+# Émulateur Flipverse
 
 Fait tourner toutes les apps hors du Flipper Zero, à partir du vrai code de `src/`, pour voir
 un changement tout de suite : dans un navigateur (WebAssembly), ou en natif pour les
 captures d'écran et les tests.
 
 ```sh
-python3 emulator/build.py            # page web : emulator/dist/flippywood-emulator.html
-python3 emulator/build.py --test     # natif + test de fumée des cinq apps
-python3 emulator/build.py --app flippywood_space   # une seule app
+python3 emulator/build.py            # page web : emulator/dist/flipverse-emulator.html
+python3 emulator/build.py --test     # compilation stricte + natif + test de fumée de chaque app
+python3 emulator/build.py --app space_shuttle   # une seule app
 ```
 
 Dépendances : `clang` avec la cible wasm32, `lld`, une sysroot WASI et `gcc` pour le natif.
 Sous Debian ou Ubuntu :
 
 ```sh
-sudo apt install clang lld wasi-libc libclang-rt-18-dev-wasm32
+sudo apt install clang lld wasi-libc libclang-rt-18-dev-wasm32 gcc-multilib
 ```
 
 ## Principe
@@ -23,7 +23,7 @@ sudo apt install clang lld wasi-libc libclang-rt-18-dev-wasm32
 application.fam ──> build.py ──> pour chaque app : ses fichiers de src/ (sauf main.c)
                                   + src/emu.c (qui inclut src/main.c de l'app)
                                   + src/furi.c, src/canvas.c, third_party/u8g2
-                                  ──> build/wasm/<appid>.wasm ──> dist/flippywood-emulator.html
+                                  ──> build/wasm/<appid>.wasm ──> dist/flipverse-emulator.html
                                   ──> build/native/<appid>   (ASan + UBSan)
 ```
 
@@ -52,6 +52,7 @@ application.fam ──> build.py ──> pour chaque app : ses fichiers de src/ 
 | `sdk/` | En-têtes du SDK Flipper (sous-ensemble) |
 | `web/index.html` | La page : écran, touches, horloge, son, carte SD ; `build.py` y insère les modules |
 | `native/run.c` | Hôte natif : script de touches, captures PNG, appuis aléatoires |
+| `screens.py` | Régénère les captures de `docs/screens/` (une planche par app), avec Pillow |
 | `third_party/u8g2/` | u8g2 2.35.30 (BSD 2 clauses), réduit aux fichiers et aux cinq polices utiles |
 
 Les sorties (`build/`, `dist/`) ne sont pas suivies par git.
@@ -66,19 +67,20 @@ intégrés en base64. Elle s'ouvre directement dans un navigateur, sans serveur.
   au relâchement, `Long` à 300 ms, puis `Repeat` toutes les 150 ms.
 - **Horloge** : l'heure de l'ordinateur, ou une heure choisie qui avance à × 1, × 60, × 600
   ou × 3600 (pratique pour les marées, les passages de l'ISS, le Pomodoro).
-- **Carte SD** : `apps_data/flippywood/`, partagée par toutes les apps et gardée dans le
+- **Carte SD** : `apps_data/flipverse/`, partagée par toutes les apps et gardée dans le
   navigateur. `tle.txt` y est copié au premier lancement ; `terminal.txt` se crée et s'édite
   dans la page.
 - **Son** : une onde carrée, comme le buzzer du Flipper (à activer, le navigateur l'exige).
 - **Exécution** : pause, tick par tick, relance, captures de l'écran.
-- L'adresse `#flippywood`, `#savers`, `#space`, `#docking`, `#marine` ou `#toolbox` ouvre une app.
+- L'adresse `#flippywood`, `#skywave`, `#space-shuttle`, `#marlin`, `#afterglow`, `#chronoflip`
+  ou `#ohm-sweet-ohm` ouvre une app.
 
 ## Natif
 
 `build/native/<appid>` joue un script de touches et enregistre des captures :
 
 ```sh
-emulator/build/native/flippywood_marine --time "2026-12-24 08:00:00" --sd /tmp/sd \
+emulator/build/native/marlin --time "2026-12-24 08:00:00" --sd /tmp/sd \
     down ok wait:20 shot:courbe.png hold:right:1500 shot:courbe-plus-tard.png
 ```
 
@@ -99,9 +101,22 @@ emulator/build/native/flippywood_marine --time "2026-12-24 08:00:00" --sd /tmp/s
 | `fuzz:N` | N appuis aléatoires, avec des ticks entre eux |
 | `restart` | Relance l'app si elle a été quittée |
 
-`--test` lance chaque app avec trois graines et 800 appuis aléatoires sous AddressSanitizer
-et UBSan ; il échoue à la première erreur mémoire ou au premier comportement indéfini. La CI
-(`build.yml`) le lance à chaque push et publie la page web en artifact.
+`--test` compile d'abord chaque fichier de `src/` comme la chaîne du firmware (32 bits, `-Os`,
+`-Werror`, `-Wdouble-promotion`, `-Wformat-truncation`) : ufbt refuse le moindre
+avertissement, autant le voir avant la CI (il faut `gcc-multilib`). Puis il lance chaque app
+avec trois graines et 800 appuis aléatoires sous AddressSanitizer et UBSan ; il échoue à la
+première erreur mémoire ou au premier comportement indéfini. La CI (`build.yml`) le lance à
+chaque push et publie la page web en artifact.
+
+## Captures pour la documentation
+
+```sh
+python3 emulator/build.py --native && python3 emulator/screens.py
+```
+
+Chaque app joue six scripts de touches à date et graine fixes ; `docs/screens/<appid>.png`
+réunit les six écrans et `docs/screens/apps.png` les sept menus. Les images ne changent que
+si le dessin d'une app change.
 
 ## Limites
 

@@ -1,4 +1,4 @@
-# Contribuer à Flippywood
+# Contribuer à Flipverse
 
 Merci de ton intérêt ! Les corrections, nouvelles stations radio, villes, écrans et
 améliorations de la documentation sont les bienvenus.
@@ -20,7 +20,7 @@ python3 emulator/build.py --test   # les cinq apps tournent sans erreur mémoire
 ```
 
 Pour voir le résultat sans Flipper : `python3 emulator/build.py`, puis ouvre
-`emulator/dist/flippywood-emulator.html`. Les dépendances et le reste sont dans le README,
+`emulator/dist/flipverse-emulator.html`. Les dépendances et le reste sont dans le README,
 section *Développement*.
 
 ## Dans la pull request
@@ -39,8 +39,8 @@ Commence-le par l'en-tête commun, avec ton nom :
 
 ```c
 /*
- * Flippywood - src/mon_fichier.c
- * Utilise par : FW Space & Clock
+ * Flipverse - src/mon_fichier.c
+ * Utilise par : Space Shuttle
  *
  * Ce que fait le fichier, en quelques lignes.
  *
@@ -50,7 +50,8 @@ Commence-le par l'en-tête commun, avec ton nom :
 ```
 
 Ajoute-le aux `sources` de l'app concernée dans `application.fam` : l'émulateur le prendra
-automatiquement.
+automatiquement. Pour une nouvelle app de l'écosystème, voir la recette dans le README
+(section *Organisation du code*).
 
 ## Licence et attribution
 

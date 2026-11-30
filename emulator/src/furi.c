@@ -1,5 +1,5 @@
 /*
- * Flippywood - emulator/src/furi.c
+ * Flipverse - emulator/src/furi.c
  *
  * The Flipper Zero services used by main.c, backed by the emulator host:
  * tick counter and RTC set by the host, speaker -> host_tone, notifications ->

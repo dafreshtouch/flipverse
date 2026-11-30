@@ -1,5 +1,5 @@
 /*
- * Flippywood - src/app_marlin.c
+ * Flipverse - src/app_marlin.c
  * Utilise par : Marlin
  *
  * Point d'entree de l'app, ses pages de menu et ses modules.

@@ -1,5 +1,5 @@
 /*
- * Flippywood - src/gfx.c
+ * Flipverse - src/gfx.c
  * Utilise par : toutes les apps (moteur commun)
  *
  * Helpers de dessin communs : theme clair / sombre, rectangles rognes a l'ecran,

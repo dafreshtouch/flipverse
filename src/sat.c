@@ -1,5 +1,5 @@
 /*
- * Flippywood - src/sat.c
+ * Flipverse - src/sat.c
  * Utilise par : Space Shuttle
  *
  * Calculs orbitaux, sans affichage :

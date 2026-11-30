@@ -1,5 +1,5 @@
 /*
- * Flippywood - src/clocks.c
+ * Flipverse - src/clocks.c
  * Utilise par : Chronoflip
  *
  * Horloges et outils : binaire, Nixie, palettes, analogique, chronometre, Pomodoro,

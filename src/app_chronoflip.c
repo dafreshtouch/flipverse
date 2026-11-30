@@ -1,5 +1,5 @@
 /*
- * Flippywood - src/app_chronoflip.c
+ * Flipverse - src/app_chronoflip.c
  * Utilise par : Chronoflip
  *
  * Point d'entree de l'app, ses pages de menu et ses modules.

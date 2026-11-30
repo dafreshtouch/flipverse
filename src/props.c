@@ -1,5 +1,5 @@
 /*
- * Flippywood - src/props.c
+ * Flipverse - src/props.c
  * Utilise par : Flippywood
  *
  * Accessoires de film : tout ce qui passe bien en plan serre.

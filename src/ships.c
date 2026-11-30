@@ -1,5 +1,5 @@
 /*
- * Flippywood - src/ships.c
+ * Flipverse - src/ships.c
  * Utilise par : Afterglow
  *
  * Ecrans de veille spatiaux (designs originaux) :

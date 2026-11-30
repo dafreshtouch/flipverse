@@ -1,5 +1,5 @@
 /*
- * Flippywood - src/app_flippywood.c
+ * Flipverse - src/app_flippywood.c
  * Utilise par : Flippywood
  *
  * Point d'entree de l'app, ses pages de menu et ses modules.

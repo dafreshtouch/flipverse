@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 dafreshtouch
 # SPDX-License-Identifier: MIT
-"""Version unique de Flippywood : fichier VERSION, application.fam, CHANGELOG.md et badge du README.
+"""Version unique de Flipverse : fichier VERSION, application.fam, CHANGELOG.md et badge du README.
 
 Le projet suit le versionnage semantique MAJEUR.MINEUR.CORRECTIF. Toutes les apps partagent
 la meme version ; fap_version (application.fam) reprend MAJEUR.MINEUR, car le firmware
@@ -117,7 +117,7 @@ def release(target):
     print("Ensuite :")
     print(f'  git commit -am "release: v{version}"')
     print("  fusionner dans main, puis :")
-    print(f"  git tag -a v{version} -m \"Flippywood {version}\" && git push origin v{version}")
+    print(f"  git tag -a v{version} -m \"Flipverse {version}\" && git push origin v{version}")
 
 
 def main(argv):

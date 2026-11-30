@@ -1,5 +1,5 @@
 /*
- * Flippywood - src/space.c
+ * Flipverse - src/space.c
  * Utilise par : Space Shuttle
  *
  * Traceur de satellites (ISS, Tiangong, Hubble + fichier tle.txt) et globe terrestre.

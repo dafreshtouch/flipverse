@@ -1,5 +1,5 @@
 /*
- * Flippywood - src/boot.c
+ * Flipverse - src/boot.c
  * Utilise par : Flippywood
  *
  * Simulateur de boot : de vieilles machines imaginaires qui demarrent.

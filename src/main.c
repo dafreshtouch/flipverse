@@ -1,5 +1,5 @@
 /*
- * Flippywood - src/main.c
+ * Flipverse - src/main.c
  * Utilise par : toutes les apps (moteur commun)
  *
  * Glue Flipper : fenetre plein ecran, timer d'animation, son, LED, vibreur,

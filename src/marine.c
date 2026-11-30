@@ -1,5 +1,5 @@
 /*
- * Flippywood - src/marine.c
+ * Flipverse - src/marine.c
  * Utilise par : Marlin
  *
  * Outils marins pour la cote belge, l'Escaut et les ports voisins :

@@ -1,5 +1,5 @@
 /*
- * Flippywood - src/tide_table.inc
+ * Flipverse - src/tide_table.inc
  * Utilise par : Marlin (inclus par src/marine.c)
  *
  * Constantes harmoniques des 49 composantes de maree pour Nieuwpoort, Oostende et

@@ -1,5 +1,5 @@
 /*
- * Flippywood - src/astro.c
+ * Flipverse - src/astro.c
  * Utilise par : Space Shuttle
  *
  * Utilitaires d'astronomie : planetes (systeme solaire et ciel de ce soir), heure de Mars

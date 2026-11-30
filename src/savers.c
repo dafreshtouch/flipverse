@@ -1,5 +1,5 @@
 /*
- * Flippywood - src/savers.c
+ * Flipverse - src/savers.c
  * Utilise par : Afterglow
  *
  * Ecrans de veille retro. Tous tournent tout seuls ;
