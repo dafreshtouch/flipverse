@@ -44,9 +44,10 @@ jobs:
           pio run -d deck/firmware -e ${{ matrix.env }}
 
       - name: Single image (bootloader + partitions + app)
+        working-directory: deck/firmware
         run: |
-          B=deck/firmware/.pio/build/${{ matrix.env }}
-          pio pkg exec -d deck/firmware -p tool-esptoolpy -- esptool.py --chip esp32s3 merge_bin \
+          B=.pio/build/${{ matrix.env }}
+          pio pkg exec -p tool-esptoolpy -- esptool.py --chip esp32s3 merge_bin \
             -o $B/flippywood_deck_merged.bin --flash_mode dio --flash_size 4MB \
             0x0 $B/bootloader.bin 0x8000 $B/partitions.bin \
             0xe000 ~/.platformio/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin \
