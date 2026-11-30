@@ -4,12 +4,15 @@
  * L'app Flipper envoie son ecran (128 x 64, 1 bit) par l'USART du port GPIO ; on l'affiche
  * agrandi x3 sur un ecran 3,5" (x2 sur un 2,8"), avec des couleurs facon ecran phosphore.
  * Les boutons du boitier repartent vers l'app comme les touches du Flipper.
- * Protocole : deck_proto.h, a la racine du depot.
+ * Protocole : src/deck_proto.h (racine du depot), partage avec l'app.
  *
  * Bouton MODE (sur le cote) :
  *   appui court          couleurs suivantes (memorisees pour chaque app)
  *   MODE + Haut / Bas    luminosite
  *   MODE + Gauche/Droite style des pixels : plats, lignes de balayage, points LCD
+ *
+ * SPDX-FileCopyrightText: 2026 dafreshtouch
+ * SPDX-License-Identifier: MIT
  */
 
 #include <Arduino.h>

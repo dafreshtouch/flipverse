@@ -1,4 +1,6 @@
 // Genere par deck/tools/make_previews.py : pixels eclaires d'une image du jeu Docking
+// SPDX-FileCopyrightText: 2026 dafreshtouch
+// SPDX-License-Identifier: MIT
 // [x, y, longueur], y vers le bas, pour l'apercu 3D du boitier.
 screen_runs = [
     [0, 0, 106],

@@ -183,8 +183,8 @@ L'app s'abonne aux images que la GUI du Flipper envoie à son écran
 une image complète de 1 024 octets, puis seulement les octets qui changent, avec une image
 complète de sécurité toutes les deux secondes. Le boîtier s'annonce toutes les 500 ms ; il
 renvoie les appuis de ses boutons, que l'app traite comme ceux du Flipper. Le protocole
-est décrit dans [`../deck_proto.h`](../deck_proto.h), partagé par les deux côtés ;
-le code est dans [`../deck.c`](../deck.c) et [`firmware/src/main.cpp`](firmware/src/main.cpp).
+est décrit dans [`src/deck_proto.h`](../src/deck_proto.h), partagé par les deux côtés ;
+le code est dans [`src/deck.c`](../src/deck.c) et [`firmware/src/main.cpp`](firmware/src/main.cpp).
 
 Les aperçus de ce document se régénèrent avec `python3 deck/tools/make_previews.py`, puis :
 

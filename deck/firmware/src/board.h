@@ -4,6 +4,9 @@
  * Cablage du boitier Flippywood Deck.
  * Broches choisies pour exister a la fois sur l'ESP32-S3 Super Mini (GPIO 1 a 13, 43, 44)
  * et sur l'ESP32-S3 DevKitC-1.
+ *
+ * SPDX-FileCopyrightText: 2026 dafreshtouch
+ * SPDX-License-Identifier: MIT
  */
 
 #define LGFX_USE_V1

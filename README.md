@@ -1,22 +1,46 @@
 # Flippywood
 
-Cinq apps Flipper Zero (.fap) : de faux écrans pour les tournages, des démarrages de
+[![Build](https://github.com/dafreshtouch/flippywood/actions/workflows/build.yml/badge.svg?branch=dev)](https://github.com/dafreshtouch/flippywood/actions/workflows/build.yml)
+[![Version](https://img.shields.io/badge/version-0.9.0-ff8c28)](CHANGELOG.md)
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-1b130b)](LICENSE)
+![Flipper Zero](https://img.shields.io/badge/Flipper%20Zero-Momentum%20%7C%20officiel-1b130b)
+
+Cinq apps Flipper Zero (`.fap`) : de faux écrans pour les tournages, des démarrages de
 vieilles machines et une encyclopédie des signaux radio mythiques ; des écrans de veille
 rétro, démoscène et spatiaux ; un traceur ISS, des outils d'astronomie et des horloges de
-geek. Tout est dessiné en 1 bit, 128 × 64.
+geek ; un jeu d'amarrage spatial ; des outils de marée pour la côte belge. Tout est dessiné en
+1 bit, 128 × 64, et calculé sur le Flipper, sans internet.
 
-## Contenu
+Pour les essayer sans Flipper : l'**émulateur** fait tourner le vrai code des apps dans un
+navigateur (voir [Émulateur](#émulateur)).
+
+## Sommaire
+
+- [Les apps](#les-apps)
+- [Installation](#installation)
+- [Réglages et carte SD](#réglages-et-carte-sd)
+- [Commandes](#commandes)
+- [Grand écran : Flippywood Deck](#grand-écran--flippywood-deck)
+- Apps en détail : [Flippywood](#flippywood-1) · [FW Screensavers](#fw-screensavers) ·
+  [FW Space & Clock](#fw-space--clock) · [FW Docking](#fw-docking) · [FW Marine](#fw-marine)
+- [Développement](#développement) : [dépôt](#organisation-du-dépôt) ·
+  [code](#organisation-du-code) · [compilation](#compiler) · [émulateur](#émulateur) ·
+  [versions et releases](#versions-et-releases) · [mises à jour automatiques](#mises-à-jour-automatiques)
+- [Dépannage](#dépannage)
+- [Licence et crédits](#licence-et-crédits)
+
+## Les apps
 
 Le projet est découpé en cinq apps pour rester léger en mémoire. Elles s'installent
-ensemble ou séparément.
+ensemble ou séparément et partagent la même version (voir [CHANGELOG.md](CHANGELOG.md)).
 
-| App | Fichier | Sections | Mémoire |
-| --- | --- | --- | --- |
-| **Flippywood** | `flippywood.fap` | Movie props, Boot simulator, Shortwave radio | ≈ 46 Ko |
-| **FW Screensavers** | `flippywood_savers.fap` | Retro, Demoscene, Space | ≈ 28 Ko |
-| **FW Space & Clock** | `flippywood_space.fap` | Space, Clocks & tools | ≈ 64 Ko |
-| **FW Docking** | `flippywood_docking.fap` | Jeu d'amarrage (dans `Apps > Games`) | ≈ 14 Ko |
-| **FW Marine** | `flippywood_marine.fap` | Marées (côte belge, Escaut, ports voisins), profondeur selon le tirant d'eau, cap et distance, lune, soleil | ≈ 40 Ko |
+| App | Fichier | Menu du Flipper | Sections | Mémoire |
+| --- | --- | --- | --- | --- |
+| **Flippywood** | `flippywood.fap` | Apps > Tools | Movie props, Boot simulator, Shortwave radio | ≈ 46 Ko |
+| **FW Screensavers** | `flippywood_savers.fap` | Apps > Tools | Retro, Demoscene, Space | ≈ 28 Ko |
+| **FW Space & Clock** | `flippywood_space.fap` | Apps > Tools | Space, Clocks & tools | ≈ 64 Ko |
+| **FW Docking** | `flippywood_docking.fap` | Apps > Games | Jeu d'amarrage, trois niveaux | ≈ 14 Ko |
+| **FW Marine** | `flippywood_marine.fap` | Apps > Tools | Marées, profondeur, cap et distance, lune, soleil | ≈ 40 Ko |
 
 | Section | Écrans |
 | --- | --- |
@@ -28,13 +52,48 @@ ensemble ou séparément.
 | **Space** (écrans de veille) | Rocket launch, Hyperspace, Starship, Docking |
 | **Space** (outils) | ISS tracker, Planets, Mars clock, Voyager, Moon phase, Earth globe |
 | **Clocks & tools** | Binary clock, Nixie clock, Flip clock, Analog clock, Stopwatch, Pomodoro, Calendar, Moon phase, Sun & golden hour |
+| **FW Docking** | Easy (line up), Normal (6 axes), Hard (drift + fuel) |
+| **FW Marine** | Tide table, Tide curve, Depth & draft, Springs & neaps, Course & distance, Moon phase, Sun & golden hour |
 
-Réglages dans le menu principal : **Sound** (bips et vibreur, à couper pendant une prise son),
-**Theme** (Dark = texte allumé sur écran éteint, Light = l'inverse), **Big screen** (le grand
-écran, voir plus bas) et **Home zone** (la ville où se trouve le Flipper, voir plus bas). Les réglages sont mémorisés sur la carte SD et
-**partagés par les trois apps** : la ville choisie dans l'une vaut pour les autres.
+Des captures d'écran et une fiche par app (pour la charte graphique et la promo) sont dans
+[docs/APPS.md](docs/APPS.md) et [docs/screens/](docs/screens/).
+
+## Installation
+
+1. Télécharge les `.fap` de la dernière version dans les
+   [releases](https://github.com/dafreshtouch/flippywood/releases/latest). En attendant la
+   première release, ils sont dans l'onglet **Actions** (dernier run de *Build*, section
+   *Artifacts*).
+2. Copie-les sur la carte SD du Flipper (application mobile Flipper en Bluetooth, qFlipper,
+   ou lecteur de carte SD) : `SD Card/apps/Tools/` pour Flippywood, FW Screensavers,
+   FW Space & Clock et FW Marine, `SD Card/apps/Games/` pour FW Docking.
+3. Lance-les depuis `Apps > Tools` ou `Apps > Games`.
+
+Les `.fap` sont compilés pour le firmware **Momentum**. Un `.fap` doit correspondre à la
+version de l'API du firmware installé : si le Flipper affiche une erreur de version d'API au
+lancement, mets le firmware à jour ou [recompile](#compiler) (aussi pour le firmware
+officiel).
+
+## Réglages et carte SD
+
+Réglages dans le menu principal de chaque app : **Sound** (bips et vibreur, à couper pendant
+une prise son), **Theme** (Dark = texte allumé sur écran éteint, Light = l'inverse),
+**Big screen** (le boîtier grand écran, voir [Flippywood Deck](#grand-écran--flippywood-deck)) et
+**Home zone** (la ville où se trouve le Flipper, voir
+[Horloge binaire et fuseaux horaires](#horloge-binaire-et-fuseaux-horaires) ; FW Screensavers
+et FW Docking n'en ont pas besoin). Les réglages sont **partagés par les cinq apps** : la
+ville choisie dans l'une vaut pour les autres.
 
 Le rétroéclairage reste allumé tant que l'app est ouverte.
+
+Tous les fichiers sont dans `SD Card/apps_data/flippywood/` :
+
+| Fichier | Rôle | Créé par |
+| --- | --- | --- |
+| `settings.bin` | Son, thème, Home zone, réglages du compte à rebours, du Pomodoro et de l'horloge binaire | Les apps, à la fermeture |
+| `marine.bin` | Réglages de FW Marine : port, niveau de référence, tirant d'eau, sonde, pied de pilote, déclinaison, trajet et vitesse | FW Marine |
+| `terminal.txt` | Texte personnalisé du Hacker terminal (facultatif) | Toi, voir [Movie props](#movie-props) |
+| `tle.txt` | Éléments orbitaux à jour pour l'ISS tracker (facultatif) | Toi ou la [mise à jour hebdomadaire](#mises-à-jour-automatiques) |
 
 ## Commandes
 
@@ -62,59 +121,27 @@ Le rétroéclairage reste allumé tant que l'app est ouverte.
 | Starship | **Flèches** : faire tourner le vaisseau. **OK** : facettes / fil de fer |
 | Shortwave radio | **Gauche / Droite** : station précédente / suivante. **OK** : couper / remettre le son. **Bas** : récepteur → décodeur → horaires → fiche ; dans les horaires et la fiche, **Haut / Bas** font défiler le texte, puis passent à la vue voisine |
 
-## Horloge binaire et fuseaux horaires
+## Flippywood
 
-L'horloge du Flipper donne l'heure locale, sans notion de fuseau. Règle donc **Home zone**
-dans le menu principal sur la ville dont ton Flipper affiche l'heure (Brussels par défaut) :
-l'heure des autres villes s'en déduit, heure d'été et heure d'hiver comprises.
+`flippywood.fap`, rangée dans `Apps > Tools`.
 
-- **Vue une ville** : heures, minutes et secondes en binaire, avec le nom de la ville, son
-  décalage UTC du moment et `+1d` / `-1d` quand elle est déjà au lendemain ou encore à la veille.
-- **Vue monde** : quatre villes à la fois, heures (5 bits) et minutes (6 bits). Un `+` ou un `-`
-  après le code de la ville signale le lendemain ou la veille.
+### Movie props
 
-Villes : Los Angeles, New York, São Paulo, UTC, London, Brussels, Dubai, Delhi, Bangkok,
-Hong Kong, Tokyo, Sydney. Pour en ajouter une, ajoute une ligne au tableau `zones` de
-`zones.c` (avec ses coordonnées, utilisées par l'écran du soleil) et augmente `ZONE_COUNT`
-dans `app.h`.
+Des écrans qui passent bien en plan serré : terminal de piratage qui tape tout seul (ou au
+rythme où l'acteur martèle les touches), ACCESS GRANTED, ACCESS DENIED, compte à rebours et
+barre de téléchargement. Les textes sont en anglais, par convention de cinéma.
 
-Les règles de changement d'heure (Europe, États-Unis, Australie) sont codées en dur : si un
-pays les modifie un jour, il faudra mettre `zones.c` à jour.
+**Texte du terminal personnalisé.** Pour coller au scénario d'un film, crée le fichier
+`SD Card/apps_data/flippywood/terminal.txt` : une ligne de texte par ligne, 21 caractères
+maximum, 32 lignes maximum, sans accents. Le terminal les tape dans l'ordre, en boucle.
+Exemple : [data/terminal_example.txt](data/terminal_example.txt).
 
-## Écrans de veille démoscène
+### Boot simulator
 
-- **Bouncing logo** : le logo FLIPPYWOOD rebondit et change de style à chaque bord. Quand il
-  touche pile un coin, l'écran fête ça (« CORNER! », bip, LED verte) et compte les coins.
-- **Game of life** : l'automate de Conway sur un tore de 64 × 32 cellules. Il repart tout seul
-  quand la population s'éteint ou se fige.
-- **Fire**, **Tunnel**, **Plasma** : effets calculés pixel par pixel, tramés en 1 bit pour
-  simuler des niveaux de gris.
-- **Lissajous** : figures d'oscilloscope sur graticule, qui tournent et changent toutes les
-  15 secondes.
+Le démarrage de machines imaginaires : PC BIOS avec test mémoire, invite DOS, ordinateur
+8 bits en BASIC, console Unix, puis un bureau des années 90. **OK** rejoue la séquence.
 
-## Horloges et outils
-
-- **Flip clock** : horloge à palettes, les volets basculent à chaque changement de minute.
-- **Analog clock** : cadran à aiguilles, avec l'heure, la date et la ville.
-- **Stopwatch** : chronomètre au centième, avec les deux derniers tours.
-- **Pomodoro** : 4 sessions de concentration (25 min par défaut), pauses de 5 min, puis une
-  pause longue de 15 min. Chaque fin de phase bipe, vibre et allume la LED, même si un autre
-  écran de l'app est affiché.
-- **Calendar** : le mois avec les numéros de semaine ISO et le jour en surbrillance.
-- **Moon phase** : aspect de la lune, phase, pourcentage éclairé, âge et prochaine pleine ou
-  nouvelle lune. L'image est inversée si la ville d'origine est dans l'hémisphère sud.
-- **Sun & golden hour** : lever et coucher du soleil, golden hour (soleil entre −4° et +6°)
-  et heure bleue (entre −6° et −4°), le matin et le soir, pour les 12 villes. La ligne du bas
-  dit en direct si on est en golden hour ou en heure bleue, et combien de temps il reste, ou
-  dans combien de temps commence la prochaine golden hour.
-
-Le chronomètre et le Pomodoro continuent de tourner quand on revient au menu ou qu'on passe
-sur un autre écran ; ils s'arrêtent quand on quitte l'app.
-
-Précision : les heures du soleil sont à 3 minutes près, la phase de lune à quelques dixièmes
-de pour cent d'éclairage près, et les dates des phases à environ une demi-heure près.
-
-## Shortwave radio
+### Shortwave radio
 
 Une petite encyclopédie des signaux radio célèbres, présentée comme un récepteur de
 radioamateur. **Le Flipper ne capte pas ces fréquences** (son module radio couvre
@@ -145,7 +172,7 @@ Quatre vues par station :
 | Ham & utility | Balises NCDXF/IARU, ISS (ARISS), Shannon VOLMET, HFGCS (US Air Force) |
 | Cold War legends | Russian Woodpecker (radar Duga), SAQ Grimeton |
 
-### Horaires des stations
+#### Horaires des stations
 
 Les grilles viennent des relevés d'octobre 2026 publiés dans la lettre *Numbers & Oddities*
 n° 349 (d'après Priyom et les écouteurs). Les jours et les heures sont assez stables, mais
@@ -154,7 +181,7 @@ est la dernière relevée. Un créneau russe comprend souvent trois émissions i
 20 minutes d'intervalle, chacune sur sa propre fréquence ; le récepteur change de fréquence
 tout seul entre deux émissions.
 
-Pour mettre une grille à jour, modifie les tableaux `sched_…` en haut de `radio.c` : chaque
+Pour mettre une grille à jour, modifie les tableaux `sched_…` en haut de `src/radio.c` : chaque
 ligne donne les jours (`MON | THU`, `WEEKDAYS`, `DAILY`…), l'heure UTC de la première
 émission (`HM(15, 0)`) et jusqu'à trois fréquences en kHz.
 
@@ -173,9 +200,46 @@ le carillon de New Star est un air original. Les messages simulés (groupes, EAM
 sont inventés.
 Les sons des marqueurs russes sont des évocations : rythme fidèle, timbre approximatif.
 
-## Space
+## FW Screensavers
 
-Tout est calculé sur le Flipper, sans internet, à partir de l'horloge et de la **Home zone**.
+`flippywood_savers.fap`, rangée dans `Apps > Tools`. Tous les écrans tournent tout seuls ;
+**OK** relance l'animation.
+
+### Retro
+
+- **Starfield** : voyage dans les étoiles, **Haut / Bas** règle la vitesse.
+- **Code rain** : pluie de caractères façon film de hackers.
+- **Pipes** : des tuyaux qui se construisent jusqu'à remplir l'écran.
+- **3D maze** : promenade dans un labyrinthe en fil de fer.
+- **Flying floppies** : des disquettes qui traversent l'écran.
+
+### Demoscene
+
+- **Bouncing logo** : le logo FLIPPYWOOD rebondit et change de style à chaque bord. Quand il
+  touche pile un coin, l'écran fête ça (« CORNER! », bip, LED verte) et compte les coins.
+- **Game of life** : l'automate de Conway sur un tore de 64 × 32 cellules. Il repart tout seul
+  quand la population s'éteint ou se fige.
+- **Fire**, **Tunnel**, **Plasma** : effets calculés pixel par pixel, tramés en 1 bit pour
+  simuler des niveaux de gris.
+- **Lissajous** : figures d'oscilloscope sur graticule, qui tournent et changent toutes les
+  15 secondes.
+
+### Space
+
+- **Rocket launch** : compte à rebours, allumage, décollage, max-Q, largage des boosters et
+  du premier étage, mise en orbite, avec la télémétrie (temps de vol accéléré).
+- **Hyperspace** : croisière, chargement de l'hyperpropulseur, saut, tunnel, puis sortie près
+  d'une planète.
+- **Starship** : un vaisseau 3D à facettes ombrées, à faire tourner avec les flèches.
+- **Docking** : approche d'une station jusqu'à l'amarrage, vue de la caméra d'alignement, avec
+  distance, vitesse et écarts.
+
+Les vaisseaux, la fusée et la station sont des dessins originaux.
+
+## FW Space & Clock
+
+`flippywood_space.fap`, rangée dans `Apps > Tools`. Tout est calculé sur le Flipper, sans
+internet, à partir de l'horloge et de la **Home zone**.
 
 ### ISS tracker
 
@@ -234,23 +298,54 @@ leur signal à nous parvenir (Voyager 1 a passé un jour-lumière le 18 novembre
 distance au Soleil, et l'heure d'arrivée d'une commande envoyée maintenant. Modèle calé sur
 les distances publiées par la NASA, à environ 0,1 % près.
 
-### Écrans de veille spatiaux
+### Earth globe
 
-- **Earth globe** (dans FW Space & Clock) : la Terre tourne, éclairée comme en ce moment, avec
-  la position réelle de l'ISS et son orbite.
-- **Rocket launch** : compte à rebours, allumage, décollage, max-Q, largage des boosters et
-  du premier étage, mise en orbite, avec la télémétrie (temps de vol accéléré).
-- **Hyperspace** : croisière, chargement de l'hyperpropulseur, saut, tunnel, puis sortie près
-  d'une planète.
-- **Starship** : un vaisseau 3D à facettes ombrées, à faire tourner avec les flèches.
-- **Docking** : approche d'une station jusqu'à l'amarrage, vue de la caméra d'alignement, avec
-  distance, vitesse et écarts.
+La Terre tourne, éclairée comme en ce moment, avec la position réelle de l'ISS et son orbite.
 
-Les vaisseaux, la fusée et la station sont des dessins originaux.
+### Horloge binaire et fuseaux horaires
 
-## FW Docking (jeu)
+L'horloge du Flipper donne l'heure locale, sans notion de fuseau. Règle donc **Home zone**
+dans le menu principal sur la ville dont ton Flipper affiche l'heure (Brussels par défaut) :
+l'heure des autres villes s'en déduit, heure d'été et heure d'hiver comprises.
 
-`flippywood_docking.fap`, rangé dans `Apps > Games`. Amarre ta capsule au port d'une station
+- **Vue une ville** : heures, minutes et secondes en binaire, avec le nom de la ville, son
+  décalage UTC du moment et `+1d` / `-1d` quand elle est déjà au lendemain ou encore à la veille.
+- **Vue monde** : quatre villes à la fois, heures (5 bits) et minutes (6 bits). Un `+` ou un `-`
+  après le code de la ville signale le lendemain ou la veille.
+
+Villes : Los Angeles, New York, São Paulo, UTC, London, Brussels, Dubai, Delhi, Bangkok,
+Hong Kong, Tokyo, Sydney. Pour en ajouter une, ajoute une ligne au tableau `zones` de
+`src/zones.c` (avec ses coordonnées, utilisées par l'écran du soleil) et augmente `ZONE_COUNT`
+dans `src/app.h`.
+
+Les règles de changement d'heure (Europe, États-Unis, Australie) sont codées en dur : si un
+pays les modifie un jour, il faudra mettre `src/zones.c` à jour.
+
+### Horloges et outils
+
+- **Flip clock** : horloge à palettes, les volets basculent à chaque changement de minute.
+- **Analog clock** : cadran à aiguilles, avec l'heure, la date et la ville.
+- **Stopwatch** : chronomètre au centième, avec les deux derniers tours.
+- **Pomodoro** : 4 sessions de concentration (25 min par défaut), pauses de 5 min, puis une
+  pause longue de 15 min. Chaque fin de phase bipe, vibre et allume la LED, même si un autre
+  écran de l'app est affiché.
+- **Calendar** : le mois avec les numéros de semaine ISO et le jour en surbrillance.
+- **Moon phase** : aspect de la lune, phase, pourcentage éclairé, âge et prochaine pleine ou
+  nouvelle lune. L'image est inversée si la ville d'origine est dans l'hémisphère sud.
+- **Sun & golden hour** : lever et coucher du soleil, golden hour (soleil entre −4° et +6°)
+  et heure bleue (entre −6° et −4°), le matin et le soir, pour les 12 villes. La ligne du bas
+  dit en direct si on est en golden hour ou en heure bleue, et combien de temps il reste, ou
+  dans combien de temps commence la prochaine golden hour.
+
+Le chronomètre et le Pomodoro continuent de tourner quand on revient au menu ou qu'on passe
+sur un autre écran ; ils s'arrêtent quand on quitte l'app.
+
+Précision : les heures du soleil sont à 3 minutes près, la phase de lune à quelques dixièmes
+de pour cent d'éclairage près, et les dates des phases à environ une demi-heure près.
+
+## FW Docking
+
+`flippywood_docking.fap`, rangée dans `Apps > Games`. Amarre ta capsule au port d'une station
 spatiale, sur six axes. La physique est newtonienne : chaque appui tire une impulsion qui
 ajoute un peu de vitesse, et rien ne freine tout seul. Il faut arriver à 0 m centré, droit
 et lentement.
@@ -280,9 +375,9 @@ indique où est le port s'il sort du champ.
 Le score récompense la vitesse, l'économie d'impulsions et la précision ; le meilleur score
 est gardé jusqu'à la fermeture de l'app.
 
-## FW Marine (côte belge, Escaut, ports voisins)
+## FW Marine
 
-`flippywood_marine.fap`. Tout est calculé sur le Flipper, sans internet.
+`flippywood_marine.fap`, rangée dans `Apps > Tools`. Tout est calculé sur le Flipper, sans internet.
 
 **À lire avant de s'en servir.** Ce sont des prédictions astronomiques : le vent et la pression
 peuvent décaler le niveau réel de plusieurs décimètres, et une surcote de tempête de beaucoup
@@ -319,7 +414,7 @@ de marée librement utilisables pour la Zélande intérieure et la côte frança
   (tirant d'eau + pied de pilote − sonde), le verdict (`OK UNTIL 22:36`, `TOO SHALLOW NOW`,
   `AGROUND NOW`…) et les créneaux du jour où il y a assez d'eau.
   **Haut / Bas** (ou OK) : champ. **Gauche / Droite** : valeur, par 10 cm (maintenir pour
-  défiler), ou port. Les valeurs sont mémorisées sur la carte SD.
+  défiler), ou port. Les valeurs sont mémorisées sur la carte SD (`marine.bin`).
 - **Springs & neaps** : le marnage de chacun des 16 prochains jours, avec la date de la
   prochaine vive-eau (S) et de la prochaine morte-eau (N).
 - **Course & distance** : cap vrai et magnétique, distance en milles, durée à la vitesse
@@ -357,91 +452,204 @@ vert phosphore ou dans d'autres couleurs, et ses boutons pilotent l'app. Active-
 
 Matériel, pièces à imprimer, câblage, montage et firmware : [`deck/README.md`](deck/README.md).
 
-## Texte du terminal personnalisé
+## Développement
 
-Pour coller au scénario d'un film, crée le fichier
-`SD Card/apps_data/flippywood/terminal.txt` : une ligne de texte par ligne,
-21 caractères maximum, 32 lignes maximum, sans accents. Le terminal les tape dans l'ordre,
-en boucle. Voir `terminal_example.txt`.
+### Organisation du dépôt
 
-## Installation
+```text
+flippywood/
+├── application.fam         les cinq apps : sources, icône, catégorie, version de chacune
+├── VERSION                 version du projet (MAJEUR.MINEUR.CORRECTIF)
+├── CHANGELOG.md            historique des versions
+├── LICENSE                 licence MIT
+├── AUTHORS.md              auteur, part écrite par Claude, contributions
+├── THIRD_PARTY_NOTICES.md  code, polices et données d'autres auteurs
+├── CONTRIBUTING.md         comment contribuer
+├── src/                    code C des apps (voir le tableau ci-dessous)
+├── icons/                  icônes 10 × 10 des apps
+├── data/                   fichiers pour la carte SD : tle.txt, exemple de terminal.txt
+├── docs/                   fiche des apps et captures d'écran
+├── emulator/               émulateur web et natif, tests
+├── deck/                   boîtier grand écran : firmware ESP32, pièces 3D, documentation
+├── tools/                  update_tle.py (TLE), version.py (versions)
+└── .github/workflows/      build.yml, release.yml, update-data.yml, deck.yml
+```
 
-Copie les `.fap` voulus (`flippywood.fap`, `flippywood_savers.fap`, `flippywood_space.fap`)
-dans `SD Card/apps/Tools/` (application mobile Flipper en Bluetooth, qFlipper, ou lecteur de
-carte SD), puis lance-les depuis `Apps > Tools` : **Flippywood**, **FW Screensavers** et
-**FW Space & Clock**.
+### Organisation du code
 
-Le `.fap` doit être compilé pour la version du firmware installée sur le Flipper. Si le
-Flipper affiche une erreur de version d'API au lancement, mets le firmware à jour ou recompile.
+Chaque fichier de `src/` commence par un en-tête : son rôle et les apps qui le compilent.
 
-## Compilation
+| Fichier | Rôle | Apps |
+| --- | --- | --- |
+| `app.h` | En-tête unique : modes, état de chaque écran, menus, modules, prototypes | toutes |
+| `main.c` | Glue Flipper : écran, timer, son, LED, vibreur, carte SD, réglages | toutes |
+| `core.c` | Moteur de menu et aiguillage des modes | toutes |
+| `gfx.c` | Thème, rectangles rognés, gros texte, sprites, tramage, framebuffer, mini terminal | toutes |
+| `zones.c` | Fuseaux horaires, heure d'été, calendrier, coordonnées des villes | toutes |
+| `app_flippywood.c` | Point d'entrée, menus et modules de Flippywood | Flippywood |
+| `app_savers.c` | Point d'entrée, menus et modules de FW Screensavers | FW Screensavers |
+| `app_space.c` | Point d'entrée, menus et modules de FW Space & Clock | FW Space & Clock |
+| `app_docking.c` | Point d'entrée et menu de FW Docking | FW Docking |
+| `app_marine.c` | Point d'entrée et menu de FW Marine | FW Marine |
+| `props.c` | Accessoires de film | Flippywood |
+| `boot.c` | Simulateur de boot (moteur de script + bureau) | Flippywood |
+| `radio.c` | Stations ondes courtes : données, grilles horaires, sons simulés, récepteur, décodeur, fiches | Flippywood |
+| `savers.c` | Écrans de veille rétro (étoiles, pluie de code, tuyaux, labyrinthe, disquettes) | FW Screensavers |
+| `demo.c` | Écrans de veille démoscène (logo, vie, feu, tunnel, plasma, Lissajous) | FW Screensavers |
+| `ships.c` | Écrans de veille spatiaux (fusée, hyperespace, vaisseau, amarrage) | FW Screensavers |
+| `clocks.c` | Horloges et outils, lune et soleil | FW Space & Clock, FW Marine |
+| `sat.c` | Calculs orbitaux : TLE, SGP4, repères, Soleil, recherche des passages | FW Space & Clock |
+| `space.c` | Traceur de satellites (carte, données, passages, ciel, globe) | FW Space & Clock |
+| `astro.c` | Planètes, heure de Mars, Voyager | FW Space & Clock |
+| `worldmap.c` | Masques terre / mer de la carte et du globe | FW Space & Clock |
+| `tle_builtin.inc` | TLE intégrés, générés par `tools/update_tle.py` | FW Space & Clock |
+| `docking.c` | Jeu d'amarrage | FW Docking |
+| `marine.c` | Marées, profondeur, cap et distance | FW Marine |
+| `tide_table.inc` | Constantes harmoniques des marées | FW Marine |
+| `deck.c`, `deck.h` | Grand écran : envoi de l'écran au boîtier Flippywood Deck, touches du boîtier | toutes |
+| `deck_proto.h` | Protocole série du grand écran, partagé avec le firmware du boîtier | toutes |
+
+Chaque écran est un **module** (`enter`, `tick`, `draw`, `input`) déclaré dans `app.h` et
+branché dans le `app_*.c` de son app. Le timer appelle `tick` 20 fois par seconde
+(`HH_TICK_MS` = 50 ms).
+
+Quelques recettes :
+
+- **Ajouter une machine au simulateur de boot** : un tableau `BootStep` dans `src/boot.c` et
+  une ligne de menu dans `src/app_flippywood.c`.
+- **Ajouter une ville** : une ligne au tableau `zones` de `src/zones.c` (avec ses
+  coordonnées) et `ZONE_COUNT` dans `src/app.h`.
+- **Mettre à jour une grille radio** : les tableaux `sched_…` en haut de `src/radio.c`.
+- **Suivre d'autres satellites** : la liste `SATELLITES` de `tools/update_tle.py`.
+
+Les fonctions du firmware marquées `-` dans `api_symbols.csv` (comme `atof` ou `abs`) ne
+sont pas disponibles pour une app : les utiliser donne l'erreur « Missing Imports » au
+lancement, même si la compilation réussit.
+
+### Compiler
 
 Avec [ufbt](https://pypi.org/project/ufbt/), pour le firmware Momentum :
 
 ```sh
 pip install ufbt
 ufbt update --index-url=https://up.momentum-fw.dev/firmware/directory.json
-ufbt            # les trois .fap arrivent dans dist/
-ufbt launch APPID=flippywood_space   # compile, envoie et lance une des apps (Flipper en USB)
+ufbt                                  # les cinq .fap arrivent dans dist/
+ufbt launch APPID=flippywood_space    # compile, envoie et lance une app (Flipper en USB)
 ```
 
 Pour le firmware officiel, lance simplement `ufbt update` à la place de la deuxième ligne.
 
-Sans rien installer : le workflow `.github/workflows/build.yml` compile les `.fap` à chaque
-push sur GitHub. Ils se téléchargent dans l'onglet **Actions** du dépôt, section *Artifacts*.
+Sans rien installer : le workflow `build.yml` compile les `.fap` à chaque push. Ils se
+téléchargent dans l'onglet **Actions** du dépôt, section *Artifacts*.
 
-## Mises à jour automatiques
+### Émulateur
+
+`emulator/` fait tourner les cinq apps hors du Flipper, à partir du **vrai code de `src/`** :
+la liste des fichiers vient de `application.fam`, et `src/main.c` est réutilisé tel quel
+(réglages, carte SD, son). Seule la couche Flipper est remplacée : l'écran est dessiné avec
+u8g2 et les cinq polices du firmware, au pixel près.
+
+**Dans un navigateur** : une page HTML autonome, avec l'écran, la croix directionnelle et
+Retour (clavier : flèches, Entrée, Échap), l'appui long et la répétition comme sur le
+Flipper, le son, la LED, le vibreur, une horloge réglable (heure choisie, accélérée jusqu'à
+× 3600) et une carte SD éditable (`terminal.txt`, `tle.txt`…).
+
+```sh
+sudo apt install clang lld wasi-libc libclang-rt-18-dev-wasm32   # une fois (Debian, Ubuntu)
+python3 emulator/build.py        # crée emulator/dist/flippywood-emulator.html
+```
+
+Sans rien installer : chaque push produit la page dans l'onglet **Actions** (artifact
+`flippywood-emulator`), et chaque release la joint à ses fichiers.
+
+**En natif, pour tester** : chaque app compilée avec AddressSanitizer et UBSan, pilotée par
+un script de touches, qui enregistre des captures PNG.
+
+```sh
+python3 emulator/build.py --test     # test de fumée des cinq apps (appuis aléatoires)
+emulator/build/native/flippywood_space --time "2026-12-24 21:00:00" ok ok wait:40 shot:iss.png
+```
+
+Étapes du script : `up`, `down`, `left`, `right`, `ok`, `back` (appui court), `long:ok`,
+`hold:right:2000`, `wait:20` (ticks de 50 ms), `shot:fichier.png`, `fuzz:500`, `restart`.
+Le détail est en tête de `emulator/native/run.c` ; l'architecture dans
+[emulator/README.md](emulator/README.md).
+
+### Versions et releases
+
+Le projet suit le [versionnage sémantique](https://semver.org/lang/fr/) :
+`MAJEUR.MINEUR.CORRECTIF`. On augmente MAJEUR quand un changement casse quelque chose
+(format des réglages, fichiers de la carte SD), MINEUR pour une nouveauté (un écran, une
+app, une station), CORRECTIF pour une correction.
+
+- **Une seule version pour les cinq apps**, dans le fichier `VERSION`. `fap_version`, dans
+  `application.fam`, en reprend `MAJEUR.MINEUR` (le firmware n'accepte que deux nombres).
+- Chaque changement visible est noté dans la section **[Non publié]** de
+  [CHANGELOG.md](CHANGELOG.md), au fil de l'eau.
+- `python3 tools/version.py check` vérifie que tout concorde. La CI le lance à chaque push.
+
+Branches : **`dev`** pour le développement, **`main`** pour le code publié. Les versions
+sont des tags `vX.Y.Z` posés sur `main`.
+
+Publier une version :
+
+```sh
+python3 tools/version.py release minor     # ou major, patch, ou un numéro : 0.9.0
+git commit -am "release: v0.10.0"
+# fusionner dev dans main (pull request), puis sur main :
+git tag -a v0.10.0 -m "Flippywood 0.10.0"
+git push origin v0.10.0
+```
+
+`tools/version.py release` met à jour `VERSION` et `application.fam`, puis transforme la
+section [Non publié] du CHANGELOG en section datée. Le tag déclenche `release.yml`, qui
+vérifie la version, compile les `.fap` et l'émulateur, et crée la release GitHub avec les
+notes du CHANGELOG.
+
+### Mises à jour automatiques
 
 Le Flipper n'a pas d'accès à internet : l'automatisation se fait sur GitHub, et il reste à
 copier les fichiers sur la carte SD.
 
-- `.github/workflows/update-data.yml` tourne chaque lundi (et à la demande, onglet
-  **Actions** > *Weekly data update* > *Run workflow*). Il télécharge les éléments orbitaux à
-  jour sur CelesTrak (`tools/update_tle.py`), les enregistre dans le dépôt (`data/tle.txt`
-  et `tle_builtin.inc`), recompile les apps et publie une *release*.
-- Liens stables vers la dernière version, à garder en favori sur le téléphone :
-  `…/releases/latest/download/tle.txt` et `…/releases/latest/download/flippywood_space.fap`.
-- `tle.txt` va dans `SD Card/apps_data/flippywood/` ; les `.fap` dans `SD Card/apps/`.
+| Workflow | Quand | Ce qu'il fait |
+| --- | --- | --- |
+| `build.yml` | Chaque push et pull request | Vérifie la version, compile les `.fap`, teste les apps dans l'émulateur, publie l'émulateur en artifact |
+| `release.yml` | Tag `vX.Y.Z` | Publie la release : `.fap`, `tle.txt`, émulateur, notes du CHANGELOG |
+| `deck.yml` | Push touchant `deck/` ou le protocole | Compile le firmware du boîtier grand écran et exporte ses pièces 3D en artifacts |
+| `update-data.yml` | Chaque lundi, ou **Actions** > *Weekly data update* > *Run workflow* | Télécharge les TLE à jour sur CelesTrak (`tools/update_tle.py`), les enregistre dans `data/tle.txt` et `src/tle_builtin.inc`, recompile et remet à jour la release `data` |
+
+Liens stables vers les données de la semaine, à garder en favori sur le téléphone :
+[`…/releases/download/data/tle.txt`](https://github.com/dafreshtouch/flippywood/releases/download/data/tle.txt) et
+[`…/releases/download/data/flippywood_space.fap`](https://github.com/dafreshtouch/flippywood/releases/download/data/flippywood_space.fap).
+`tle.txt` va dans `SD Card/apps_data/flippywood/`, les `.fap` dans `SD Card/apps/`.
 
 Les marées, les planètes, Mars et Voyager n'ont pas besoin de mise à jour. Les grilles radio
-(`sched_…` dans `radio.c`) se mettent à jour à la main, par une modification du dépôt ; la
-compilation et la publication suivent automatiquement.
+se mettent à jour à la main, par une modification du dépôt ; la compilation suit
+automatiquement.
 
-## Organisation du code
-
-| Fichier | Rôle |
-| --- | --- |
-| `application.fam` | Les trois apps et la liste des fichiers de chacune |
-| `app_flippywood.c`, `app_savers.c`, `app_space.c` | Menus, modules et point d'entrée de chaque app |
-| `main.c` | Glue Flipper : écran, timer, son, LED, vibreur, carte SD |
-| `core.c` | Moteur de menu et aiguillage des modes, commun aux trois apps |
-| `gfx.c` | Thème, gros texte, sprites, mini terminal |
-| `props.c` | Accessoires de film |
-| `boot.c` | Simulateur de boot (moteur de script + bureau) |
-| `savers.c` | Écrans de veille (étoiles, pluie de code, tuyaux, labyrinthe, disquettes) |
-| `demo.c` | Écrans de veille démoscène (logo, vie, feu, tunnel, plasma, Lissajous) |
-| `clocks.c` | Horloges et outils |
-| `radio.c` | Stations ondes courtes : données, grilles horaires, sons simulés, récepteur, décodeur, fiches |
-| `sat.c` | Calculs orbitaux : TLE, SGP4, repères, Soleil, recherche des passages |
-| `space.c` | Traceur de satellites (carte, données, passages, ciel, globe) |
-| `astro.c` | Planètes, heure de Mars, Voyager |
-| `ships.c` | Écrans de veille spatiaux |
-| `worldmap.c` | Masques terre / mer de la carte et du globe |
-| `zones.c` | Fuseaux horaires, calendrier, coordonnées des villes |
-| `deck.c`, `deck.h`, `deck_proto.h` | Grand écran : envoi de l'écran au boîtier Flippywood Deck, touches du boîtier |
-| `deck/` | Le boîtier : firmware ESP32 (`firmware/`), pièces 3D (`case/`), documentation |
-
-Ajouter une machine au simulateur de boot revient à écrire un tableau `BootStep` dans
-`boot.c` et une ligne de menu dans `app_flippywood.c`.
-
-Les fonctions du firmware marquées `-` dans `api_symbols.csv` (comme `atof` ou `abs`) ne
-sont pas disponibles pour une app : les utiliser donne l'erreur « Missing Imports » au
-lancement, même si la compilation réussit.
-
-## Note
+## Dépannage
 
 Si le Flipper affiche « Not enough RAM » au lancement, redémarre-le puis relance l'app : la
 mémoire libre se fragmente à l'usage.
 
 Si le « Dark Mode » global de Momentum est activé, les couleurs sont inversées par le
 firmware : règle alors **Theme** sur l'autre valeur.
+
+## Licence et crédits
+
+Flippywood est un logiciel libre, sous [licence MIT](LICENSE) : tu peux l'utiliser, le
+modifier et le redistribuer, y compris dans un projet commercial, en gardant la mention de
+copyright. Chaque fichier source porte son identifiant de licence
+(`SPDX-License-Identifier: MIT`).
+
+- **Auteur** : dafreshtouch, titulaire des droits.
+- **Écrit avec Claude** (Anthropic), sous la direction de l'auteur : code, outils et
+  documentation. Le détail est dans [AUTHORS.md](AUTHORS.md).
+- **Travaux d'autres auteurs** : u8g2 (BSD 2 clauses) et les cinq polices du Flipper dans
+  l'émulateur, le masque terre / mer de global-land-mask (MIT), et les sources des calculs
+  (SGP4, marées, planètes, horaires radio). Licences et mentions dans
+  [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **Contribuer** : [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Flipper Zero est une marque de Flipper Devices Inc. Flippywood est un projet indépendant,
+sans lien avec Flipper Devices.

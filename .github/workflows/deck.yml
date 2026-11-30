@@ -9,12 +9,12 @@ on:
   push:
     paths:
       - "deck/**"
-      - "deck_proto.h"
+      - "src/deck_proto.h"
       - ".github/workflows/deck.yml"
   pull_request:
     paths:
       - "deck/**"
-      - "deck_proto.h"
+      - "src/deck_proto.h"
   workflow_dispatch:
 
 jobs:

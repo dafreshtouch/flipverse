@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 dafreshtouch
+# SPDX-License-Identifier: MIT
 """Apercus du Flippywood Deck.
 
 - Recupere des images 128 x 64 dans les captures de docs/screens/ (affichees x3).
@@ -69,6 +71,8 @@ def write_scad(fb):
     lines = ",\n".join(f"    [{a}, {b}, {c}]" for a, b, c in runs)
     OUT_SCAD.write_text(
         "// Genere par deck/tools/make_previews.py : pixels eclaires d'une image du jeu Docking\n"
+        "// SPDX-FileCopyrightText: 2026 dafreshtouch\n"
+        "// SPDX-License-Identifier: MIT\n"
         "// [x, y, longueur], y vers le bas, pour l'apercu 3D du boitier.\n"
         f"screen_runs = [\n{lines}\n];\n"
     )

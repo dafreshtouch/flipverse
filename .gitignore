@@ -1,4 +1,5 @@
 dist/
+emulator/build/
 .vscode/
 .ufbt/
 *.fap

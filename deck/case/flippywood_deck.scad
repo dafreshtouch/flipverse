@@ -7,6 +7,9 @@
 // Repere : vu de face, x vers la droite, y vers le haut. La face avant est en z = 0 et le
 // boitier s'etend vers les z negatifs ; les "profondeurs" (d...) se comptent depuis la face avant.
 // Unites : mm.
+//
+// SPDX-FileCopyrightText: 2026 dafreshtouch
+// SPDX-License-Identifier: MIT
 
 /* [Piece] */
 part = "assembly"; // [assembly, exploded, front, back, carrier, dpad, btn_ok, btn_back, btn_mode, bezel, fit_test]
