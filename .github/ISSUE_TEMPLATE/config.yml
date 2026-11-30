@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: How to contribute / Comment contribuer
+    url: https://github.com/dafreshtouch/flipverse/blob/dev/CONTRIBUTING.md
+    about: Branches, checks, code style, licence.

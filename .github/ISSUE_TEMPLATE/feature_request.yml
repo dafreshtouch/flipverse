@@ -1,0 +1,27 @@
+name: Idea / Idée
+description: A new screen, station, port, city or app. Écrire en français ou en anglais.
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: app
+    attributes:
+      label: App
+      options:
+        - Flippywood
+        - Skywave
+        - Space Shuttle
+        - Marlin
+        - Sextant
+        - Afterglow
+        - Chronoflip
+        - Ohm Sweet Ohm
+        - A new app / une nouvelle app
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea / L'idée
+      description: What it would show and who it would help. Sources for data or formulas are welcome.
+    validations:
+      required: true

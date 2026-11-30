@@ -1,0 +1,43 @@
+name: Bug report / Signaler un bug
+description: Something is wrong in an app or the emulator. Écrire en français ou en anglais.
+labels: [bug]
+body:
+  - type: dropdown
+    id: app
+    attributes:
+      label: App
+      options:
+        - Flippywood
+        - Skywave
+        - Space Shuttle
+        - Marlin
+        - Sextant
+        - Afterglow
+        - Chronoflip
+        - Ohm Sweet Ohm
+        - Emulator / émulateur
+        - Other / autre
+    validations:
+      required: true
+  - type: input
+    id: screen
+    attributes:
+      label: Screen / écran
+      placeholder: e.g. Tide curve, Noon sight, Slate
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect? / Ce qui se passe, et ce qui était attendu
+      description: Steps to reproduce, values entered, Home zone, date and time if it matters.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version and firmware / Version de l'app et firmware
+      placeholder: e.g. Flipverse 0.9.0, Momentum mntm-012
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot / capture
+      description: A photo of the screen or a capture from the emulator helps a lot.
