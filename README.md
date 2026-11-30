@@ -2,6 +2,7 @@
 
 [![Build](https://github.com/dafreshtouch/flippywood/actions/workflows/build.yml/badge.svg?branch=dev)](https://github.com/dafreshtouch/flippywood/actions/workflows/build.yml)
 [![Version](https://img.shields.io/badge/version-0.9.0-ff8c28)](CHANGELOG.md)
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-1b130b)](LICENSE)
 ![Flipper Zero](https://img.shields.io/badge/Flipper%20Zero-Momentum%20%7C%20officiel-1b130b)
 
 Cinq apps Flipper Zero (`.fap`) : de faux écrans pour les tournages, des démarrages de
@@ -444,16 +445,20 @@ moyens de pleine mer publiés dans les Getijtafels de la Vlaamse Hydrografie.
 
 ```text
 flippywood/
-├── application.fam      les cinq apps : sources, icône, catégorie, version de chacune
-├── VERSION              version du projet (MAJEUR.MINEUR.CORRECTIF)
-├── CHANGELOG.md         historique des versions
-├── src/                 code C des apps (voir le tableau ci-dessous)
-├── icons/               icônes 10 × 10 des apps
-├── data/                fichiers pour la carte SD : tle.txt, exemple de terminal.txt
-├── docs/                fiche des apps et captures d'écran
-├── emulator/            émulateur web et natif, tests
-├── tools/               update_tle.py (TLE), version.py (versions)
-└── .github/workflows/   build.yml, release.yml, update-data.yml
+├── application.fam         les cinq apps : sources, icône, catégorie, version de chacune
+├── VERSION                 version du projet (MAJEUR.MINEUR.CORRECTIF)
+├── CHANGELOG.md            historique des versions
+├── LICENSE                 licence MIT
+├── AUTHORS.md              auteur, part écrite par Claude, contributions
+├── THIRD_PARTY_NOTICES.md  code, polices et données d'autres auteurs
+├── CONTRIBUTING.md         comment contribuer
+├── src/                    code C des apps (voir le tableau ci-dessous)
+├── icons/                  icônes 10 × 10 des apps
+├── data/                   fichiers pour la carte SD : tle.txt, exemple de terminal.txt
+├── docs/                   fiche des apps et captures d'écran
+├── emulator/               émulateur web et natif, tests
+├── tools/                  update_tle.py (TLE), version.py (versions)
+└── .github/workflows/      build.yml, release.yml, update-data.yml
 ```
 
 ### Organisation du code
@@ -615,16 +620,19 @@ firmware : règle alors **Theme** sur l'autre valeur.
 
 ## Licence et crédits
 
-Aucune licence n'est encore déclarée pour le code de Flippywood : sans fichier `LICENSE`,
-tous les droits sont réservés par défaut.
+Flippywood est un logiciel libre, sous [licence MIT](LICENSE) : tu peux l'utiliser, le
+modifier et le redistribuer, y compris dans un projet commercial, en gardant la mention de
+copyright. Chaque fichier source porte son identifiant de licence
+(`SPDX-License-Identifier: MIT`).
 
-- Émulateur : [u8g2](https://github.com/olikraus/u8g2) d'Oliver Kraus (licence BSD 2
-  clauses) et ses polices, dans `emulator/third_party/u8g2/`.
-- Masques terre / mer : [global-land-mask](https://github.com/toddkarin/global-land-mask),
-  données GLOBE (NOAA).
-- Marées : constantes de « Harmonic tidal predictions » (Infrastructuur in het Leefmilieu
-  1/99) et Getijtafels de la Vlaamse Hydrografie.
-- Horaires radio : lettre *Numbers & Oddities* n° 349, d'après Priyom.
-- Orbites : TLE de [CelesTrak](https://celestrak.org) ; SGP4 d'après Vallado et al. (2006).
+- **Auteur** : dafreshtouch, titulaire des droits.
+- **Écrit avec Claude** (Anthropic), sous la direction de l'auteur : code, outils et
+  documentation. Le détail est dans [AUTHORS.md](AUTHORS.md).
+- **Travaux d'autres auteurs** : u8g2 (BSD 2 clauses) et les cinq polices du Flipper dans
+  l'émulateur, le masque terre / mer de global-land-mask (MIT), et les sources des calculs
+  (SGP4, marées, planètes, horaires radio). Licences et mentions dans
+  [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **Contribuer** : [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Flipper Zero est une marque de Flipper Devices Inc. Flippywood est un projet indépendant.
+Flipper Zero est une marque de Flipper Devices Inc. Flippywood est un projet indépendant,
+sans lien avec Flipper Devices.

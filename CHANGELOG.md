@@ -44,6 +44,9 @@ FW Marine).
   `vX.Y.Z`.
 - CI : vérification de la version, test de fumée des cinq apps sous sanitizers et
   émulateur téléchargeable à chaque push.
+- Licence MIT (`LICENSE`), `AUTHORS.md` (auteur, part écrite par Claude),
+  `THIRD_PARTY_NOTICES.md` (u8g2, polices, données), `CONTRIBUTING.md`, et identifiant
+  SPDX dans chaque fichier source.
 
 ### Modifié
 

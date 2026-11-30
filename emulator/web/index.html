@@ -1,3 +1,6 @@
+<!-- Flippywood - emulator/web/index.html
+     SPDX-FileCopyrightText: 2026 dafreshtouch
+     SPDX-License-Identifier: MIT -->
 <title>Flippywood Emulator</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -86,6 +89,9 @@ textarea{width:100%;min-height:150px;font:13px/1.45 ui-monospace,Menlo,monospace
 .shots{display:flex;flex-wrap:wrap;gap:8px}
 .shots img{width:128px;image-rendering:pixelated;border-radius:4px;border:1px solid var(--line)}
 .note{font-size:13px;color:var(--muted)}
+.foot{padding-block:0 32px;color:var(--muted);font-size:13px}
+.foot p{margin:0;max-width:110ch}
+.foot a{color:inherit}
 .overlay{position:absolute;inset:12px 12px 30px;display:grid;place-items:center;text-align:center;color:#ffd6ad;font:600 15px Inter,sans-serif;pointer-events:none}
 @media (max-width:900px){.stage .wrap{grid-template-columns:minmax(0,1fr)}.sheet{max-width:720px;justify-self:center;width:100%}}
 @media (max-width:620px){.device{grid-template-columns:minmax(0,1fr);padding:14px 14px 18px;border-radius:24px}.pad{grid-template-columns:auto auto;align-items:center;justify-content:center;gap:28px}.k-back{justify-self:center}}
@@ -173,6 +179,12 @@ textarea{width:100%;min-height:150px;font:13px/1.45 ui-monospace,Menlo,monospace
     </div>
   </div>
 </section>
+
+<footer class="band foot">
+  <div class="wrap">
+    <p>Flippywood, © 2026 dafreshtouch, <a href="https://github.com/dafreshtouch/flippywood/blob/dev/LICENSE">licence MIT</a>, écrit avec Claude (Anthropic). Émulateur : u8g2 d'Oliver Kraus (BSD 2 clauses) ; polices du Flipper : Helvetica Bold 8 (Adobe, DEC, licence X11), HaxrCorp 4089 de sahwar (CC BY-SA 3.0), ProFont de Carl Osterwald, Stephen C. Gilardi et Andrew Welch (MIT), 5x7 (domaine public). <a href="https://github.com/dafreshtouch/flippywood/blob/dev/THIRD_PARTY_NOTICES.md">Détails des licences</a>. Flipper Zero est une marque de Flipper Devices Inc.</p>
+  </div>
+</footer>
 
 <script id="emu-data" type="application/json">__EMULATOR_DATA__</script>
 <script>

@@ -169,4 +169,4 @@ Ce sont des propositions de départ, à réécrire avec ta voix.
 - Dépôt : `github.com/dafreshtouch/flippywood`
 - Compatibilité : Flipper Zero, firmware Momentum (testé en simulateur, compilé pour
   Momentum).
-- Licence : à choisir (aucune n'est encore déclarée dans le dépôt).
+- Licence : MIT (voir `LICENSE` ; auteur dafreshtouch, écrit avec Claude, voir `AUTHORS.md`).

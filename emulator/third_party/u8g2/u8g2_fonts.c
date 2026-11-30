@@ -1,7 +1,15 @@
 /*
-  The five u8g2 fonts used by the Flipper Zero canvas, extracted from
-  u8g2 2.35.30 csrc/u8g2_fonts.c (BSD-2-Clause, see LICENSE).
-  Font copyrights are listed above each font.
+  The five u8g2 fonts used by the Flipper Zero canvas, extracted unchanged from
+  u8g2 2.35.30 csrc/u8g2_fonts.c. Each font keeps its own license:
+
+    u8g2_font_helvB08_tr       Adobe / DEC X11 font license (see LICENSE in this folder)
+    u8g2_font_haxrcorp4089_tr  "HaxrCorp 4089" by sahwar, CC BY-SA 3.0
+                               https://fontstruct.com/fontstructions/show/192981
+    u8g2_font_profont11_mr     ProFont, MIT License,
+    u8g2_font_profont22_tn     Copyright (c) 2014 Carl Osterwald, Stephen C. Gilardi, Andrew Welch
+    u8g2_font_5x7_tf           X11 misc-fixed, public domain
+
+  Full texts: THIRD_PARTY_NOTICES.md at the root of the repository.
 */
 
 #include "u8g2.h"
