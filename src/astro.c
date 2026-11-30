@@ -1,13 +1,16 @@
+/*
+ * Flippywood - src/astro.c
+ * Utilise par : FW Space & Clock
+ *
+ * Utilitaires d'astronomie : planetes (systeme solaire et ciel de ce soir), heure de Mars
+ * avec les sols des rovers, distance des sondes Voyager. Tout est calcule localement.
+ */
+
 #include "app.h"
 
 // Calculs volontairement en double (temps, distances astronomiques) : pas d'alerte pour ces melanges
 #pragma GCC diagnostic ignored "-Wdouble-promotion"
 #include <math.h>
-
-/*
- * Utilitaires d'astronomie : planetes (systeme solaire et ciel de ce soir), heure de Mars
- * avec les sols des rovers, distance des sondes Voyager. Tout est calcule localement.
- */
 
 #define DEGF (3.14159265f / 180.0f)
 #define AU_KM D(149597870.7)

@@ -1,6 +1,12 @@
-#include "app.h"
+/*
+ * Flippywood - src/app_space.c
+ * Utilise par : FW Space & Clock
+ *
+ * Point d'entree de l'app, ses pages de menu et ses modules.
+ * Contenu : traceur ISS, planetes, Mars, Voyager, horloges et outils.
+ */
 
-/* FW Space & Clock : traceur ISS, planetes, Mars, Voyager, horloges et outils. */
+#include "app.h"
 
 static const MenuItem menu_main[] = {
     {"Space", ActPage, 1},

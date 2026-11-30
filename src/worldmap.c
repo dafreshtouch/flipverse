@@ -1,6 +1,11 @@
-#include "app.h"
+/*
+ * Flippywood - src/worldmap.c
+ * Utilise par : FW Space & Clock
+ *
+ * Masques terre / mer generes depuis global-land-mask (donnees GLOBE, NOAA). 1 = terre.
+ */
 
-/* Masques terre / mer generes depuis global-land-mask (donnees GLOBE, NOAA). 1 = terre. */
+#include "app.h"
 
 // 128 x 56 : equirectangulaire de 78.75 N a 78.75 S, 2.8125 deg par pixel
 const uint8_t map_land[896] = {

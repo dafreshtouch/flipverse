@@ -1,11 +1,7 @@
-#include "app.h"
-
-// Calculs volontairement en double (temps, distances astronomiques) : pas d'alerte pour ces melanges
-#pragma GCC diagnostic ignored "-Wdouble-promotion"
-#include <math.h>
-#include <stdlib.h>
-
 /*
+ * Flippywood - src/sat.c
+ * Utilise par : FW Space & Clock
+ *
  * Calculs orbitaux, sans affichage :
  * - lecture des TLE (elements orbitaux a deux lignes) ;
  * - propagateur SGP4 "near-Earth" (periode < 225 min), d'apres l'implementation de reference
@@ -14,6 +10,13 @@
  * - repere terrestre, coordonnees geographiques, azimut / elevation depuis la Home zone ;
  * - position du Soleil, ombre de la Terre, recherche des prochains passages.
  */
+
+#include "app.h"
+
+// Calculs volontairement en double (temps, distances astronomiques) : pas d'alerte pour ces melanges
+#pragma GCC diagnostic ignored "-Wdouble-promotion"
+#include <math.h>
+#include <stdlib.h>
 
 #define PI2 D(6.283185307179586)
 #define DEG (D(3.14159265358979) / D(180.0))

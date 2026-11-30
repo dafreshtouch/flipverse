@@ -1,8 +1,7 @@
-#include "app.h"
-#include <math.h>
-#include <stdlib.h>
-
 /*
+ * Flippywood - src/docking.c
+ * Utilise par : FW Docking
+ *
  * Jeu d'amarrage a une station spatiale (design original).
  *
  * Six degres de liberte, physique newtonienne : chaque appui tire une impulsion qui ajoute un
@@ -14,6 +13,10 @@
  *   TURN : Gauche / Droite = lacet, Haut / Bas = tangage
  *   FWD  : Haut = avancer, Bas = freiner / reculer, Gauche / Droite = roulis
  */
+
+#include "app.h"
+#include <math.h>
+#include <stdlib.h>
 
 #define DEGF (3.14159265f / 180.0f)
 #define DT (HH_TICK_MS / 1000.0f)

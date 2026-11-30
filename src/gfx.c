@@ -1,3 +1,12 @@
+/*
+ * Flippywood - src/gfx.c
+ * Utilise par : les cinq apps (moteur commun)
+ *
+ * Helpers de dessin communs : theme clair / sombre, rectangles rognes a l'ecran,
+ * gros texte et sprites, tables de sinus, tramage de Bayer, framebuffer 1 bit
+ * pour les effets plein ecran et mini terminal texte (21 colonnes x 6 lignes).
+ */
+
 #include "app.h"
 
 /* ---------- Theme ---------- */

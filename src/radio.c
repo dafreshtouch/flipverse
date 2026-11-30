@@ -1,6 +1,7 @@
-#include "app.h"
-
 /*
+ * Flippywood - src/radio.c
+ * Utilise par : Flippywood
+ *
  * Ondes courtes : une petite encyclopedie des signaux radio celebres,
  * presentee comme un recepteur de radioamateur.
  *
@@ -12,6 +13,8 @@
  * OK              : couper / remettre le son
  * Bas / Haut      : recepteur -> decodeur -> fiche (Haut / Bas font defiler la fiche)
  */
+
+#include "app.h"
 
 typedef enum {
     CatMarker,

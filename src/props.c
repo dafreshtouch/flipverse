@@ -1,9 +1,12 @@
-#include "app.h"
-
 /*
+ * Flippywood - src/props.c
+ * Utilise par : Flippywood
+ *
  * Accessoires de film : tout ce qui passe bien en plan serre.
  * Les textes sont volontairement en anglais (convention cinema).
  */
+
+#include "app.h"
 
 /* =====================================================================
  * Terminal de "piratage"

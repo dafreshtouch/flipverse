@@ -1,6 +1,12 @@
-#include "app.h"
+/*
+ * Flippywood - src/app_marine.c
+ * Utilise par : FW Marine
+ *
+ * Point d'entree de l'app, ses pages de menu et ses modules.
+ * Contenu : marees de la cote belge, vives-eaux, cap et distance, lune et soleil.
+ */
 
-/* FW Marine : marees de la cote belge, vives-eaux, cap et distance, lune et soleil. */
+#include "app.h"
 
 static const MenuItem menu_main[] = {
     {"Tide table", ActMode, ModeTideTable},

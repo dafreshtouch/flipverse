@@ -1,6 +1,12 @@
-#include "app.h"
+/*
+ * Flippywood - src/app_flippywood.c
+ * Utilise par : Flippywood
+ *
+ * Point d'entree de l'app, ses pages de menu et ses modules.
+ * Contenu : accessoires de film, simulateur de boot, radio ondes courtes.
+ */
 
-/* App principale : accessoires de film, simulateur de boot, radio ondes courtes. */
+#include "app.h"
 
 static const MenuItem menu_main[] = {
     {"Movie props", ActPage, 1},

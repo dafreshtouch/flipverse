@@ -1,6 +1,12 @@
-#include "app.h"
+/*
+ * Flippywood - src/app_savers.c
+ * Utilise par : FW Screensavers
+ *
+ * Point d'entree de l'app, ses pages de menu et ses modules.
+ * Contenu : ecrans de veille retro, demoscene et spatiaux.
+ */
 
-/* FW Screensavers : ecrans de veille retro, demoscene et spatiaux. */
+#include "app.h"
 
 static const MenuItem menu_main[] = {
     {"Retro", ActPage, 1},

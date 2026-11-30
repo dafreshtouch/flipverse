@@ -1,3 +1,11 @@
+/*
+ * Flippywood - src/tide_table.inc
+ * Utilise par : FW Marine (inclus par src/marine.c)
+ *
+ * Constantes harmoniques des 49 composantes de maree pour Nieuwpoort, Oostende et
+ * Zeebrugge : vitesse (deg/h), amplitudes (cm), phases (deg), nombres de Doodson.
+ * Source et calage : voir l'en-tete de src/marine.c.
+ */
     {0.041069f, {3.62f, 3.36f, 3.58f}, {300.96f, 291.32f, 292.76f}, {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}}, // SA
     {13.398661f, {3.3f, 3.43f, 3.60f}, {115.54f, 115.68f, 118.14f}, {0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}}, // Q1
     {13.943036f, {9.26f, 9.64f, 10.18f}, {166.92f, 167.77f, 171.28f}, {0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}}, // O1

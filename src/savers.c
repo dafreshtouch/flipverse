@@ -1,9 +1,12 @@
-#include "app.h"
-
 /*
+ * Flippywood - src/savers.c
+ * Utilise par : FW Screensavers
+ *
  * Ecrans de veille retro. Tous tournent tout seuls ;
  * OK relance l'animation, Haut / Bas regle la vitesse des etoiles.
  */
+
+#include "app.h"
 
 /* =====================================================================
  * Champ d'etoiles

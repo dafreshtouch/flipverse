@@ -1,11 +1,7 @@
-#include "app.h"
-#include <math.h>
-#include <stdlib.h>
-
-// Les arguments astronomiques se calculent en double : pas d'alerte pour ces melanges
-#pragma GCC diagnostic ignored "-Wdouble-promotion"
-
 /*
+ * Flippywood - src/marine.c
+ * Utilise par : FW Marine
+ *
  * Outils marins pour la cote belge, l'Escaut et les ports voisins :
  * - marees : heures et hauteurs des pleines et basses mers, courbe du jour, vives-eaux et
  *   mortes-eaux, calcul de profondeur selon le tirant d'eau ;
@@ -29,6 +25,13 @@
  * C'est une prediction astronomique : le vent et la pression peuvent decaler le niveau reel de
  * plusieurs decimetres. Ne remplace ni les tables officielles ni les cartes.
  */
+
+#include "app.h"
+#include <math.h>
+#include <stdlib.h>
+
+// Les arguments astronomiques se calculent en double : pas d'alerte pour ces melanges
+#pragma GCC diagnostic ignored "-Wdouble-promotion"
 
 #define DEGF (3.14159265f / 180.0f)
 

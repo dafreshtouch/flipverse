@@ -1,4 +1,10 @@
-// Genere par tools/update_tle.py : ne pas modifier a la main.
+/*
+ * Flippywood - src/tle_builtin.inc
+ * Utilise par : FW Space & Clock (inclus par src/space.c)
+ *
+ * Elements orbitaux integres a l'app, utilises s'il n'y a pas de tle.txt sur la carte SD.
+ * Genere par tools/update_tle.py : ne pas modifier a la main.
+ */
     {"ISS (ZARYA)",
      "1 25544U 98067A   26334.10394021  .00004567  00000+0  88986-4 0  9992",
      "2 25544  51.6306 198.9932 0007434  79.6878 280.4949 15.49657432597471"},

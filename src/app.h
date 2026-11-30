@@ -1,19 +1,31 @@
 #pragma once
 
 /*
- * Flippywood — faux ecrans pour tournages, boots retro et ecrans de veille.
+ * Flippywood - src/app.h
+ * Utilise par : les cinq apps (moteur commun)
  *
- * Organisation du code :
- *   main.c    : glue Flipper (GUI, timer, son, LED, carte SD)
- *   core.c    : menu + aiguillage des modes
- *   gfx.c     : helpers de dessin (theme, gros texte, sprites, mini terminal)
- *   props.c   : accessoires de film (terminal, access, compte a rebours, download)
- *   boot.c    : simulateur de demarrage de vieilles machines
- *   savers.c  : ecrans de veille retro (etoiles, pluie, tuyaux, labyrinthe, disquettes)
- *   demo.c    : ecrans de veille facon demoscene (logo, vie, feu, tunnel, plasma, Lissajous)
- *   clocks.c  : horloges et outils (binaire, Nixie, palettes, chrono, Pomodoro, calendrier...)
- *   radio.c   : stations ondes courtes (recepteur simule, decodeur, fiches)
- *   zones.c   : fuseaux horaires et calendrier
+ * En-tete unique du projet : modes, etat de chaque ecran (union App.s), menus,
+ * modules et prototypes de tous les fichiers.
+ *
+ * Organisation du code (le detail est dans README.md, section Developpement) :
+ *   main.c      glue Flipper : GUI, timer, son, LED, vibreur, carte SD, reglages
+ *   core.c      moteur de menu et aiguillage des modes
+ *   gfx.c       helpers de dessin (theme, gros texte, sprites, tramage, mini terminal)
+ *   zones.c     fuseaux horaires, calendrier, villes
+ *   app_*.c     point d'entree, menus et modules de chacune des cinq apps
+ *   props.c     accessoires de film (terminal, access, compte a rebours, download)
+ *   boot.c      simulateur de demarrage de vieilles machines
+ *   radio.c     stations ondes courtes (recepteur simule, decodeur, horaires, fiches)
+ *   savers.c    ecrans de veille retro (etoiles, pluie, tuyaux, labyrinthe, disquettes)
+ *   demo.c      ecrans de veille demoscene (logo, vie, feu, tunnel, plasma, Lissajous)
+ *   ships.c     ecrans de veille spatiaux (fusee, hyperespace, vaisseau, amarrage)
+ *   clocks.c    horloges et outils (binaire, Nixie, palettes, chrono, Pomodoro, lune, soleil...)
+ *   sat.c       calculs orbitaux (TLE, SGP4, passages)
+ *   space.c     traceur de satellites et globe
+ *   astro.c     planetes, heure de Mars, Voyager
+ *   worldmap.c  masques terre / mer
+ *   docking.c   jeu d'amarrage (FW Docking)
+ *   marine.c    marees, profondeur, cap et distance (FW Marine)
  */
 
 #include <furi.h>

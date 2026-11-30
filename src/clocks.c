@@ -1,12 +1,15 @@
-#include "app.h"
-
-#include <math.h>
-
 /*
+ * Flippywood - src/clocks.c
+ * Utilise par : FW Space & Clock, FW Marine
+ *
  * Horloges et outils.
  * Retour revient au menu ; le chronometre et le Pomodoro continuent de tourner
  * en arriere-plan, et le Pomodoro sonne meme depuis un autre ecran.
  */
+
+#include "app.h"
+
+#include <math.h>
 
 #define SUN_DEG (3.14159265f / 180.0f)
 

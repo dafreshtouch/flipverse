@@ -1,6 +1,12 @@
-#include "app.h"
+/*
+ * Flippywood - src/app_docking.c
+ * Utilise par : FW Docking
+ *
+ * Point d'entree de l'app, ses pages de menu et ses modules.
+ * Contenu : jeu d'amarrage a une station spatiale.
+ */
 
-/* FW Docking : jeu d'amarrage a une station spatiale. */
+#include "app.h"
 
 static const MenuItem menu_main[] = {
     {"Easy: line up", ActMode, ModeDockEasy},

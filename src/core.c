@@ -1,10 +1,13 @@
-#include "app.h"
-
 /*
- * Moteur de menu et aiguillage vers les modes, communs aux trois apps.
- * Les menus et les modules de chaque app sont dans app_flippywood.c, app_savers.c, app_space.c.
+ * Flippywood - src/core.c
+ * Utilise par : les cinq apps (moteur commun)
+ *
+ * Moteur de menu et aiguillage vers les modes, communs aux cinq apps.
+ * Les menus et les modules de chaque app sont dans les fichiers app_*.c.
  * Retour : revient au menu depuis un mode, quitte l'app depuis le menu principal.
  */
+
+#include "app.h"
 
 #define MENU_VISIBLE 5
 

@@ -1,13 +1,16 @@
-#include "app.h"
-
-#include <math.h>
-
 /*
+ * Flippywood - src/demo.c
+ * Utilise par : FW Screensavers
+ *
  * Ecrans de veille facon demoscene.
  * OK relance l'animation ; Haut / Bas regle la vitesse ou l'intensite.
  * Les effets "pleins" (feu, tunnel, plasma) sont calcules pixel par pixel
  * puis tramés en 1 bit pour simuler des niveaux de gris.
  */
+
+#include "app.h"
+
+#include <math.h>
 
 #define DEMO_PI 3.14159265f
 

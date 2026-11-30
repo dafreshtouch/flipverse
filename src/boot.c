@@ -1,11 +1,14 @@
-#include "app.h"
-
 /*
+ * Flippywood - src/boot.c
+ * Utilise par : Flippywood
+ *
  * Simulateur de boot : de vieilles machines imaginaires qui demarrent.
  * Les quatre machines "texte" partagent un petit moteur de script ;
  * le bureau annees 90 est dessine a part.
  * OK : rejouer la sequence.
  */
+
+#include "app.h"
 
 enum {
     BsPrint, // affiche une ligne puis attend arg ms

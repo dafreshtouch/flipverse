@@ -1,14 +1,17 @@
+/*
+ * Flippywood - src/main.c
+ * Utilise par : les cinq apps (moteur commun)
+ *
+ * Glue Flipper : fenetre plein ecran, timer d'animation, son, LED, vibreur,
+ * et lecture optionnelle des lignes perso du terminal sur la carte SD.
+ */
+
 #include "app.h"
 
 #include <furi_hal.h>
 #include <gui/gui.h>
 #include <notification/notification_messages.h>
 #include <storage/storage.h>
-
-/*
- * Glue Flipper : fenetre plein ecran, timer d'animation, son, LED, vibreur,
- * et lecture optionnelle des lignes perso du terminal sur la carte SD.
- */
 
 #define HH_DATA_DIR      EXT_PATH("apps_data/flippywood")
 #define HH_CUSTOM_FILE   HH_DATA_DIR "/terminal.txt"

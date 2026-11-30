@@ -15,6 +15,15 @@ import urllib.request
 SATELLITES = [(25544, "ISS (ZARYA)"), (48274, "CSS (TIANHE)"), (20580, "HST")]
 URL = "https://celestrak.org/NORAD/elements/gp.php?CATNR={}&FORMAT=TLE"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+HEADER = [
+    "/*",
+    " * Flippywood - src/tle_builtin.inc",
+    " * Utilise par : FW Space & Clock (inclus par src/space.c)",
+    " *",
+    " * Elements orbitaux integres a l'app, utilises s'il n'y a pas de tle.txt sur la carte SD.",
+    " * Genere par tools/update_tle.py : ne pas modifier a la main.",
+    " */",
+]
 
 
 def checksum_ok(line):
@@ -47,7 +56,7 @@ def main():
     if missing:
         sys.exit("TLE manquant ou invalide pour : " + ", ".join(missing) + " (rien n'a ete modifie)")
 
-    txt, inc = [], ["// Genere par tools/update_tle.py : ne pas modifier a la main."]
+    txt, inc = [], HEADER[:]
     for catnr, name in SATELLITES:
         l1, l2 = found[catnr]
         txt += [name, l1, l2]

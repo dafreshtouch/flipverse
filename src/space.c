@@ -1,8 +1,7 @@
-#include "app.h"
-#include <math.h>
-#include <stdlib.h>
-
 /*
+ * Flippywood - src/space.c
+ * Utilise par : FW Space & Clock
+ *
  * Traceur de satellites (ISS, Tiangong, Hubble + fichier tle.txt) et globe terrestre.
  * Tout est calcule sur le Flipper a partir des elements orbitaux (TLE) : pas besoin d'internet.
  *
@@ -10,6 +9,10 @@
  * Gauche / Droite : satellite. OK : zoom (carte), passage suivant (passages, ciel),
  * centrage (globe).
  */
+
+#include "app.h"
+#include <math.h>
+#include <stdlib.h>
 
 #define DEGF (3.14159265f / 180.0f)
 

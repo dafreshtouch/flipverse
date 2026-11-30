@@ -1,14 +1,17 @@
-#include "app.h"
-#include <math.h>
-#include <stdlib.h>
-
 /*
+ * Flippywood - src/ships.c
+ * Utilise par : FW Screensavers
+ *
  * Ecrans de veille spatiaux (designs originaux) :
  * - Rocket launch : compte a rebours, decollage, separation des etages, mise en orbite ;
  * - Hyperspace : croisiere, saut, tunnel, sortie pres d'une planete ;
  * - Starship : vaisseau 3D a facettes ombrees (tramage), a tourner avec les fleches ;
  * - Docking : approche d'un port d'amarrage de station, avec la telemetrie.
  */
+
+#include "app.h"
+#include <math.h>
+#include <stdlib.h>
 
 #define DEGF (3.14159265f / 180.0f)
 
