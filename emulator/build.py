@@ -6,7 +6,7 @@ Build the Flipverse emulator from the apps' real C sources.
 
     python3 emulator/build.py            # WebAssembly + emulator/dist/flipverse-emulator.html
     python3 emulator/build.py --native   # native runners (ASan + UBSan) in emulator/build/native/
-    python3 emulator/build.py --test     # strict compile like ufbt, native runners, smoke test, screenshots
+    python3 emulator/build.py --test     # strict compile like ufbt, sky maths vs PyEphem, smoke test
 
 The list of apps and their sources is read from application.fam, so the
 emulator always builds what ufbt builds. main.c is not compiled on its own:
@@ -232,6 +232,9 @@ def main():
 
     if args.native or args.test:
         ok = strict_check(apps) if args.test else True
+        if args.test:
+            # Calculs du ciel contre PyEphem (ignore si PyEphem n'est pas installe)
+            ok &= subprocess.run([sys.executable, str(EMU / "tests" / "celestial_test.py")]).returncode == 0
         for app in apps:
             binary = build_native(app)
             print(f"native  {app['appid']:<20} {binary.relative_to(ROOT)}")

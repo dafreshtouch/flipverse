@@ -2,7 +2,8 @@
  * Flipverse - src/tools.c
  * Utilise par : Flippywood, Ohm Sweet Ohm
  *
- * Briques communes des outils de Flippywood (plateau) et d'Ohm Sweet Ohm (electronique) : bandeau, champs de formulaire, ligne d'aide,
+ * Briques communes des outils de Flippywood (plateau), d'Ohm Sweet Ohm (electronique),
+ * de Sextant (meridienne) et de Marlin (navigation) : bandeau, champs de formulaire, ligne d'aide,
  * formats sans virgule flottante dans printf (le firmware n'aime pas les double),
  * series E de resistances et enregistrement des choix dans tools.bin.
  *
@@ -13,7 +14,7 @@
 #include "app.h"
 #include <math.h>
 
-#define TOOLBOX_MAGIC 0x544F4F31 // "TOO1"
+#define TOOLBOX_MAGIC 0x544F4F32 // "TOO2" : meridienne et navigation ajoutees
 #define TOOLBOX_SAVE_DELAY 20 // ticks : 1 s apres le dernier changement
 
 typedef struct {
@@ -55,6 +56,26 @@ void tools_load(App* app) {
     tb->t555_r2 = 12; // 10 kohm
     tb->t555_c = 24; // 10 uF
     tb->base_value = 65; // 'A'
+    tb->noon_deg = 17; // meridienne d'hiver a Bruxelles
+    tb->noon_min10 = 300;
+    tb->noon_eye2 = 5; // 2,5 m
+    tb->cts_track = 225; // Oostende -> Dunkerque, a peu pres
+    tb->cts_speed10 = 50;
+    tb->cts_set = 60;
+    tb->cts_drift10 = 15;
+    tb->cts_dist10 = 250;
+    tb->std_speed10 = 50;
+    tb->std_dist10 = 200;
+    tb->std_time_min = 240;
+    tb->light_eye2 = 5;
+    tb->light_height = 63; // phare d'Oostende, environ
+    tb->light_nominal = 27;
+    tb->anchor_depth10 = 50;
+    tb->anchor_rise10 = 30;
+    tb->anchor_free10 = 10;
+    tb->anchor_ratio = 1; // 5:1
+    tb->anchor_boat = 9;
+    tb->beaufort_kn = 15;
 
     ToolboxFile file;
     if(hh_read_data_file("tools.bin", (char*)&file, sizeof(file)) == sizeof(file) &&
@@ -100,6 +121,26 @@ void tools_field(Canvas* canvas, App* app, int32_t x, int32_t y, int32_t w, cons
     }
     canvas_draw_str(canvas, x + 2, y + 8, label);
     canvas_draw_str_aligned(canvas, x + w - 2, y + 8, AlignRight, AlignBottom, value);
+    hh_fg(canvas, app);
+}
+
+// Petit cercle de degre apres un texte dont la ligne de base est y_base ; renvoie l'abscisse suivante
+int32_t tools_degree_mark(Canvas* canvas, int32_t x, int32_t y_base, int32_t cap) {
+    canvas_draw_circle(canvas, x + 2, y_base - cap + 1, 1);
+    return x + 5;
+}
+
+// Champ de formulaire dont la valeur est en degres (les polices du Flipper n'ont pas le signe)
+void tools_field_deg(Canvas* canvas, App* app, int32_t x, int32_t y, int32_t w, const char* label, const char* number, bool selected) {
+    canvas_set_font(canvas, FontSecondary);
+    hh_fg(canvas, app);
+    if(selected) {
+        canvas_draw_rbox(canvas, x, y, w, 9, 1);
+        hh_bg(canvas, app);
+    }
+    canvas_draw_str(canvas, x + 2, y + 8, label);
+    canvas_draw_str_aligned(canvas, x + w - 6, y + 8, AlignRight, AlignBottom, number);
+    canvas_draw_circle(canvas, x + w - 4, y + 2, 1);
     hh_fg(canvas, app);
 }
 

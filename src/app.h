@@ -37,6 +37,9 @@
  *   tools.c     outils : formulaires, formats, series E, reglages tools.bin
  *   onset.c     clap, timelapse, filtre ND, profondeur de champ (Flippywood)
  *   bench.c     resistances, LED, pont diviseur, NE555, bases (Ohm Sweet Ohm)
+ *   celestial.c positions du ciel : temps sideral, precession, Soleil, corrections (Sextant)
+ *   sextant.c   etoiles, meridienne, horloge astro, etoiles filantes (Sextant)
+ *   nav.c       cap a suivre, vitesse-temps-distance, feux, mouillage, Beaufort (Marlin)
  */
 
 #include <furi.h>
@@ -123,6 +126,17 @@ typedef enum {
     ModeDivider,
     Mode555,
     ModeBases,
+    // Ciel et navigation astronomique (sextant.c)
+    ModeStarFinder,
+    ModeNoonSight,
+    ModeAstroClock,
+    ModeMeteors,
+    // Outils de navigation (nav.c)
+    ModeCourseToSteer,
+    ModeSpeedTime,
+    ModeLights,
+    ModeAnchor,
+    ModeBeaufort,
 } Mode;
 
 typedef enum {
@@ -557,6 +571,8 @@ typedef struct {
     uint16_t shots; // timelapse : photos deja signalees
     uint8_t flash; // ticks restants d'un eclair (LED, ecran)
     uint8_t beeped; // pose longue : dernier bip de compte a rebours
+    uint8_t view; // vue de l'ecran (liste / carte...)
+    uint8_t top; // premiere ligne visible d'une liste
 } ToolState;
 
 // Choix des outils, gardes d'un lancement a l'autre (tools.bin)
@@ -575,6 +591,29 @@ typedef struct {
     uint16_t base_value; // bases
     uint8_t base_wide; // 1 = 16 bits
     uint8_t base_bit; // bit sous le curseur
+    // Meridienne (Sextant) : hauteur lue au sextant, erreur d'index, hauteur d'oeil
+    uint8_t noon_deg; // degres
+    uint16_t noon_min10; // dixiemes de minute d'arc
+    int16_t noon_ic10; // correction d'index, dixiemes de minute (signee)
+    uint8_t noon_eye2; // hauteur d'oeil, demi-metres
+    uint8_t noon_north; // 1 = Soleil au nord de l'observateur
+    // Navigation (Marlin)
+    uint16_t cts_track; // route fond voulue, degres
+    uint16_t cts_speed10; // vitesse surface, dixiemes de noeud
+    uint16_t cts_set; // direction du courant (vers ou il porte), degres
+    uint8_t cts_drift10; // vitesse du courant, dixiemes de noeud
+    uint16_t cts_dist10; // distance a parcourir, dixiemes de mille
+    uint16_t std_speed10, std_dist10, std_time_min; // vitesse, distance, temps
+    uint8_t std_solve; // grandeur calculee : 0 temps, 1 distance, 2 vitesse
+    uint8_t light_eye2; // hauteur d'oeil, demi-metres
+    uint16_t light_height; // hauteur du feu, metres
+    uint8_t light_nominal; // portee nominale, milles
+    uint16_t anchor_depth10; // profondeur au mouillage, dixiemes de metre
+    uint8_t anchor_rise10; // marnage a venir, dixiemes de metre
+    uint8_t anchor_free10; // franc-bord a l'etrave, dixiemes de metre
+    uint8_t anchor_ratio; // index du rapport de touage
+    uint8_t anchor_boat; // longueur du bateau, metres
+    uint8_t beaufort_kn; // vent, noeuds
 } ToolboxSettings;
 
 typedef struct App {
@@ -833,6 +872,30 @@ void docking_tick(App* app);
 void docking_draw(Canvas* canvas, App* app);
 void docking_input(App* app, InputKey key, InputType type);
 
+/* celestial.c : positions du ciel, sans affichage */
+typedef struct {
+    int32_t day; // jours depuis J2000.0 (2000-01-01 12:00 UTC)
+    float frac; // fraction de jour, 0 a 1
+} CelTime;
+
+typedef struct {
+    float ra, dec; // degres, equinoxe de la date
+    float eot_min; // equation du temps (temps vrai - temps moyen), minutes
+    float dist_au;
+} CelSun;
+
+CelTime cel_time(int32_t unix_s);
+float cel_centuries(CelTime t); // siecles juliens depuis J2000
+float cel_gmst(CelTime t); // temps sideral moyen de Greenwich, degres
+void cel_precess(float ra, float dec, float T, float* ra_out, float* dec_out); // J2000 -> date
+void cel_altaz(float ra, float dec, float lst, float lat, float* alt, float* az); // degres, azimut depuis le nord
+void cel_sun(CelTime t, CelSun* sun);
+float cel_refraction(float apparent_alt); // minutes d'arc
+float cel_dip(float eye_m); // depression de l'horizon, minutes d'arc
+float cel_sun_semidiameter(float dist_au); // minutes d'arc
+float cel_sun_parallax(float alt); // minutes d'arc
+float cel_moon_illumination(CelTime t); // 0 a 1
+
 /* tools.c */
 void tools_load(App* app);
 void tools_touch(App* app); // un choix a change : tools.bin sera enregistre
@@ -840,6 +903,9 @@ void tools_background(App* app); // appele a chaque tick par les apps qui ont de
 void tools_header(Canvas* canvas, App* app, const char* title, const char* right);
 void tools_field(Canvas* canvas, App* app, int32_t x, int32_t y, int32_t w, const char* label, const char* value, bool selected);
 void tools_hint(Canvas* canvas, App* app, const char* text);
+int32_t tools_degree_mark(Canvas* canvas, int32_t x, int32_t y_base, int32_t cap); // signe degre dessine
+void tools_field_deg(Canvas* canvas, App* app, int32_t x, int32_t y, int32_t w, const char* label, const char* number, bool selected);
+void marine_load_settings(App* app); // reglages de Marlin (marine.bin), pour nav.c
 void tools_fixed(char* out, size_t size, float value, uint8_t decimals); // nombre a virgule fixe
 void tools_si(char* out, size_t size, float value, const char* unit); // 3 chiffres + prefixe SI
 void tools_duration(char* out, size_t size, float seconds); // 1/250 s, 2.5 s, 4 min 16 s
@@ -857,6 +923,16 @@ void bench_enter(App* app);
 void bench_tick(App* app);
 void bench_draw(Canvas* canvas, App* app);
 void bench_input(App* app, InputKey key, InputType type);
+
+void sextant_enter(App* app);
+void sextant_tick(App* app);
+void sextant_draw(Canvas* canvas, App* app);
+void sextant_input(App* app, InputKey key, InputType type);
+
+void nav_enter(App* app);
+void nav_tick(App* app);
+void nav_draw(Canvas* canvas, App* app);
+void nav_input(App* app, InputKey key, InputType type);
 
 void radio_enter(App* app);
 void radio_tick(App* app);

@@ -45,6 +45,7 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q clang lld wasi-libc gcc-multilib "libclang-rt-$(clang -dumpversion | cut -d. -f1)-dev-wasm32"
+          pip install ephem
 
       - name: Strict compile and smoke test (native, sanitizers)
         run: python3 emulator/build.py --test

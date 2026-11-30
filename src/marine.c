@@ -425,6 +425,10 @@ static void marine_load(App* app) {
     app->nav_speed = m.nav_speed;
 }
 
+void marine_load_settings(App* app) {
+    marine_load(app);
+}
+
 static void marine_save(const App* app) {
     MarineSettings m = {
         MARINE_MAGIC, app->draft_cm, app->chart_cm, app->margin_cm, app->tide_port, app->tide_taw,

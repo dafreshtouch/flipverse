@@ -1,4 +1,4 @@
-# Flipverse : sept apps Flipper Zero, une par domaine, qui partagent le moteur (src/main.c,
+# Flipverse : huit apps Flipper Zero, une par domaine, qui partagent le moteur (src/main.c,
 # core.c, gfx.c, zones.c) et les reglages (apps_data/flipverse/settings.bin : son, theme,
 # ville). Elles se rangent ensemble dans Apps > Flipverse.
 #
@@ -93,6 +93,8 @@ App(
         "src/app_marlin.c",
         "src/marine.c",
         "src/sky.c",
+        "src/tools.c",
+        "src/nav.c",
     ],
     requires=["gui", "notification", "storage"],
     stack_size=4 * 1024,
@@ -100,7 +102,32 @@ App(
     fap_icon="icons/icon_marlin.png",
     fap_version="0.9",
     fap_author="dafreshtouch",
-    fap_description="Sailor's tools for the Belgian coast and Scheldt: tides, depth vs draft, springs and neaps, course and distance",
+    fap_description="Sailor's tools for the Belgian coast and Scheldt: tides, depth vs draft, course to steer, lights range, anchoring, Beaufort",
+)
+
+App(
+    appid="sextant",
+    name="Sextant",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="sextant_app",
+    sources=[
+        "src/main.c",
+        "src/core.c",
+        "src/gfx.c",
+        "src/zones.c",
+        "src/app_sextant.c",
+        "src/tools.c",
+        "src/celestial.c",
+        "src/sextant.c",
+        "src/sky.c",
+    ],
+    requires=["gui", "notification", "storage"],
+    stack_size=4 * 1024,
+    fap_category="Flipverse",
+    fap_icon="icons/icon_sextant.png",
+    fap_version="0.9",
+    fap_author="dafreshtouch",
+    fap_description="Night sky and celestial navigation: 57 navigational stars and Polaris, noon sight latitude, astro clock, meteor showers",
 )
 
 App(
