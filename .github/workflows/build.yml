@@ -1,8 +1,9 @@
 name: Build
 
-# A chaque push et pull request : verifie la version, compile les .fap avec ufbt,
-# teste toutes les apps dans l'emulateur (AddressSanitizer + UBSan) et publie
-# l'emulateur web en artifact (onglet Actions > ce run > Artifacts).
+# A chaque push et pull request : verifie la version, compile les .fap avec ufbt (les apps
+# Flipverse et les exemples de l'emulateur), teste toutes les apps dans l'emulateur
+# (AddressSanitizer + UBSan, WebAssembly = natif) et publie l'emulateur web en artifact
+# (onglet Actions > ce run > Artifacts).
 
 on:
   push:
@@ -20,6 +21,17 @@ jobs:
 
   fap:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: flipverse
+            dir: .
+          # Les exemples de l'emulateur doivent aussi compiler pour un vrai Flipper
+          - name: example-hello-flipper
+            dir: emulator/examples/hello_flipper
+          - name: example-widgets-tour
+            dir: emulator/examples/widgets_tour
     steps:
       - uses: actions/checkout@v4
 
@@ -27,13 +39,14 @@ jobs:
         uses: flipperdevices/flipperzero-ufbt-action@v0.1
         id: build-app
         with:
+          app-dir: ${{ matrix.dir }}
           sdk-channel: release
           sdk-index-url: https://up.momentum-fw.dev/firmware/directory.json
 
       - name: Upload .fap files
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ github.event.repository.name }}-${{ steps.build-app.outputs.suffix }}
+          name: ${{ github.event.repository.name }}-${{ matrix.name }}-${{ steps.build-app.outputs.suffix }}
           path: ${{ steps.build-app.outputs.fap-artifacts }}
 
   emulator:
@@ -41,23 +54,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install clang for WebAssembly
+      - name: Install clang for WebAssembly, Binaryen
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q clang lld wasi-libc gcc-multilib "libclang-rt-$(clang -dumpversion | cut -d. -f1)-dev-wasm32"
+          sudo apt-get install -y -q clang lld wasi-libc gcc-multilib binaryen "libclang-rt-$(clang -dumpversion | cut -d. -f1)-dev-wasm32"
           pip install ephem
 
-      - name: Strict compile and smoke test (native, sanitizers)
+      # Compilation stricte, calculs du ciel, test de fumee natif (sanitizers), images
+      # identiques en WebAssembly (Node) et en natif ; la page web est construite au passage
+      - name: Test the apps in the emulator
         run: python3 emulator/build.py --test
 
-      - name: Build web emulator
-        run: python3 emulator/build.py
+      - name: Emulator page for one app (flipemu.py build)
+        run: python3 emulator/flipemu.py build emulator/examples/hello_flipper --out emulator/dist/examples
 
       - name: Upload emulator
         uses: actions/upload-artifact@v4
         with:
           name: flipverse-emulator
-          path: emulator/dist/flipverse-emulator.html
+          path: |
+            emulator/dist/flipverse-emulator.html
+            emulator/dist/examples/
 
       - name: Upload screenshots
         uses: actions/upload-artifact@v4

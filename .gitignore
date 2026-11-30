@@ -3,3 +3,5 @@ emulator/build/
 .vscode/
 .ufbt/
 *.fap
+__pycache__/
+emulator/examples/*/build/

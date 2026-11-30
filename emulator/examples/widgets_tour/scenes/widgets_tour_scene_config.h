@@ -1,0 +1,8 @@
+ADD_SCENE(widgets_tour, menu, Menu)
+ADD_SCENE(widgets_tour, settings, Settings)
+ADD_SCENE(widgets_tour, keyboard, Keyboard)
+ADD_SCENE(widgets_tour, popup, Popup)
+ADD_SCENE(widgets_tour, dialog, Dialog)
+ADD_SCENE(widgets_tour, text, Text)
+ADD_SCENE(widgets_tour, widget, Widget)
+ADD_SCENE(widgets_tour, orbit, Orbit)

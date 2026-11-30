@@ -1,7 +1,7 @@
 /*
  * Flipverse - emulator/sdk/gui/gui.h
  *
- * Flippywood emulator: GUI records and view ports (no-ops, the emulator drives drawing).
+ * The GUI service: layers of view ports. Fullscreen covers everything; Window sits under\n * the status bar.
  *
  * SPDX-FileCopyrightText: 2026 dafreshtouch
  * SPDX-License-Identifier: MIT
@@ -10,12 +10,13 @@
 #pragma once
 
 #include <gui/canvas.h>
-#include <input/input.h>
+#include <gui/view_port.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 #define RECORD_GUI "gui"
-
-typedef struct Gui Gui;
-typedef struct ViewPort ViewPort;
 
 typedef enum {
     GuiLayerDesktop,
@@ -26,13 +27,15 @@ typedef enum {
     GuiLayerMAX,
 } GuiLayer;
 
-typedef void (*ViewPortDrawCallback)(Canvas* canvas, void* context);
-typedef void (*ViewPortInputCallback)(InputEvent* event, void* context);
+typedef struct Gui Gui;
 
-ViewPort* view_port_alloc(void);
-void view_port_free(ViewPort* view_port);
-void view_port_draw_callback_set(ViewPort* view_port, ViewPortDrawCallback callback, void* context);
-void view_port_input_callback_set(ViewPort* view_port, ViewPortInputCallback callback, void* context);
-void view_port_update(ViewPort* view_port);
 void gui_add_view_port(Gui* gui, ViewPort* view_port, GuiLayer layer);
 void gui_remove_view_port(Gui* gui, ViewPort* view_port);
+void gui_view_port_send_to_front(Gui* gui, ViewPort* view_port);
+void gui_view_port_send_to_back(Gui* gui, ViewPort* view_port);
+Canvas* gui_direct_draw_acquire(Gui* gui);
+void gui_direct_draw_release(Gui* gui);
+
+#ifdef __cplusplus
+}
+#endif

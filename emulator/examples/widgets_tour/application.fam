@@ -1,0 +1,19 @@
+# Widgets Tour: a ViewDispatcher + SceneManager app that shows the GUI modules of the
+# Flipper Zero SDK (Submenu, VariableItemList, TextInput, Popup, DialogEx, TextBox, Widget,
+# a custom View with an animated icon, the file browser and a message box).
+# A template for bigger apps:
+#   python3 emulator/flipemu.py serve emulator/examples/widgets_tour
+App(
+    appid="widgets_tour",
+    name="Widgets Tour",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="widgets_tour_app",
+    requires=["gui", "notification", "storage", "dialogs"],
+    stack_size=4 * 1024,
+    fap_category="Examples",
+    fap_version="1.0",
+    fap_icon="widgets_tour.png",
+    fap_icon_assets="images",
+    fap_description="Every GUI module of the SDK, scene by scene",
+    fap_author="dafreshtouch",
+)

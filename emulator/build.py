@@ -2,18 +2,17 @@
 # SPDX-FileCopyrightText: 2026 dafreshtouch
 # SPDX-License-Identifier: MIT
 """
-Build the Flipverse emulator from the apps' real C sources.
+Build the Flipverse emulator page and its tests from the apps' real C sources.
 
     python3 emulator/build.py            # WebAssembly + emulator/dist/flipverse-emulator.html
     python3 emulator/build.py --native   # native runners (ASan + UBSan) in emulator/build/native/
-    python3 emulator/build.py --test     # strict compile like ufbt, sky maths vs PyEphem, smoke test
+    python3 emulator/build.py --test     # strict compile like ufbt, sky maths vs PyEphem,
+                                         # native smoke tests, WebAssembly = native check
 
-The list of apps and their sources is read from application.fam, so the
-emulator always builds what ufbt builds. main.c is not compiled on its own:
-emulator/src/emu.c includes it to reuse its settings, SD card and sound code.
-
-Needs clang with the wasm32 target and a WASI sysroot (Debian/Ubuntu:
-apt install clang lld wasi-libc libclang-rt-dev-wasm32), and gcc for --native.
+The apps are read from application.fam, so the emulator always builds what ufbt builds,
+plus the example apps of emulator/examples. Every app runs its real entry point on the
+Flipverse runtime (emulator/runtime); emulator/flipemu.py does the compiling and is also
+the tool for running any other app (see emulator/README.md).
 """
 
 import argparse
@@ -24,75 +23,27 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
+
+import flipemu
 
 EMU = Path(__file__).resolve().parent
 ROOT = EMU.parent
 BUILD = EMU / "build"
 DIST = EMU / "dist"
-
-U8G2 = sorted((EMU / "third_party" / "u8g2").glob("*.c"))
-CORE = [EMU / "src" / "emu.c", EMU / "src" / "furi.c", EMU / "src" / "canvas.c"]
-COMMON_FLAGS = ["-std=gnu17", "-funsigned-char", "-Wall", "-Wextra", "-Wno-unused-parameter"]
+EXAMPLES = EMU / "examples"
 
 
-def load_apps():
-    """Reads application.fam (Python syntax) and returns the list of App(...) definitions."""
+def flipverse_apps():
+    return flipemu.find_apps(ROOT)
+
+
+def example_apps():
     apps = []
-
-    class FlipperAppType:
-        EXTERNAL = "EXTERNAL"
-
-    def App(**kwargs):
-        apps.append(kwargs)
-
-    code = (ROOT / "application.fam").read_text(encoding="utf-8")
-    exec(compile(code, "application.fam", "exec"), {"App": App, "FlipperAppType": FlipperAppType})
+    for fam in sorted(EXAMPLES.glob("*/application.fam")):
+        apps += flipemu.find_apps(fam.parent)
     return apps
-
-
-def app_sources(app):
-    sources = [ROOT / s for s in app["sources"]]
-    main = next((s for s in sources if s.name == "main.c"), None)
-    if main is None:
-        sys.exit(f"{app['appid']}: main.c not found in application.fam sources")
-    return [s for s in sources if s != main], main.parent
-
-
-def run(cmd):
-    result = subprocess.run([str(c) for c in cmd], capture_output=True, text=True)
-    if result.returncode != 0:
-        sys.stderr.write(result.stdout + result.stderr)
-        sys.exit(f"command failed: {cmd[0]} ({result.returncode})")
-    # Les avertissements du code de l'app restent visibles
-    warnings = [l for l in result.stderr.splitlines() if "third_party" not in l]
-    if warnings:
-        sys.stderr.write("\n".join(warnings) + "\n")
-
-
-def includes(src_dir):
-    return ["-I", EMU / "sdk", "-I", EMU / "src", "-I", EMU / "third_party" / "u8g2", "-I", src_dir]
-
-
-def build_wasm(app):
-    sources, src_dir = app_sources(app)
-    out = BUILD / "wasm" / f"{app['appid']}.wasm"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    cmd = ["clang", "--target=wasm32-wasi", "--sysroot=/usr", "-Os", "-mexec-model=reactor", *COMMON_FLAGS]
-    cmd += includes(src_dir) + ["-o", out, *CORE, *sources, *U8G2]
-    cmd += ["-Wl,--strip-all", "-Wl,-z,stack-size=262144"]
-    run(cmd)
-    return out
-
-
-def build_native(app):
-    sources, src_dir = app_sources(app)
-    out = BUILD / "native" / app["appid"]
-    out.parent.mkdir(parents=True, exist_ok=True)
-    cmd = ["gcc", "-O1", "-g", "-fsanitize=address,undefined", "-fno-omit-frame-pointer", *COMMON_FLAGS]
-    cmd += includes(src_dir) + ["-o", out, EMU / "native" / "run.c", *CORE, *sources, *U8G2, "-lm"]
-    run(cmd)
-    return out
 
 
 def git(*args):
@@ -111,62 +62,47 @@ def sd_defaults():
     return files
 
 
-def terminal_example():
-    """Example text for the SD card editor (the Hacker terminal reads terminal.txt)."""
-    for path in (ROOT / "data" / "terminal_example.txt",):
-        if path.exists():
-            return path.read_text(encoding="utf-8")
-    return ""
+def quiet(line):
+    if line.startswith("note:"):
+        return
+    print("        " + line.replace("\n", "\n        "))
 
 
-STANDALONE_HEAD = """<!doctype html>
-<html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-</head>
-<body>
-"""
-
-
-def build_html(apps, wasm_files):
+def build_page(specs, examples):
+    apps = []
+    for spec, group in [(s, "flipverse") for s in specs] + [(s, "examples") for s in examples]:
+        wasm, meta = flipemu.build_wasm(spec, BUILD / "wasm" / spec.appid, log=quiet)
+        payload = flipemu.app_payload(wasm, meta)
+        payload["group"] = group
+        apps.append(payload)
+        print(f"wasm    {spec.appid:<20} {len(wasm) // 1024} KB")
     payload = {
-        "apps": [
-            {
-                "id": app["appid"],
-                "name": app["name"],
-                "version": app.get("fap_version", ""),
-                "category": app.get("fap_category", ""),
-                "description": app.get("fap_description", ""),
-                "wasm": base64.b64encode(wasm.read_bytes()).decode(),
-            }
-            for app, wasm in zip(apps, wasm_files)
-        ],
+        "mode": "flipverse",
+        "apps": apps,
         "sd": sd_defaults(),
-        "terminal": terminal_example(),
         "build": {
+            "version": flipemu.VERSION,
             "commit": git("rev-parse", "--short", "HEAD"),
             "branch": git("rev-parse", "--abbrev-ref", "HEAD"),
             "dirty": bool(git("status", "--porcelain", "--untracked-files=no")),
             "date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         },
     }
-    template = (EMU / "web" / "index.html").read_text(encoding="utf-8")
-    data = json.dumps(payload, separators=(",", ":")).replace("</", "<\\/")
-    page = template.replace("__EMULATOR_DATA__", data)
+    fragment = flipemu.page(payload)
     DIST.mkdir(parents=True, exist_ok=True)
-    # Page complete, a ouvrir directement dans un navigateur
     out = DIST / "flipverse-emulator.html"
-    out.write_text(STANDALONE_HEAD + page + "</body>\n</html>\n", encoding="utf-8")
+    out.write_text(flipemu.standalone(fragment), encoding="utf-8")
     # Meme page sans squelette, pour la publier comme artifact claude.ai
-    (BUILD / "flipverse-emulator.fragment.html").write_text(page, encoding="utf-8")
+    (BUILD / "flipverse-emulator.fragment.html").write_text(fragment, encoding="utf-8")
     return out
 
 
-SMOKE = {
-    # Parcours de chaque app : ouvre chaque entree des menus, puis du fuzz
-    "default": ["shot:{shots}/{app}-menu.png", "fuzz:400", "restart", "fuzz:400"],
-}
+def build_native(spec):
+    exe = flipemu.build_native(spec, BUILD / "obj" / spec.appid, log=quiet)
+    out = BUILD / "native" / spec.appid
+    out.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy(exe, out)
+    return out
 
 
 # Memes avertissements que la chaine du firmware (ufbt compile avec -Werror) : 32 bits comme
@@ -178,41 +114,82 @@ STRICT_FLAGS = [
 ]
 
 
-def strict_check(apps):
+def strict_check(specs):
     """Compiles every app source like the firmware toolchain would; returns False on any error."""
     probe = subprocess.run(["gcc", "-m32", "-x", "c", "-c", "-o", os.devnull, "-"], input="int x;", capture_output=True, text=True)
     if probe.returncode != 0:
         print("strict  skipped: gcc -m32 is not available (Debian, Ubuntu: apt install gcc-multilib)")
         return True
-    sources = sorted({ROOT / s for app in apps for s in app["sources"]})
-    ok = True
-    for src in sources:
-        result = subprocess.run(
-            ["gcc", *STRICT_FLAGS, "-I", EMU / "sdk", "-I", src.parent, "-c", src, "-o", os.devnull],
-            capture_output=True,
-            text=True,
-        )
-        if result.returncode != 0:
-            ok = False
-            sys.stderr.write(result.stderr)
-    print(f"strict  {len(sources)} files {'ok' if ok else 'FAILED'}")
+    ok, count = True, 0
+    with tempfile.TemporaryDirectory() as tmp:
+        for spec in specs:
+            gen = Path(tmp) / spec.appid
+            gen.mkdir()
+            flipemu.gen_icons(spec, gen)
+            for src in spec.sources:
+                count += 1
+                result = subprocess.run(
+                    ["gcc", *STRICT_FLAGS, *flipemu.includes([gen, *spec.include_paths, src.parent, EMU / "sdk"]),
+                     f'-DAPPID="{spec.appid}"', "-c", src, "-o", os.devnull],
+                    capture_output=True, text=True)
+                if result.returncode != 0:
+                    ok = False
+                    sys.stderr.write(result.stderr)
+    print(f"strict  {count} files {'ok' if ok else 'FAILED'}")
     return ok
 
 
-def smoke_test(app, binary):
-    shots = BUILD / "shots"
-    sd = BUILD / "sd-test"
-    if sd.exists():
-        shutil.rmtree(sd)
+SMOKE = ["shot:{shots}/{appid}.png", "fuzz:400", "restart", "fuzz:400"]
+# Parcours compare entre WebAssembly et natif : memes touches, memes horloges, meme hasard
+COMPARE = ["wait:4", "dump:{out}/0.bin", "ok", "wait:10", "dump:{out}/1.bin", "down", "down", "ok", "wait:20",
+           "dump:{out}/2.bin", "fuzz:60", "dump:{out}/3.bin"]
+
+
+def fresh_sd(path):
+    if path.exists():
+        shutil.rmtree(path)
     tle = ROOT / "data" / "tle.txt"
+    (path / "apps_data" / "flipverse").mkdir(parents=True)
     if tle.exists():
-        (sd / "apps_data" / "flipverse").mkdir(parents=True)
-        shutil.copy(tle, sd / "apps_data" / "flipverse" / "tle.txt")
-    steps = [s.format(shots=shots, app=app["appid"]) for s in SMOKE["default"]]
+        shutil.copy(tle, path / "apps_data" / "flipverse" / "tle.txt")
+
+
+def smoke_test(spec, binary):
+    sd = BUILD / "sd-test" / spec.appid
     for seed in (1, 2, 3):
-        result = subprocess.run([binary, "--sd", sd, "--seed", str(seed), *steps], capture_output=True, text=True)
-        if result.returncode != 0 or "runtime error" in result.stderr:
+        fresh_sd(sd)
+        steps = [s.format(shots=BUILD / "shots", appid=spec.appid) for s in SMOKE]
+        result = subprocess.run([binary, "--quiet", "--sd", sd, "--seed", str(seed), *steps], capture_output=True, text=True)
+        if result.returncode != 0 or "runtime error" in result.stderr or "ERROR: AddressSanitizer" in result.stderr:
             sys.stderr.write(result.stderr)
+            return False
+    return True
+
+
+def compare_test(spec, binary):
+    """Same key script natively and in WebAssembly (Node): the frames must be identical."""
+    wasm = BUILD / "wasm" / spec.appid / f"{spec.appid}.wasm"
+    out = BUILD / "compare" / spec.appid
+    frames = {}
+    for kind in ("native", "wasm"):
+        d = out / kind
+        d.mkdir(parents=True, exist_ok=True)
+        sd = out / f"sd-{kind}"
+        fresh_sd(sd)
+        steps = [s.format(out=d) for s in COMPARE]
+        if kind == "native":
+            cmd = [binary, "--quiet", "--seed", "5", "--sd", sd, *steps]
+        else:
+            cmd = ["node", EMU / "tests" / "wasm_run.js", wasm, "--seed", "5", "--sd", sd, *steps]
+        result = subprocess.run([str(c) for c in cmd], capture_output=True, text=True)
+        if result.returncode != 0:
+            sys.stderr.write(result.stderr)
+            return False
+        frames[kind] = [(d / f"{i}.bin").read_bytes() for i in range(4)]
+    for i, (a, b) in enumerate(zip(frames["native"], frames["wasm"])):
+        if a != b:
+            diff = sum(bin(x ^ y).count("1") for x, y in zip(a, b))
+            print(f"compare {spec.appid}: frame {i} differs ({diff} pixels)")
             return False
     return True
 
@@ -220,37 +197,47 @@ def smoke_test(app, binary):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--native", action="store_true", help="build the native runners only")
-    parser.add_argument("--test", action="store_true", help="build the native runners and smoke-test every app")
+    parser.add_argument("--test", action="store_true", help="build everything and run the tests")
     parser.add_argument("--app", help="only this appid")
     args = parser.parse_args()
 
-    apps = load_apps()
-    if args.app:
-        apps = [a for a in apps if a["appid"] == args.app]
-        if not apps:
-            sys.exit(f"unknown appid {args.app}")
+    try:
+        specs, examples = flipverse_apps(), example_apps()
+        if args.app:
+            specs = [s for s in specs if s.appid == args.app]
+            examples = [s for s in examples if s.appid == args.app]
+            if not specs and not examples:
+                sys.exit(f"unknown appid {args.app}")
+        everything = specs + examples
 
-    if args.native or args.test:
-        ok = strict_check(apps) if args.test else True
-        if args.test:
-            # Calculs du ciel contre PyEphem (ignore si PyEphem n'est pas installe)
-            ok &= subprocess.run([sys.executable, str(EMU / "tests" / "celestial_test.py")]).returncode == 0
-        for app in apps:
-            binary = build_native(app)
-            print(f"native  {app['appid']:<20} {binary.relative_to(ROOT)}")
+        if args.native or args.test:
+            ok = True
             if args.test:
-                passed = smoke_test(app, binary)
-                ok &= passed
-                print(f"smoke   {app['appid']:<20} {'ok' if passed else 'FAILED'}")
-        sys.exit(0 if ok else 1)
+                ok &= strict_check(everything)
+                # Calculs du ciel contre PyEphem (ignore si PyEphem n'est pas installe)
+                ok &= subprocess.run([sys.executable, str(EMU / "tests" / "celestial_test.py")]).returncode == 0
+                out = build_page(specs, examples)
+                print(f"html    {out.relative_to(ROOT)} ({out.stat().st_size // 1024} KB)")
+            node = shutil.which("node")
+            for spec in everything:
+                binary = build_native(spec)
+                print(f"native  {spec.appid:<20} {binary.relative_to(ROOT)}")
+                if args.test:
+                    passed = smoke_test(spec, binary)
+                    ok &= passed
+                    print(f"smoke   {spec.appid:<20} {'ok' if passed else 'FAILED'}")
+                    if node:
+                        same = compare_test(spec, binary)
+                        ok &= same
+                        print(f"compare {spec.appid:<20} {'ok (WebAssembly = native)' if same else 'FAILED'}")
+            if args.test and not node:
+                print("compare skipped: Node.js is not installed")
+            sys.exit(0 if ok else 1)
 
-    wasm_files = []
-    for app in apps:
-        wasm = build_wasm(app)
-        wasm_files.append(wasm)
-        print(f"wasm    {app['appid']:<20} {wasm.stat().st_size // 1024} KB")
-    out = build_html(apps, wasm_files)
-    print(f"html    {out.relative_to(ROOT)} ({out.stat().st_size // 1024} KB)")
+        out = build_page(specs, examples)
+        print(f"html    {out.relative_to(ROOT)} ({out.stat().st_size // 1024} KB)")
+    except flipemu.BuildError as e:
+        sys.exit(f"error: {e}")
 
 
 if __name__ == "__main__":

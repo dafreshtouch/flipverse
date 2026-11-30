@@ -1,422 +1,611 @@
 <!-- Flipverse - emulator/web/index.html
+     The emulator page. emulator/flipemu.py fills in the runtime (runtime.js) and the apps.
      SPDX-FileCopyrightText: 2026 dafreshtouch
      SPDX-License-Identifier: MIT -->
 <title>Flipverse Emulator</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Pixelify+Sans:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=Pixelify+Sans:wght@500;700&display=swap">
 <style>
-/* VOICE work: a dev tool, precise and quiet around one loud object
-   IDEA the handheld itself, on a band of its own LCD backlight orange
-   PICTURE the device: live 128x64 screen drawn large, D-pad and Back you can press
-   COLOUR ground white / night #120d08, ink warm black, LCD orange #ff8c28 band, graphite device, green/red LED
-   TYPE Pixelify Sans for the title and device marks, Inter for everything else
-   LAYOUT laptop: title + app tabs, orange band with device left and app sheet right, three panels below; phone: title, tabs, device, controls */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d08);--ink:light-dark(#1b130b,#f6eee6);--muted:light-dark(#6b5d50,#b9a99a);--line:light-dark(#e6ddd3,#33271c);--panel:light-dark(#faf7f3,#1b140d);--band:light-dark(#ff8c28,#c9631a);--bandink:#1b130b;--lcd-on:#1a1008;--lcd-off:#ff8c28;--accent:light-dark(#b5520a,#ffa24f)}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
+/* VOICE occasion poster for a dev tool: the Flipverse posters brought to life
+   IDEA a cream field handheld on a warm black ground, each app a neon-tagged cartridge in a bracketed rack
+   PICTURE the handheld, drawn large, its 128x64 orange LCD running the real app, keys you can press
+   COLOUR warm black #15100b ground, cream #f1e4cb ink and shell, Flipper orange #ff8a1f, one neon tag per app
+   TYPE Pixelify Sans for the name and the device marks, Barlow Condensed for labels and headings, Barlow for text
+   LAYOUT laptop: title row with the drop button, device left and app sheet right, rack of cartridges, then dev panels; phone: title, device, rack, sheet, panels */
+:root{color-scheme:dark;--bg:#15100b;--bg2:#1e1711;--panel:#231b14;--line:#3a2d21;--ink:#f1e4cb;--muted:#bfae95;--orange:#ff8a1f;--cream:#efe2c8;--shell2:#d9c8a8;--lcd-on:#1b0f06;--lcd-off:#ff8c28;--tag:#ff8a1f}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
 .band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
-header.band{padding-block:22px 18px}
-.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px 28px}
-h1{font:700 clamp(30px,4.2vw,44px)/1.05 "Pixelify Sans",Inter,sans-serif;letter-spacing:-.01em;margin:0}
-.build{color:var(--muted);font-size:13px;margin:6px 0 0}
-.build b{color:var(--ink);font-weight:600}
-.tabs{display:flex;flex-wrap:wrap;gap:6px}
-.tabs button{font:500 14px Inter,sans-serif;padding:9px 13px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
-.tabs button:hover{border-color:var(--accent)}
-.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.tabs small{opacity:.65;margin-left:4px}
-.stage{background:var(--band);color:var(--bandink);padding-block:clamp(22px,3.4vw,44px)}
-.stage .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:clamp(18px,3vw,40px);align-items:center}
-.device{position:relative;background:linear-gradient(160deg,#34363b,#1c1d20 60%);border-radius:30px;padding:18px 22px 22px;box-shadow:inset 0 1px 0 #ffffff22,inset 0 -3px 0 #00000055,0 14px 0 -6px #00000033;display:grid;grid-template-columns:minmax(0,1fr) 172px;gap:20px;align-items:center;max-width:860px;width:100%;justify-self:center}
-.device.shake{animation:shake .22s linear 2}
-@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
-@media (prefers-reduced-motion:reduce){.device.shake{animation:none}}
-.bezel{background:#0c0c0d;border-radius:14px;padding:12px 12px 8px;box-shadow:inset 0 2px 6px #000}
-.lcd{display:block;width:100%;aspect-ratio:2/1;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:3px;background:var(--lcd-off);transition:filter .3s}
-.lcd.dim{filter:brightness(.45) saturate(.7)}
-.marks{display:flex;justify-content:space-between;align-items:center;margin-top:7px;font:500 12px "Pixelify Sans",Inter,sans-serif;color:#8d8f94;letter-spacing:.04em}
-.led{width:10px;height:10px;border-radius:50%;background:#3a3b3f;box-shadow:inset 0 1px 2px #000;display:inline-block;vertical-align:middle;margin-right:7px}
-.led.red{background:#ff3b30;box-shadow:0 0 10px #ff3b30}
-.led.green{background:#34d058;box-shadow:0 0 10px #34d058}
-.pad{display:grid;justify-items:center;gap:16px}
-.dpad{position:relative;width:156px;height:156px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#3c3e44,#202125);box-shadow:inset 0 2px 0 #ffffff1c,0 4px 0 #00000055}
-.key{position:absolute;border:0;background:transparent;color:#c9cbd0;cursor:pointer;display:grid;place-items:center;touch-action:none;-webkit-tap-highlight-color:transparent}
-.key svg{width:18px;height:18px;fill:currentColor}
-.key:focus-visible{outline:2px solid var(--lcd-off);outline-offset:2px;border-radius:12px}
-.k-up{left:50%;top:6px;width:52px;height:46px;margin-left:-26px}
-.k-down{left:50%;bottom:6px;width:52px;height:46px;margin-left:-26px}
-.k-left{top:50%;left:6px;width:46px;height:52px;margin-top:-26px}
-.k-right{top:50%;right:6px;width:46px;height:52px;margin-top:-26px}
-.k-ok{left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#55575e,#2e3034);box-shadow:inset 0 1px 0 #ffffff30,0 2px 0 #000;color:#e8e9ec;font:700 14px "Pixelify Sans",Inter,sans-serif}
-.k-back{position:relative;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#46484e,#25262a);box-shadow:inset 0 1px 0 #ffffff24,0 3px 0 #000;justify-self:end;margin-right:4px}
-.key.down{color:var(--lcd-off)}
-.k-ok.down,.k-back.down{transform:translateY(1px);box-shadow:inset 0 2px 5px #000}
-.sheet{display:grid;gap:12px;align-content:center}
-.sheet h2{font:700 26px/1.1 "Pixelify Sans",Inter,sans-serif;margin:0}
-.sheet p{margin:0;font-size:15px}
-.meta{display:flex;flex-wrap:wrap;gap:6px}
-.chip{font-size:13px;padding:3px 9px;border-radius:999px;background:#1b130b18;border:1px solid #1b130b33;white-space:nowrap}
-.status{font:500 13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;background:#1b130b;color:#ffcf9f;border-radius:10px;padding:10px 12px;overflow-wrap:anywhere}
-.keys{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;font-size:14px;margin:0}
-.keys dt{font-weight:600}
-.keys dd{margin:0}
-kbd{font:600 12px ui-monospace,Menlo,monospace;border:1px solid #1b130b55;border-bottom-width:2px;border-radius:5px;padding:1px 5px;background:#ffffff40}
-.panels{padding-block:clamp(22px,3vw,40px)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;gap:12px;align-content:start}
-.panel h3{margin:0;font:600 17px Inter,sans-serif}
-.panel p{margin:0;color:var(--muted);font-size:14px}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-label{font-size:14px}
-input,select,textarea,.btn{font:15px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 10px}
-input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.btn{cursor:pointer;min-height:40px;font-weight:500}
-.btn:hover{border-color:var(--accent)}
-.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+a{color:var(--orange)}
+code,kbd,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.cond{font-family:"Barlow Condensed",Barlow,sans-serif}
+.bracket{--c:var(--tag);background:linear-gradient(var(--c),var(--c)) top left/16px 2px no-repeat,linear-gradient(var(--c),var(--c)) top left/2px 16px no-repeat,linear-gradient(var(--c),var(--c)) top right/16px 2px no-repeat,linear-gradient(var(--c),var(--c)) top right/2px 16px no-repeat,linear-gradient(var(--c),var(--c)) bottom left/16px 2px no-repeat,linear-gradient(var(--c),var(--c)) bottom left/2px 16px no-repeat,linear-gradient(var(--c),var(--c)) bottom right/16px 2px no-repeat,linear-gradient(var(--c),var(--c)) bottom right/2px 16px no-repeat}
+.tag{display:inline-flex;align-items:center;gap:6px;font:700 13px/1 "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#120c07;background:var(--tag);padding:5px 9px 4px;border-radius:4px;box-shadow:0 0 14px color-mix(in srgb,var(--tag) 45%,transparent);white-space:nowrap}
+header.band{padding-block:26px 8px;background:radial-gradient(120% 140% at 85% -20%,#3a2210 0,transparent 55%)}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 28px}
+h1{font:700 clamp(38px,5.6vw,64px)/.95 "Pixelify Sans",sans-serif;letter-spacing:-.01em;margin:0;color:var(--cream)}
+h1 span{color:var(--orange)}
+.sub{margin:8px 0 0;color:var(--muted);font-size:16px;max-width:60ch}
+.hbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:600 15px "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 14px;min-height:42px;cursor:pointer}
+.btn:hover{border-color:var(--orange)}
+.btn:focus-visible,.key:focus-visible,.cart:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.btn.hot{background:var(--orange);color:#130c06;border-color:var(--orange)}
 .btn:disabled{opacity:.45;cursor:default}
-textarea{width:100%;min-height:150px;font:13px/1.45 ui-monospace,Menlo,monospace;resize:vertical}
-.files{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.files li{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-top:1px solid var(--line);cursor:pointer;font-size:14px}
+.stage{padding-block:18px 10px}
+.stage .wrap{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(18px,3vw,44px);align-items:center}
+.device{position:relative;justify-self:center;width:100%;max-width:780px}
+.device.shake{animation:shake .2s linear 3}
+@keyframes shake{25%{transform:translate(-3px,1px)}75%{transform:translate(3px,-1px)}}
+@media (prefers-reduced-motion:reduce){.device.shake{animation:none}}
+.shell{position:relative;background:linear-gradient(170deg,#f6ead3 0,var(--cream) 45%,var(--shell2) 100%);border-radius:38px 38px 46px 46px;padding:20px 26px 26px;box-shadow:inset 0 2px 0 #fff8,inset 0 -6px 0 #b59f7a,inset 8px 0 0 #fff3,0 22px 0 -10px #0008,0 30px 60px -20px #000c;display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:22px;align-items:center}
+.shell::before,.shell::after{content:"";position:absolute;width:56px;height:56px;border:9px solid #ff8a1f;border-radius:20px;opacity:.9}
+.shell::before{left:-6px;top:-6px;border-right:0;border-bottom:0;border-radius:30px 0 0 0}
+.shell::after{right:-6px;bottom:-6px;border-left:0;border-top:0;border-radius:0 0 38px 0}
+.screw{position:absolute;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#a8946f);box-shadow:inset 0 0 0 1px #8c7a58}
+.screw::after{content:"";position:absolute;left:1px;right:1px;top:4px;height:1px;background:#7a6848;transform:rotate(35deg)}
+.sc1{left:18px;top:14px}.sc2{right:18px;top:14px}.sc3{left:18px;bottom:16px}.sc4{right:18px;bottom:16px}
+.face{display:grid;gap:9px}
+.bezel{position:relative;background:#211b15;border-radius:16px 16px 26px 16px;padding:14px 14px 10px;box-shadow:inset 0 3px 8px #000,0 1px 0 #fff6}
+.lcd{display:block;width:100%;aspect-ratio:2/1;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:3px;background:var(--lcd-off);transition:filter .25s}
+.lcd.dim{filter:brightness(.42) saturate(.6)}
+.marks{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font:500 12px "Pixelify Sans",sans-serif;color:#9b8f7e;letter-spacing:.06em}
+.led{width:11px;height:11px;border-radius:50%;background:#4a3f33;box-shadow:inset 0 1px 2px #000;display:inline-block;vertical-align:middle;margin-right:8px}
+.brand{font:700 14px "Pixelify Sans",sans-serif;color:#7d6a4c;letter-spacing:.14em;display:flex;justify-content:space-between;align-items:center;padding:0 4px}
+.brand b{color:var(--orange);font-weight:700}
+.overlay{position:absolute;left:14px;right:14px;top:14px;aspect-ratio:2/1;display:grid;place-items:center;text-align:center;padding:12px;color:#ffe2c2;background:#1b0f06d9;border-radius:3px;font:600 15px/1.35 Barlow,sans-serif}
+.overlay b{display:block;font:700 18px "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--orange)}
+.overlay.crash b{color:#ff5a4a}
+.pad{display:grid;justify-items:center;gap:14px}
+.dpad{position:relative;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#4a3e32,#221b15 70%);box-shadow:inset 0 3px 0 #fff2,0 5px 0 #8a7556,0 8px 14px #0006}
+.key{position:absolute;border:0;background:transparent;color:#d8c9b0;cursor:pointer;display:grid;place-items:center;touch-action:none;-webkit-tap-highlight-color:transparent}
+.key svg{width:18px;height:18px;fill:currentColor}
+.k-up{left:50%;top:7px;width:56px;height:50px;margin-left:-28px}
+.k-down{left:50%;bottom:7px;width:56px;height:50px;margin-left:-28px}
+.k-left{top:50%;left:7px;width:50px;height:56px;margin-top:-28px}
+.k-right{top:50%;right:7px;width:50px;height:56px;margin-top:-28px}
+.k-ok{left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffae5c,#ff8a1f 55%,#d96a08);box-shadow:inset 0 2px 0 #fff6,0 3px 0 #8a4a10;color:#2a1405;font:700 15px "Pixelify Sans",sans-serif}
+.k-back{position:relative;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#4c4034,#231c16);box-shadow:inset 0 2px 0 #fff2,0 4px 0 #8a7556;justify-self:end;margin-right:2px}
+.key.down{color:var(--orange)}
+.k-ok.down,.k-back.down{transform:translateY(2px);box-shadow:inset 0 3px 6px #0008}
+.k-ok.down{color:#fff}
+.sheet{display:grid;gap:14px;align-content:center}
+.sheet h2{font:800 clamp(34px,3.6vw,46px)/1 "Barlow Condensed",sans-serif;letter-spacing:.01em;text-transform:uppercase;margin:0;color:var(--cream)}
+.sheet p{margin:0;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{font:600 14px "Barlow Condensed",sans-serif;letter-spacing:.04em;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:3px 8px;white-space:nowrap}
+.status{font:500 13px/1.6 ui-monospace,Menlo,monospace;background:#0e0a07;color:#ffcf9f;border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-wrap:anywhere;min-height:44px}
+.keys{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 14px;font-size:15px;margin:0}
+.keys dt{white-space:nowrap}
+.keys dd{margin:0;color:var(--muted)}
+kbd{font-size:12px;font-weight:600;color:var(--ink);border:1px solid #5a4632;border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:#2a2017}
+.rack{padding-block:18px 26px}
+.rackhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 20px;margin-bottom:12px}
+h3{font:700 22px/1.1 "Barlow Condensed",sans-serif;letter-spacing:.03em;text-transform:uppercase;margin:0;color:var(--cream)}
+.rackhead p{margin:0;color:var(--muted);font-size:15px}
+.carts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.cart{--c:#5a4632;position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:center;text-align:left;padding:13px 13px 12px;border:0;border-radius:6px;background-color:var(--bg2);color:var(--ink);cursor:pointer;font:inherit}
+.cart:hover{background-color:#281e15}
+.cart[aria-pressed=true]{--c:var(--tag);background-color:color-mix(in srgb,var(--tag) 13%,var(--bg2))}
+.cart canvas{grid-row:span 2;width:30px;height:30px;image-rendering:pixelated;background:var(--lcd-off);border-radius:3px;box-shadow:0 0 0 2px var(--tag)}
+.cart b{font:700 18px/1.05 "Barlow Condensed",sans-serif;letter-spacing:.02em;overflow-wrap:anywhere}
+.cart small{font:600 12px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--tag)}
+.cart.yours{background-color:#2a1d10}
+.dev{background:var(--bg2);border-top:1px solid var(--line);padding-block:clamp(24px,3.4vw,44px)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.box{--tag:#5a4632;background-color:var(--panel);border-radius:8px;padding:18px;display:grid;gap:12px;align-content:start}
+.box p{margin:0;color:var(--muted);font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+label{font-size:15px}
+input,select,textarea{font:16px Barlow,sans-serif;color:var(--ink);background:#120d09;border:1px solid var(--line);border-radius:7px;padding:8px 10px}
+textarea{width:100%;min-height:130px;font:13px/1.45 ui-monospace,Menlo,monospace;resize:vertical}
+.log{list-style:none;margin:0;padding:8px 10px;height:260px;overflow:auto;background:#0e0a07;border:1px solid var(--line);border-radius:7px;font:12.5px/1.5 ui-monospace,Menlo,monospace}
+.log li{overflow-wrap:anywhere;color:#d9cbb4}
+.log li.warn{color:#ffc35a}
+.log li.error{color:#ff7a6a}
+.log li.debug{color:#9a8b78}
+.log li.sep{color:var(--orange);border-top:1px dashed var(--line);margin-top:4px;padding-top:4px}
+.files{list-style:none;margin:0;padding:0;max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:7px;background:#120d09}
+.files li{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border-top:1px solid var(--line);cursor:pointer;font-size:14px}
 .files li:first-child{border-top:0}
-.files li[aria-selected=true]{background:color-mix(in srgb,var(--band) 22%,transparent)}
-.files code{overflow-wrap:anywhere}
+.files li[aria-selected=true]{background:#3a2412}
+.files code{overflow-wrap:anywhere;font-size:13px}
 .files span{color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 .shots{display:flex;flex-wrap:wrap;gap:8px}
-.shots img{width:128px;image-rendering:pixelated;border-radius:4px;border:1px solid var(--line)}
-.note{font-size:13px;color:var(--muted)}
-.foot{padding-block:0 32px;color:var(--muted);font-size:13px}
-.foot p{margin:0;max-width:110ch}
+.shots img{width:128px;image-rendering:pixelated;border-radius:3px}
+.note{font-size:14px;color:var(--muted)}
+.kit{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;margin-top:28px;align-items:stretch}
+.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.steps li{display:grid;gap:6px}
+.steps b{font:700 17px "Barlow Condensed",sans-serif;letter-spacing:.03em;text-transform:uppercase}
+pre{margin:0;background:#0e0a07;border:1px solid var(--line);border-radius:7px;padding:10px 12px;overflow-x:auto;font-size:13px;color:#ffcf9f}
+.drop{--tag:var(--orange);display:grid;place-items:center;align-content:center;text-align:center;gap:10px;padding:26px;border-radius:8px;background-color:#1a130d;min-height:220px}
+.drop.over{background-color:#2e1d0e}
+.drop strong{font:700 24px/1.1 "Barlow Condensed",sans-serif;letter-spacing:.03em;text-transform:uppercase}
+.emulated{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px;font-size:15px;color:var(--muted)}
+.emulated b{color:var(--ink);font-weight:600}
+.foot{padding-block:20px 34px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+.foot p{margin:0;max-width:120ch}
 .foot a{color:inherit}
-.overlay{position:absolute;inset:12px 12px 30px;display:grid;place-items:center;text-align:center;color:#ffd6ad;font:600 15px Inter,sans-serif;pointer-events:none}
-@media (max-width:900px){.stage .wrap{grid-template-columns:minmax(0,1fr)}.sheet{max-width:720px;justify-self:center;width:100%}}
-@media (max-width:620px){.device{grid-template-columns:minmax(0,1fr);padding:14px 14px 18px;border-radius:24px}.pad{grid-template-columns:auto auto;align-items:center;justify-content:center;gap:28px}.k-back{justify-self:center}}
+@media (max-width:1000px){.stage .wrap{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:repeat(2,minmax(0,1fr))}.cols .box:first-child{grid-column:span 2}}
+@media (max-width:700px){.kit,.cols{grid-template-columns:minmax(0,1fr)}.cols .box:first-child{grid-column:auto}.emulated{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:620px){.shell{grid-template-columns:minmax(0,1fr);padding:18px 16px 22px;border-radius:30px}.pad{grid-template-columns:auto auto;align-items:center;justify-content:center;gap:26px}.k-back{justify-self:center}.carts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 
 <header class="band">
   <div class="wrap head">
     <div>
-      <h1>Flipverse Emulator</h1>
-      <p class="build" id="build">Le vrai code C des apps, compilé en WebAssembly</p>
+      <h1>FLIPVERSE <span>EMULATOR</span></h1>
+      <p class="sub" data-t="sub">Real Flipper Zero apps, their own C code compiled to WebAssembly, on a runtime that does what the firmware does.</p>
     </div>
-    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="hbtns">
+      <button class="btn hot" id="b-open" data-t="open">Run your app</button>
+      <input type="file" id="f-wasm" accept=".wasm,application/wasm" hidden>
+      <button class="btn" id="b-lang" aria-label="Language">FR</button>
+    </div>
   </div>
 </header>
 
 <section class="band stage">
   <div class="wrap">
     <div class="device" id="device">
-      <div class="bezel">
-        <div style="position:relative">
-          <canvas class="lcd" id="lcd" width="128" height="64" aria-label="Écran 128 × 64 de l'app"></canvas>
-          <div class="overlay" id="overlay" hidden></div>
+      <div class="shell">
+        <i class="screw sc1"></i><i class="screw sc2"></i><i class="screw sc3"></i><i class="screw sc4"></i>
+        <div class="face">
+          <div class="brand"><span><i class="led" id="led"></i><b>FLIP</b>VERSE</span><span>128×64</span></div>
+          <div class="bezel">
+            <canvas class="lcd" id="lcd" width="128" height="64" aria-label="Screen of the app, 128 by 64 pixels"></canvas>
+            <div class="overlay" id="overlay" hidden></div>
+            <div class="marks"><span id="appmark">—</span><span id="clockmark"></span></div>
+          </div>
         </div>
-        <div class="marks"><span><i class="led" id="led"></i>FLIPVERSE</span><span id="appmark">128×64</span></div>
-      </div>
-      <div class="pad">
-        <div class="dpad">
-          <button class="key k-up" data-key="0" aria-label="Haut"><svg viewBox="0 0 10 10"><path d="M5 2 9 8H1z"/></svg></button>
-          <button class="key k-down" data-key="1" aria-label="Bas"><svg viewBox="0 0 10 10"><path d="M5 8 1 2h8z"/></svg></button>
-          <button class="key k-right" data-key="2" aria-label="Droite"><svg viewBox="0 0 10 10"><path d="M8 5 2 9V1z"/></svg></button>
-          <button class="key k-left" data-key="3" aria-label="Gauche"><svg viewBox="0 0 10 10"><path d="M2 5 8 1v8z"/></svg></button>
-          <button class="key k-ok" data-key="4" aria-label="OK">OK</button>
+        <div class="pad">
+          <div class="dpad">
+            <button class="key k-up" data-key="0" aria-label="Up"><svg viewBox="0 0 10 10"><path d="M5 2 9 8H1z"/></svg></button>
+            <button class="key k-down" data-key="1" aria-label="Down"><svg viewBox="0 0 10 10"><path d="M5 8 1 2h8z"/></svg></button>
+            <button class="key k-right" data-key="2" aria-label="Right"><svg viewBox="0 0 10 10"><path d="M8 5 2 9V1z"/></svg></button>
+            <button class="key k-left" data-key="3" aria-label="Left"><svg viewBox="0 0 10 10"><path d="M2 5 8 1v8z"/></svg></button>
+            <button class="key k-ok" data-key="4" aria-label="OK">OK</button>
+          </div>
+          <button class="key k-back" data-key="5" aria-label="Back"><svg viewBox="0 0 10 10" style="width:22px;height:22px"><path d="M4 1 1 4l3 3V5h2.5a1.5 1.5 0 0 1 0 3H4v1.5h2.5a3 3 0 0 0 0-6H4z"/></svg></button>
         </div>
-        <button class="key k-back" data-key="5" aria-label="Retour"><svg viewBox="0 0 10 10" style="width:20px;height:20px"><path d="M4 1 1 4l3 3V5h2.5a1.5 1.5 0 0 1 0 3H4v1.5h2.5a3 3 0 0 0 0-6H4z"/></svg></button>
       </div>
     </div>
     <aside class="sheet">
-      <h2 id="appname">Flippywood</h2>
-      <div class="meta" id="appmeta"></div>
+      <div class="chips" id="apptags"></div>
+      <h2 id="appname">Flipverse</h2>
       <p id="appdesc"></p>
-      <div class="status" id="status">Démarrage…</div>
+      <div class="status" id="status">…</div>
       <dl class="keys">
-        <dt><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></dt><dd>Croix directionnelle</dd>
-        <dt><kbd>Entrée</kbd> <kbd>Espace</kbd></dt><dd>OK</dd>
-        <dt><kbd>Échap</kbd> <kbd>⌫</kbd></dt><dd>Retour</dd>
-        <dt>Maintenir</dt><dd>Appui long à 300 ms, puis répétition toutes les 150 ms</dd>
+        <dt><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></dt><dd data-t="k-dpad">D-pad</dd>
+        <dt><kbd>Enter</kbd> <kbd>Space</kbd></dt><dd>OK</dd>
+        <dt><kbd>Esc</kbd> <kbd>⌫</kbd></dt><dd data-t="k-back">Back</dd>
+        <dt data-t="k-hold">Hold</dt><dd data-t="k-long">Long press at 300 ms, then a repeat every 150 ms</dd>
       </dl>
     </aside>
   </div>
 </section>
 
-<section class="band panels">
-  <div class="wrap grid">
-    <div class="panel">
-      <h3>Horloge du Flipper</h3>
-      <p>L'app lit l'heure locale du Flipper. Règle la Home zone dans le menu sur ta ville.</p>
-      <div class="row"><label><input type="radio" name="clk" id="clk-real" value="real" checked> Heure de l'ordinateur</label></div>
-      <div class="row"><label><input type="radio" name="clk" id="clk-custom" value="custom"> Heure choisie</label><input type="datetime-local" id="clk-start" step="1"></div>
-      <div class="row"><label for="clk-speed">Vitesse</label><select id="clk-speed" disabled><option value="1">× 1</option><option value="60">× 60 (1 min/s)</option><option value="600">× 600</option><option value="3600">× 3600 (1 h/s)</option></select></div>
-    </div>
-    <div class="panel">
-      <h3>Exécution</h3>
-      <p>20 ticks par seconde, comme le timer de l'app (HH_TICK_MS = 50).</p>
-      <div class="row">
-        <button class="btn" id="b-sound">Son : coupé</button>
-        <button class="btn" id="b-pause">Pause</button>
-        <button class="btn" id="b-step" disabled>+1 tick</button>
-        <button class="btn" id="b-restart">Relancer l'app</button>
+<section class="band rack">
+  <div class="wrap">
+    <div class="rackhead"><h3 data-t="rack">The cartridges</h3><p id="rackinfo"></p></div>
+    <div class="carts" id="carts"></div>
+  </div>
+</section>
+
+<section class="band dev">
+  <div class="wrap">
+    <div class="cols">
+      <div class="box bracket">
+        <div class="row" style="justify-content:space-between"><h3 data-t="logs">Logs</h3><button class="btn" id="l-clear" data-t="clear">Clear</button></div>
+        <p data-t="logs-p">FURI_LOG lines of the app, and every SDK call the emulator does not do (GPIO, radio, NFC…).</p>
+        <ol class="log" id="log" aria-live="polite"></ol>
       </div>
-      <div class="row"><button class="btn primary" id="b-shot">Capturer l'écran</button><span class="note">Clic droit ou appui long sur une capture pour l'enregistrer.</span></div>
-      <div class="shots" id="shots"></div>
-    </div>
-    <div class="panel">
-      <h3>Carte SD</h3>
-      <p>Dossier <code>apps_data/flipverse/</code>, partagé par toutes les apps comme sur le Flipper. Gardé dans ce navigateur.</p>
-      <ul class="files" id="files"></ul>
-      <textarea id="editor" spellcheck="false" aria-label="Contenu du fichier" placeholder="Choisis un fichier texte"></textarea>
-      <div class="row">
-        <button class="btn primary" id="f-save" disabled>Enregistrer</button>
-        <button class="btn" id="f-del" disabled>Supprimer</button>
-        <button class="btn" id="f-term">Créer terminal.txt</button>
-        <button class="btn" id="f-reset">Vider la carte</button>
+      <div class="box bracket">
+        <h3 data-t="sd">SD card</h3>
+        <p data-t="sd-p">Shared by every app, kept in this browser. /data of an app is /ext/apps_data/&lt;appid&gt;.</p>
+        <ul class="files" id="files"></ul>
+        <textarea id="editor" spellcheck="false" aria-label="File content"></textarea>
+        <div class="row">
+          <button class="btn hot" id="f-save" data-t="save" disabled>Save</button>
+          <button class="btn" id="f-del" data-t="delete" disabled>Delete</button>
+          <button class="btn" id="f-up" data-t="upload">Add a file</button>
+          <input type="file" id="f-file" hidden>
+          <button class="btn" id="f-reset" data-t="wipe">Wipe card</button>
+        </div>
+        <p class="note" id="f-note" data-t="sd-note">Apps read their files again when they start.</p>
       </div>
-      <p class="note" id="f-note">Les changements s'appliquent au prochain lancement de l'app.</p>
+      <div class="box bracket">
+        <h3 data-t="run">Run</h3>
+        <div class="row">
+          <button class="btn" id="b-sound" data-t="sound-off">Sound off</button>
+          <button class="btn" id="b-pause" data-t="pause">Pause</button>
+          <button class="btn" id="b-step" disabled>+50 ms</button>
+          <button class="btn" id="b-restart" data-t="restart">Restart app</button>
+        </div>
+        <p data-t="clock-p">The Flipper's clock: the computer's local time, or a time you choose.</p>
+        <div class="row"><label><input type="radio" name="clk" id="clk-real" checked> <span data-t="clk-real">Computer time</span></label></div>
+        <div class="row"><label><input type="radio" name="clk" id="clk-custom"> <span data-t="clk-custom">Chosen time</span></label><input type="datetime-local" id="clk-start" step="1"></div>
+        <div class="row"><label for="clk-speed" data-t="speed">Clock speed</label><select id="clk-speed" disabled><option value="1">× 1</option><option value="60">× 60</option><option value="600">× 600</option><option value="3600">× 3600</option></select></div>
+        <div class="row"><button class="btn hot" id="b-shot" data-t="shot">Screenshot</button></div>
+        <div class="shots" id="shots"></div>
+      </div>
+    </div>
+
+    <div class="kit" id="kit">
+      <div class="box">
+        <h3 data-t="kit">Your app in the emulator</h3>
+        <ol class="steps">
+          <li><b data-t="s1">1. Get the emulator</b><pre>git clone https://github.com/dafreshtouch/flipverse</pre></li>
+          <li><b data-t="s2">2. Serve your app: rebuilt and reloaded on every save</b><pre>python3 flipverse/emulator/flipemu.py serve path/to/my_app</pre></li>
+          <li><b data-t="s3">3. Or build a page and a .wasm to share</b><pre>python3 flipverse/emulator/flipemu.py build path/to/my_app</pre></li>
+          <li><b data-t="s4">4. Or test headless, with sanitizers and screenshots</b><pre>python3 flipverse/emulator/flipemu.py run path/to/my_app ok down shot:menu.png</pre></li>
+        </ol>
+        <div class="emulated">
+          <div><b data-t="em-yes">Emulated</b><br><span data-t="em-yes-l">threads, queues, mutexes, timers, strings, view ports, ViewDispatcher, SceneManager, Submenu, VariableItemList, TextInput, Popup, DialogEx, TextBox, Widget, notifications, storage, dialogs, icons from fap_icon_assets</span></div>
+          <div><b data-t="em-no">Not emulated</b><br><span data-t="em-no-l">GPIO, Sub-GHz, NFC, RFID, infrared, Bluetooth, USB: the calls link, do nothing, return 0 and show up in the logs</span></div>
+        </div>
+      </div>
+      <div class="drop bracket" id="drop">
+        <strong data-t="drop">Drop a .wasm here</strong>
+        <p class="note" data-t="drop-p">Built by flipemu.py, it runs right away. Nothing leaves your computer.</p>
+        <button class="btn hot" id="b-open2" data-t="choose">Choose a file</button>
+        <p class="note" id="drop-note"></p>
+      </div>
     </div>
   </div>
 </section>
 
 <footer class="band foot">
   <div class="wrap">
-    <p>Flipverse, © 2026 dafreshtouch, <a href="https://github.com/dafreshtouch/flipverse/blob/dev/LICENSE">licence MIT</a>, écrit avec Claude (Anthropic). Émulateur : u8g2 d'Oliver Kraus (BSD 2 clauses) ; polices du Flipper : Helvetica Bold 8 (Adobe, DEC, licence X11), HaxrCorp 4089 de sahwar (CC BY-SA 3.0), ProFont de Carl Osterwald, Stephen C. Gilardi et Andrew Welch (MIT), 5x7 (domaine public). <a href="https://github.com/dafreshtouch/flipverse/blob/dev/THIRD_PARTY_NOTICES.md">Détails des licences</a>. Flipper Zero est une marque de Flipper Devices Inc.</p>
+    <p><span data-t="foot">Flipverse, © 2026 dafreshtouch, MIT licence, written with Claude (Anthropic).</span> <span id="buildline"></span> Emulator: u8g2 by Oliver Kraus (BSD-2-Clause); Flipper fonts: Helvetica Bold 8 (Adobe, DEC, X11 licence), HaxrCorp 4089 by sahwar (CC BY-SA 3.0), ProFont (MIT), 5x7 (public domain). <a href="https://github.com/dafreshtouch/flipverse/blob/dev/THIRD_PARTY_NOTICES.md">Licences</a>. Flipper Zero is a trademark of Flipper Devices Inc.; this project is not affiliated with it.</p>
   </div>
 </footer>
 
+<script>/*__RUNTIME_JS__*/</script>
 <script id="emu-data" type="application/json">__EMULATOR_DATA__</script>
 <script>
 {
 const DATA = JSON.parse(document.getElementById('emu-data').textContent);
 const $ = id => document.getElementById(id);
-const SD_KEY = 'flippywood-emu-sd', DIR = '/ext/apps_data/flipverse/';
-const KEYNAMES = ['Up', 'Down', 'Right', 'Left', 'OK', 'Back'];
-const TYPES = {press: 0, release: 1, short: 2, long: 3, repeat: 4};
-const TERMINAL_EXAMPLE = 'Connecting to mainframe...\nBypassing firewall\nAccess level: ROOT\n';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
 
-/* ---------- SD card (a map path -> bytes, kept in localStorage) ---------- */
-const b64 = { enc: u => btoa(String.fromCharCode(...u)), dec: s => Uint8Array.from(atob(s), c => c.charCodeAt(0)) };
-let sd = new Map();
-function sdDefaults() { sd = new Map(Object.entries(DATA.sd || {}).map(([k, v]) => [k, b64.dec(v)])); }
-function sdLoad() {
-  sdDefaults();
-  try { const raw = localStorage.getItem(SD_KEY); if (raw) sd = new Map(Object.entries(JSON.parse(raw)).map(([k, v]) => [k, b64.dec(v)])); } catch (e) {}
+/* ---------- Words (English, French) ---------- */
+const FR = {
+  sub: "Les vraies apps Flipper Zero, leur propre code C compilé en WebAssembly, sur un runtime qui fait ce que fait le firmware.",
+  open: "Lancer ton app", 'k-dpad': "Croix directionnelle", 'k-back': "Retour", 'k-hold': "Maintenir", 'k-long': "Appui long à 300 ms, puis une répétition toutes les 150 ms",
+  rack: "Les cartouches", logs: "Journal", clear: "Effacer", 'logs-p': "Les lignes FURI_LOG de l'app, et chaque appel du SDK que l'émulateur ne fait pas (GPIO, radio, NFC…).",
+  sd: "Carte SD", 'sd-p': "Partagée par toutes les apps, gardée dans ce navigateur. Le /data d'une app est /ext/apps_data/<appid>.",
+  save: "Enregistrer", delete: "Supprimer", upload: "Ajouter un fichier", wipe: "Vider la carte", 'sd-note': "Les apps relisent leurs fichiers au démarrage.",
+  run: "Exécution", 'sound-off': "Son coupé", 'sound-on': "Son actif", pause: "Pause", resume: "Reprendre", restart: "Relancer l'app",
+  'clock-p': "L'horloge du Flipper : l'heure locale de l'ordinateur, ou une heure choisie.", 'clk-real': "Heure de l'ordinateur", 'clk-custom': "Heure choisie", speed: "Vitesse de l'horloge", shot: "Capture d'écran",
+  kit: "Ton app dans l'émulateur", s1: "1. Récupère l'émulateur", s2: "2. Sers ton app : recompilée et rechargée à chaque sauvegarde", s3: "3. Ou fabrique une page et un .wasm à partager", s4: "4. Ou teste sans écran, avec sanitizers et captures",
+  'em-yes': "Émulé", 'em-yes-l': "threads, files de messages, mutex, timers, chaînes, view ports, ViewDispatcher, SceneManager, Submenu, VariableItemList, TextInput, Popup, DialogEx, TextBox, Widget, notifications, stockage, dialogues, icônes de fap_icon_assets",
+  'em-no': "Non émulé", 'em-no-l': "GPIO, Sub-GHz, NFC, RFID, infrarouge, Bluetooth, USB : les appels se lient, ne font rien, renvoient 0 et apparaissent dans le journal",
+  drop: "Dépose un .wasm ici", 'drop-p': "Fabriqué par flipemu.py, il démarre aussitôt. Rien ne quitte ton ordinateur.", choose: "Choisir un fichier",
+  foot: "Flipverse, © 2026 dafreshtouch, licence MIT, écrit avec Claude (Anthropic).",
+  running: "en marche", paused: "en pause", closed: "fermée", crashed: "plantée", threads: "threads",
+  exited: "App fermée", 'exited-p': "Elle a rendu {code}. OK pour la relancer.", crash: "Plantage", 'crash-p': "Relancer : OK",
+  confirm: "Confirmer : tout effacer", 'not-wasm': "Ce fichier n'est pas un .wasm fait par flipemu.py.", yours: "Ton app", example: "Exemple",
+  apps: "{n} apps Flipverse et {e} exemples, chacune avec sa vraie boucle principale.", binary: "binaire", empty: "Carte vide", 'new-folder': "Le fichier va dans le dossier de l'app.",
+  saved: "Enregistré. Relance l'app pour qu'elle le relise.", reload: "Recompilée : version {v}.", 'build-failed': "La compilation a échoué :", waiting: "En attente de la compilation…",
+};
+const DOMAINS = {
+  flippywood: ['Cinema', 'Cinéma', '#ff3fa4'], skywave: ['Radio', 'Radio', '#22d3ee'], space_shuttle: ['Space', 'Espace', '#a78bfa'],
+  marlin: ['Sea', 'Mer', '#38a3ff'], sextant: ['Sky', 'Ciel', '#ffd23f'], afterglow: ['Screensavers', 'Écrans de veille', '#ff6b4a'],
+  chronoflip: ['Clocks', 'Horloges', '#b6f23a'], ohm_sweet_ohm: ['Electronics', 'Électronique', '#3ff08a'],
+};
+let lang = store.get('flipverse-emu-lang') || ((navigator.language || 'en').startsWith('fr') ? 'fr' : 'en');
+const EN = {};
+document.querySelectorAll('[data-t]').forEach(el => { EN[el.dataset.t] = el.textContent; });
+Object.assign(EN, { 'sound-on': 'Sound on', resume: 'Resume', running: 'running', paused: 'paused', closed: 'closed', crashed: 'crashed', threads: 'threads',
+  exited: 'App closed', 'exited-p': 'It returned {code}. OK to start it again.', crash: 'Crash', 'crash-p': 'Restart: OK', confirm: 'Confirm: erase everything',
+  'not-wasm': 'This file is not a .wasm built by flipemu.py.', yours: 'Your app', example: 'Example', apps: '{n} Flipverse apps and {e} examples, each running its real main loop.',
+  binary: 'binary', empty: 'Empty card', saved: 'Saved. Restart the app so it reads it again.', reload: 'Rebuilt: version {v}.', 'build-failed': 'The build failed:', waiting: 'Waiting for the build…' });
+const t = (k, vars) => String((lang === 'fr' ? FR[k] : EN[k]) ?? EN[k] ?? k).replace(/\{(\w+)\}/g, (m, v) => (vars && v in vars ? vars[v] : m));
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach(el => { if (!['sound-off', 'pause'].includes(el.dataset.t)) el.textContent = t(el.dataset.t); });
+  $('b-lang').textContent = lang === 'fr' ? 'EN' : 'FR';
+  $('b-sound').textContent = t(soundOn ? 'sound-on' : 'sound-off');
+  $('b-pause').textContent = t(paused ? 'resume' : 'pause');
+  renderRack(); showApp(); renderFiles();
 }
-function sdSave() { try { localStorage.setItem(SD_KEY, JSON.stringify(Object.fromEntries([...sd].map(([k, v]) => [k, b64.enc(v)])))); } catch (e) {} renderFiles(); }
 
-/* ---------- Audio: one square wave, like the Flipper's piezo ---------- */
+/* ---------- SD card, audio ---------- */
+const sd = new FlipEmu.SDCard('flipverse-emu-sd-2', DATA.sd || {});
 let audio = null, osc = null, gain = null, soundOn = false;
 function audioInit() {
   if (audio) return;
-  try {
-    audio = new AudioContext(); osc = audio.createOscillator(); gain = audio.createGain();
-    osc.type = 'square'; gain.gain.value = 0; osc.connect(gain).connect(audio.destination); osc.start();
-  } catch (e) { audio = null; }
+  try { audio = new AudioContext(); osc = audio.createOscillator(); gain = audio.createGain(); osc.type = 'square'; gain.gain.value = 0; osc.connect(gain).connect(audio.destination); osc.start(); } catch (e) { audio = null; }
 }
-function tone(freq, vol) {
+function tone(f, v) {
   if (!audio || !soundOn) return;
-  const t = audio.currentTime;
-  if (freq > 0 && vol > 0) { osc.frequency.setValueAtTime(freq, t); gain.gain.setTargetAtTime(Math.min(vol, 1) * 0.12, t, 0.004); }
-  else gain.gain.setTargetAtTime(0, t, 0.006);
+  const now = audio.currentTime;
+  if (f > 0 && v > 0) { osc.frequency.setValueAtTime(f, now); gain.gain.setTargetAtTime(Math.min(v, 1) * 0.1, now, 0.004); }
+  else gain.gain.setTargetAtTime(0, now, 0.006);
 }
 
 /* ---------- Clock ---------- */
-const clock = { mode: 'real', start: 0, speed: 1, virt: 0 };
-function wallClock() {
-  if (clock.mode === 'real') { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds()]; }
-  const d = new Date(clock.start + clock.virt * clock.speed);
-  return [d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds()];
+const clock = { custom: false, start: 0, speed: 1, virt: 0 };
+const pad2 = n => String(n).padStart(2, '0');
+function unixNow() {
+  if (!clock.custom) return Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 1000);
+  return Math.floor((clock.start + clock.virt * clock.speed) / 1000);
 }
-function pad2(n) { return String(n).padStart(2, '0'); }
+function clockText(u) { const d = new Date(u * 1000); return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())} ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}:${pad2(d.getUTCSeconds())}`; }
 
-/* ---------- Apps (one WebAssembly instance each) ---------- */
-const apps = DATA.apps.map(a => ({ ...a, short: a.id.replace(/_/g, '-'), inst: null }));
-let cur = null, tickMs = 0, ticks = 0, paused = false, dirty = true, led = 0;
+/* ---------- Apps ---------- */
+const entries = (DATA.apps || []).map(a => ({ ...a, id: a.appid || a.id }));
+let cur = null, app = null, frame = new Uint8Array(1024), dirty = true, paused = false, lit = true, ledRgb = [0, 0, 0], exitCode = null, crash = null;
+const tagOf = e => (DOMAINS[e.id] ? DOMAINS[e.id][2] : e.yours ? '#ff8a1f' : '#d9c8a8');
+const domainOf = e => (DOMAINS[e.id] ? DOMAINS[e.id][lang === 'fr' ? 1 : 0] : e.yours ? t('yours') : e.group === 'examples' ? t('example') : (e.category || ''));
 
-async function instantiate(app) {
-  let mem = null;
-  const str = p => { const u = new Uint8Array(mem.buffer); let e = p; while (u[e]) e++; return new TextDecoder().decode(u.subarray(p, e)); };
-  const host = {
-    tone: (f, v) => tone(f, v),
-    notify: ev => onNotify(ev),
-    random: () => (Math.random() * 4294967296) >>> 0,
-    file_size: p => { const f = sd.get(str(p)); return f ? f.length : -1; },
-    file_read: (p, buf, size) => { const f = sd.get(str(p)); if (!f) return 0; const n = Math.min(size, f.length); new Uint8Array(mem.buffer, buf, n).set(f.subarray(0, n)); return n; },
-    file_write: (p, data, size) => { sd.set(str(p), new Uint8Array(mem.buffer, data, size).slice()); sdSave(); return size; },
-  };
-  const wasi = new Proxy({
-    fd_write: (fd, iovs, n, out) => { const v = new DataView(mem.buffer); let s = '', total = 0; for (let i = 0; i < n; i++) { const p = v.getUint32(iovs + i * 8, true), l = v.getUint32(iovs + i * 8 + 4, true); s += new TextDecoder().decode(new Uint8Array(mem.buffer, p, l)); total += l; } v.setUint32(out, total, true); console.log(s); return 0; },
-    fd_close: () => 0, fd_seek: () => 70, proc_exit: c => { throw new Error('exit ' + c); },
-  }, { get: (t, k) => t[k] || (() => 52) });
-  const { instance } = await WebAssembly.instantiate(b64.dec(app.wasm), { host, wasi_snapshot_preview1: wasi });
-  mem = instance.exports.memory;
-  instance.exports._initialize();
-  return { x: instance.exports, mem };
+function iconCanvas(e) {
+  const c = document.createElement('canvas'); c.width = 10; c.height = 10;
+  const g = c.getContext('2d'), im = g.createImageData(10, 10), hex = e.icon || '';
+  for (let y = 0; y < 10; y++) for (let x = 0; x < 10; x++) {
+    const byte = hex ? parseInt(hex.substr((y * 2 + (x >> 3)) * 2, 2), 16) : (x + y) % 3 === 0 ? 1 : 0;
+    const on = (byte >> (x & 7)) & 1, o = (y * 10 + x) * 4, col = on ? [27, 15, 6] : [255, 140, 40];
+    im.data.set([...col, 255], o);
+  }
+  g.putImageData(im, 0, 0);
+  return c;
 }
 
-function setClock() { const w = wallClock(); cur.inst.x.emu_set_clock(tickMs, ...w); }
-
-async function select(app, push) {
-  if (app === cur) return;
-  releaseAll();
-  if (cur && cur.inst) cur.inst.x.emu_stop();
-  cur = app;
-  if (!app.inst) app.inst = await instantiate(app);
-  setClock();
-  app.inst.x.emu_start();
-  ticks = 0; dirty = true; onNotify(0);
-  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.id === app.id));
-  $('appname').textContent = app.name;
-  $('appdesc').textContent = app.description;
-  $('appmeta').innerHTML = [app.id + '.fap', 'v' + app.version, app.category].filter(Boolean).map(t => `<span class="chip">${esc(t)}</span>`).join('');
-  $('appmark').textContent = 'v' + app.version;
-  if (push) history.replaceState(null, '', '#' + app.short);
-  try { localStorage.setItem('flipverse-emu-app', app.short); } catch (e) {}
-}
-function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
-
-function onNotify(ev) {
-  if (ev === 0) led = 0; else if (ev === 1) led = 1; else if (ev === 2) led = 2;
-  else if (ev === 3) { const d = $('device'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake'); }
-  $('led').className = 'led' + (led === 1 ? ' red' : led === 2 ? ' green' : '');
+function renderRack() {
+  const box = $('carts');
+  box.innerHTML = '';
+  for (const e of entries) {
+    const b = document.createElement('button');
+    b.className = 'cart bracket' + (e.yours ? ' yours' : '');
+    b.style.setProperty('--tag', tagOf(e));
+    b.setAttribute('aria-pressed', e === cur);
+    b.append(iconCanvas(e));
+    const name = document.createElement('b'); name.textContent = e.name; b.append(name);
+    const dom = document.createElement('small'); dom.textContent = domainOf(e) + (e.version ? ' · v' + e.version : ''); b.append(dom);
+    b.onclick = () => launch(e, true);
+    box.append(b);
+  }
+  const n = entries.filter(e => e.group === 'flipverse').length, ex = entries.filter(e => e.group === 'examples').length;
+  $('rackinfo').textContent = n ? t('apps', { n, e: ex }) : '';
 }
 
-/* ---------- Input: same timing as the Flipper input service ---------- */
-const held = new Map();
-function send(key, type) {
-  if (!cur || !cur.inst) return;
-  setClock();
-  if (!cur.inst.x.emu_running()) { if (key === 4 && type === TYPES.short) { cur.inst.x.emu_start(); onNotify(0); } dirty = true; return; }
-  cur.inst.x.emu_input(key, type);
-  dirty = true;
+function showApp() {
+  const e = cur;
+  if (!e) return;
+  document.documentElement.style.setProperty('--tag', tagOf(e));
+  $('appname').textContent = e.name;
+  $('appdesc').textContent = e.description || '';
+  const tags = [`<span class="tag">${esc(domainOf(e))}</span>`, `<span class="chip">${esc(e.id)}.fap</span>`];
+  if (e.version) tags.push(`<span class="chip">v${esc(e.version)}</span>`);
+  if (e.stubs && Object.keys(e.stubs).length) tags.push(`<span class="chip">${Object.keys(e.stubs).length} stubs</span>`);
+  $('apptags').innerHTML = tags.join('');
+  $('appmark').textContent = e.id;
 }
-function press(key) {
+
+function addLog(level, text) {
+  const li = document.createElement('li'); li.className = level; li.textContent = text;
+  const log = $('log'), stick = log.scrollTop + log.clientHeight >= log.scrollHeight - 8;
+  log.append(li);
+  while (log.children.length > 400) log.firstChild.remove();
+  if (stick) log.scrollTop = log.scrollHeight;
+}
+
+function setLed(r, g, b) {
+  ledRgb = [r, g, b];
+  const on = r || g || b;
+  $('led').style.background = on ? `rgb(${r},${g},${b})` : '';
+  $('led').style.boxShadow = on ? `0 0 12px rgb(${r},${g},${b})` : '';
+}
+
+let launching = 0;
+async function launch(e, push) {
+  const id = ++launching;
+  releaseAll(); tone(0, 0); setLed(0, 0, 0);
+  app = null; cur = e; exitCode = null; crash = null; lit = true; frame = new Uint8Array(1024); dirty = true;
+  renderRack(); showApp(); overlay();
+  addLog('sep', `▶ ${e.name}${e.version ? ' v' + e.version : ''}`);
+  if (push && !e.yours) history.replaceState(null, '', '#' + e.id.replace(/_/g, '-'));
+  if (!e.yours) store.set('flipverse-emu-app', e.id);
+  try {
+    if (!e.module) e.module = await WebAssembly.compile(e.bytes || FlipEmu.b64decode(e.wasm));
+    const a = await FlipEmu.FlipperApp.load(e.module, {
+      sd, unixTime: unixNow,
+      onFrame: f => { frame = f; dirty = true; },
+      onTone: tone, onLed: setLed,
+      onVibro: on => { if (!on) return; const d = $('device'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake'); },
+      onBacklight: on => { lit = on; dirty = true; },
+      onLog: (level, text) => addLog(level, text),
+      onExit: code => { exitCode = code; tone(0, 0); overlay(); },
+      onCrash: msg => { crash = msg; tone(0, 0); addLog('error', 'CRASH ' + msg); overlay(); },
+    });
+    if (id !== launching) return;
+    app = a;
+  } catch (err) {
+    crash = String(err.message || err); addLog('error', crash); overlay();
+  }
+}
+
+function overlay() {
+  const o = $('overlay');
+  if (crash) { o.className = 'overlay crash'; o.innerHTML = `<div><b>${esc(t('crash'))}</b>${esc(crash)}<br>${esc(t('crash-p'))}</div>`; }
+  else if (exitCode !== null) { o.className = 'overlay'; o.innerHTML = `<div><b>${esc(t('exited'))}</b>${esc(t('exited-p', { code: exitCode }))}</div>`; }
+  o.hidden = !crash && exitCode === null;
+}
+
+/* ---------- Keys ---------- */
+const held = new Set();
+function press(k) {
   audioInit(); if (audio && audio.state === 'suspended') audio.resume();
-  if (held.has(key)) return;
-  const h = { long: false, timer: null, count: 0 };
-  held.set(key, h);
-  document.querySelector(`.key[data-key="${key}"]`).classList.add('down');
-  send(key, TYPES.press);
-  h.timer = setInterval(() => { h.count++; if (h.count === 2) { h.long = true; send(key, TYPES.long); } else if (h.count > 2) send(key, TYPES.repeat); }, 150);
+  if (held.has(k)) return;
+  held.add(k);
+  document.querySelector(`.key[data-key="${k}"]`).classList.add('down');
+  if ((crash || exitCode !== null) && k === 4) { launch(cur, false); return; }
+  if (app) app.key(k, true);
 }
-function release(key) {
-  const h = held.get(key); if (!h) return;
-  clearInterval(h.timer); held.delete(key);
-  document.querySelector(`.key[data-key="${key}"]`).classList.remove('down');
-  if (!h.long) send(key, TYPES.short);
-  send(key, TYPES.release);
+function release(k) {
+  if (!held.delete(k)) return;
+  document.querySelector(`.key[data-key="${k}"]`).classList.remove('down');
+  if (app) app.key(k, false);
 }
-function releaseAll() { [...held.keys()].forEach(release); }
-
+function releaseAll() { [...held].forEach(release); }
 const KEYMAP = { ArrowUp: 0, ArrowDown: 1, ArrowRight: 2, ArrowLeft: 3, Enter: 4, ' ': 4, Escape: 5, Backspace: 5 };
-function typing(e) {
-  const t = e.target; if (!t || !t.tagName) return false;
-  if (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT') return true;
-  return t.tagName === 'BUTTON' && !t.classList.contains('key') && (e.key === 'Enter' || e.key === ' ');
-}
+const typing = e => { const g = e.target && e.target.tagName; return g === 'INPUT' || g === 'TEXTAREA' || g === 'SELECT' || (g === 'BUTTON' && !e.target.classList.contains('key') && (e.key === 'Enter' || e.key === ' ')); };
 addEventListener('keydown', e => { if (typing(e) || e.metaKey || e.ctrlKey || e.altKey) return; const k = KEYMAP[e.key]; if (k === undefined) return; e.preventDefault(); if (!e.repeat) press(k); });
 addEventListener('keyup', e => { const k = KEYMAP[e.key]; if (k !== undefined) release(k); });
 addEventListener('blur', releaseAll);
 document.querySelectorAll('.key').forEach(b => {
   const k = +b.dataset.key;
   b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (err) {} press(k); });
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => b.addEventListener(t, () => release(k)));
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => b.addEventListener(n, () => release(k)));
   b.addEventListener('contextmenu', e => e.preventDefault());
 });
 
 /* ---------- Main loop ---------- */
 const lcd = $('lcd'), ctx = lcd.getContext('2d'), img = ctx.createImageData(128, 64);
-const ON = [0x1a, 0x10, 0x08], OFF = [0xff, 0x8c, 0x28];
 function draw() {
-  const x = cur.inst.x, running = x.emu_running();
-  const fb = new Uint8Array(cur.inst.mem.buffer, x.emu_draw(), 1024), d = img.data;
-  for (let y = 0; y < 64; y++) for (let i = 0; i < 128; i++) {
-    const c = (fb[(y >> 3) * 128 + i] >> (y & 7)) & 1 ? ON : OFF, o = (y * 128 + i) * 4;
-    d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
+  const d = img.data;
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 128; x++) {
+    const on = (frame[(y >> 3) * 128 + x] >> (y & 7)) & 1, o = (y * 128 + x) * 4;
+    d[o] = on ? 0x1b : 0xff; d[o + 1] = on ? 0x0f : 0x8c; d[o + 2] = on ? 0x06 : 0x28; d[o + 3] = 255;
   }
   ctx.putImageData(img, 0, 0);
-  lcd.classList.toggle('dim', !running);
-  $('overlay').hidden = running;
-  $('overlay').textContent = running ? '' : 'App fermée. OK pour la relancer.';
-}
-function tick() {
-  tickMs += 50; ticks++; clock.virt += 50;
-  setClock(); cur.inst.x.emu_tick(); dirty = true;
+  lcd.classList.toggle('dim', !lit || !!crash);
 }
 let last = performance.now(), acc = 0, statusAt = 0;
-function frame(now) {
-  if (cur && cur.inst) {
-    acc += now - last;
-    if (paused) acc = 0;
-    let n = 0;
-    while (acc >= 50 && n < 8) { tick(); acc -= 50; n++; }
-    if (acc > 400) acc = 0;
-    if (dirty) { draw(); dirty = false; }
-    if (now - statusAt > 250) {
-      statusAt = now;
-      const w = wallClock();
-      $('status').textContent = `${cur.inst.x.emu_running() ? (paused ? 'en pause' : 'en marche') : 'fermée'} · tick ${ticks} · ${w[0]}-${pad2(w[1])}-${pad2(w[2])} ${pad2(w[3])}:${pad2(w[4])}:${pad2(w[5])}` + (held.size ? ' · ' + [...held.keys()].map(k => KEYNAMES[k]).join('+') : '');
-    }
-  }
+function loop(now) {
+  const dt = Math.min(now - last, 100);
   last = now;
-  requestAnimationFrame(frame);
+  if (app && !paused) { acc += dt; const ms = Math.floor(acc); acc -= ms; clock.virt += ms; app.step(ms, unixNow()); }
+  if (dirty) { draw(); dirty = false; }
+  if (now - statusAt > 250 && cur) {
+    statusAt = now;
+    const state = crash ? t('crashed') : exitCode !== null ? t('closed') : paused ? t('paused') : t('running');
+    const th = app ? app.threads.size : 0;
+    $('status').textContent = `${state} · ${th} ${t('threads')} · ${clockText(unixNow())}` + (held.size ? ' · ' + [...held].map(k => ['Up', 'Down', 'Right', 'Left', 'OK', 'Back'][k]).join('+') : '');
+    $('clockmark').textContent = clockText(unixNow()).slice(11, 16);
+  }
+  requestAnimationFrame(loop);
 }
 
 /* ---------- Panels ---------- */
 let selected = null;
-const isText = u => u.every(b => b === 9 || b === 10 || b === 13 || (b >= 32 && b < 127));
+const isText = u => u.length < 200000 && u.every(b => b === 9 || b === 10 || b === 13 || b >= 32);
+function allFiles() { return [...sd.files.keys()].sort(); }
 function renderFiles() {
-  const list = [...sd.keys()].sort();
-  $('files').innerHTML = list.length ? list.map(p => `<li role="option" data-p="${esc(p)}" aria-selected="${p === selected}"><code>${esc(p.replace(DIR, ''))}</code><span>${sd.get(p).length} o${isText(sd.get(p)) ? '' : ' · binaire'}</span></li>`).join('') : '<li><span>Carte vide</span></li>';
-  $('files').querySelectorAll('li[data-p]').forEach(li => li.onclick = () => openFile(li.dataset.p));
-  const f = selected && sd.get(selected);
+  const list = allFiles();
+  $('files').innerHTML = list.length ? list.map(p => { const f = sd.files.get(p); return `<li data-p="${esc(p)}" aria-selected="${p === selected}"><code>${esc(p.replace(/^\/ext\//, ''))}</code><span>${f.length} B${isText(f) ? '' : ' · ' + t('binary')}</span></li>`; }).join('') : `<li><span>${esc(t('empty'))}</span></li>`;
+  $('files').querySelectorAll('li[data-p]').forEach(li => (li.onclick = () => openFile(li.dataset.p)));
+  const f = selected && sd.files.get(selected);
   $('f-save').disabled = !f || !isText(f); $('f-del').disabled = !f;
 }
 function openFile(p) {
-  selected = p; const f = sd.get(p);
+  selected = p; const f = sd.files.get(p);
   $('editor').value = f && isText(f) ? new TextDecoder().decode(f) : '';
-  $('editor').placeholder = f && !isText(f) ? 'Fichier binaire (réglages de l\'app) : il ne s\'édite pas ici.' : 'Choisis un fichier texte';
   renderFiles();
 }
-$('f-save').onclick = () => { if (!selected) return; sd.set(selected, new TextEncoder().encode($('editor').value)); sdSave(); $('f-note').textContent = 'Enregistré. Relance l\'app pour qu\'elle le relise.'; };
-$('f-del').onclick = () => { if (!selected) return; sd.delete(selected); selected = null; $('editor').value = ''; sdSave(); };
-$('f-term').onclick = () => { const p = DIR + 'terminal.txt'; if (!sd.has(p)) { sd.set(p, new TextEncoder().encode(DATA.terminal || TERMINAL_EXAMPLE)); sdSave(); } openFile(p); };
-$('f-reset').onclick = () => { if ($('f-reset').dataset.confirm !== '1') { $('f-reset').dataset.confirm = '1'; $('f-reset').textContent = 'Confirmer : tout effacer'; return; } $('f-reset').dataset.confirm = ''; $('f-reset').textContent = 'Vider la carte'; sdDefaults(); selected = null; $('editor').value = ''; sdSave(); };
-$('b-sound').onclick = () => { audioInit(); if (audio && audio.state === 'suspended') audio.resume(); soundOn = !soundOn && !!audio; if (!soundOn) tone(0, 0); $('b-sound').textContent = 'Son : ' + (soundOn ? 'actif' : 'coupé'); };
-$('b-pause').onclick = () => { paused = !paused; $('b-pause').textContent = paused ? 'Reprendre' : 'Pause'; $('b-step').disabled = !paused; if (paused) tone(0, 0); };
-$('b-step').onclick = () => { if (paused) tick(); };
-$('b-restart').onclick = () => { cur.inst.x.emu_stop(); setClock(); cur.inst.x.emu_start(); ticks = 0; onNotify(0); dirty = true; };
+sd.onChange(renderFiles);
+$('f-save').onclick = () => { if (!selected) return; sd.write(selected, new TextEncoder().encode($('editor').value)); $('f-note').textContent = t('saved'); };
+$('f-del').onclick = () => { if (!selected) return; sd.remove(selected); selected = null; $('editor').value = ''; };
+$('f-up').onclick = () => $('f-file').click();
+$('f-file').onchange = async () => {
+  const file = $('f-file').files[0]; if (!file) return;
+  const dir = cur && !DOMAINS[cur.id] ? `/ext/apps_data/${cur.id}` : '/ext/apps_data/flipverse';
+  sd.write(`${dir}/${file.name}`, new Uint8Array(await file.arrayBuffer()));
+  openFile(`${dir}/${file.name}`); $('f-file').value = '';
+};
+$('f-reset').onclick = () => {
+  const b = $('f-reset');
+  if (b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = t('confirm'); return; }
+  b.dataset.confirm = ''; b.textContent = t('wipe'); sd.clear();
+  for (const [p, v] of Object.entries(DATA.sd || {})) sd.write(p, FlipEmu.b64decode(v));
+  selected = null; $('editor').value = '';
+};
+$('l-clear').onclick = () => { $('log').innerHTML = ''; };
+$('b-sound').onclick = () => { audioInit(); if (audio && audio.state === 'suspended') audio.resume(); soundOn = !soundOn && !!audio; if (!soundOn) tone(0, 0); $('b-sound').textContent = t(soundOn ? 'sound-on' : 'sound-off'); };
+$('b-pause').onclick = () => { paused = !paused; $('b-pause').textContent = t(paused ? 'resume' : 'pause'); $('b-step').disabled = !paused; if (paused) tone(0, 0); };
+$('b-step').onclick = () => { if (paused && app) { clock.virt += 50; app.step(50, unixNow()); } };
+$('b-restart').onclick = () => cur && launch(cur, false);
 $('b-shot').onclick = () => {
   const c = document.createElement('canvas'); c.width = 512; c.height = 256;
   const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(lcd, 0, 0, 512, 256);
-  const im = new Image(); im.src = c.toDataURL('image/png'); im.alt = `${cur.name}, tick ${ticks}`; im.title = im.alt;
+  const im = new Image(); im.src = c.toDataURL('image/png'); im.alt = `${cur ? cur.name : ''} ${clockText(unixNow())}`; im.title = im.alt;
   $('shots').prepend(im);
+  while ($('shots').children.length > 6) $('shots').lastChild.remove();
 };
 function clockChanged() {
-  clock.mode = $('clk-custom').checked ? 'custom' : 'real';
-  $('clk-speed').disabled = clock.mode === 'real';
+  clock.custom = $('clk-custom').checked;
+  $('clk-speed').disabled = !clock.custom;
   const v = $('clk-start').value;
-  if (v) { const [d, t] = v.split('T'); const [Y, M, D] = d.split('-').map(Number); const [h, m, s] = (t + ':0').split(':').map(Number); clock.start = Date.UTC(Y, M - 1, D, h, m, s || 0); }
-  clock.speed = +$('clk-speed').value; clock.virt = 0; dirty = true;
+  if (v) { const [d, tm] = v.split('T'); const [Y, M, D] = d.split('-').map(Number); const [h, m, s] = (tm + ':0').split(':').map(Number); clock.start = Date.UTC(Y, M - 1, D, h, m, s || 0); }
+  clock.speed = +$('clk-speed').value; clock.virt = 0;
 }
 ['clk-real', 'clk-custom', 'clk-start', 'clk-speed'].forEach(id => $(id).addEventListener('change', clockChanged));
 { const d = new Date(); $('clk-start').value = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T21:00:00`; }
 clockChanged();
+$('b-lang').onclick = () => { lang = lang === 'fr' ? 'en' : 'fr'; store.set('flipverse-emu-lang', lang); applyLang(); };
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.btn,.cart'); if (b) b.blur(); });
 
-document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('.btn,.tabs button'); if (t) t.blur(); });
+/* ---------- Your app: drop a .wasm ---------- */
+async function addWasm(file) {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  try {
+    const module = await WebAssembly.compile(bytes);
+    const sec = WebAssembly.Module.customSections(module, 'flipverse')[0];
+    if (!sec) throw new Error(t('not-wasm'));
+    const meta = JSON.parse(new TextDecoder().decode(new Uint8Array(sec)));
+    const old = entries.findIndex(e => e.yours && e.id === meta.appid);
+    const e = { ...meta, id: meta.appid, module, yours: true };
+    if (old >= 0) entries.splice(old, 1, e); else entries.push(e);
+    $('drop-note').textContent = `${meta.name} · ${Math.round(bytes.length / 1024)} KB`;
+    launch(e, false);
+    $('device').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } catch (err) { $('drop-note').textContent = err.message === t('not-wasm') ? err.message : t('not-wasm') + ' (' + err.message + ')'; }
+}
+['b-open', 'b-open2'].forEach(id => ($(id).onclick = () => $('f-wasm').click()));
+$('f-wasm').onchange = () => { const f = $('f-wasm').files[0]; if (f) addWasm(f); $('f-wasm').value = ''; };
+addEventListener('dragover', e => { e.preventDefault(); $('drop').classList.add('over'); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) $('drop').classList.remove('over'); });
+addEventListener('drop', e => { e.preventDefault(); $('drop').classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) addWasm(f); });
+
+/* ---------- Serve mode: flipemu.py serve rebuilds, the page reloads the app ---------- */
+let served = -1;
+async function poll() {
+  try {
+    const st = await (await fetch('/__flipemu/state', { cache: 'no-store' })).json();
+    if (st.version !== served) {
+      served = st.version;
+      if (st.log) st.log.split('\n').forEach(l => addLog(/^error|failed/i.test(l) ? 'error' : /^warning/.test(l) ? 'warn' : 'debug', l));
+      if (!st.ok) addLog('error', t('build-failed'));
+      if (st.meta && st.meta.appid) {
+        const bytes = new Uint8Array(await (await fetch('/__flipemu/app.wasm', { cache: 'no-store' })).arrayBuffer());
+        const e = { ...st.meta, id: st.meta.appid, bytes, yours: true };
+        entries.splice(0, entries.length, e);
+        addLog('info', t('reload', { v: st.version }));
+        launch(e, false);
+      }
+    }
+  } catch (err) {}
+  setTimeout(poll, 800);
+}
 
 /* ---------- Start ---------- */
 const b = DATA.build || {};
-$('build').innerHTML = `Le vrai code C des apps, compilé en WebAssembly · <b>${esc(b.branch || '?')}</b> @ <b>${esc(b.commit || '?')}</b>${b.dirty ? ' (modifié)' : ''} · ${esc(b.date || '')}`;
-$('tabs').innerHTML = apps.map(a => `<button role="tab" data-id="${esc(a.id)}" aria-selected="false">${esc(a.name)}<small>${esc(a.version)}</small></button>`).join('');
-$('tabs').querySelectorAll('button').forEach(btn => btn.onclick = () => select(apps.find(a => a.id === btn.dataset.id), true));
-sdLoad(); renderFiles();
-function fromHash() { const h = location.hash.slice(1); return apps.find(a => a.short === h); }
-addEventListener('hashchange', () => { const a = fromHash(); if (a && a !== cur) select(a, false); });
-let first = fromHash();
-if (!first) { try { const s = localStorage.getItem('flipverse-emu-app'); first = apps.find(a => a.short === s); } catch (e) {} }
-select(first || apps[0], false).then(() => requestAnimationFrame(frame)).catch(e => { $('status').textContent = 'Erreur : ' + e.message; });
+if (b.commit) $('buildline').textContent = `Build ${b.version || ''} · ${b.branch} @ ${b.commit}${b.dirty ? '*' : ''} · ${b.date}.`;
+for (const e of entries) if (DATA.mode !== 'flipverse') e.yours = true;
+applyLang();
+if (DATA.mode === 'serve') { $('status').textContent = t('waiting'); poll(); }
+else {
+  const h = location.hash.slice(1).replace(/-/g, '_');
+  const first = entries.find(e => e.id === h) || entries.find(e => e.id === store.get('flipverse-emu-app')) || entries[0];
+  if (first) launch(first, false);
+}
+requestAnimationFrame(loop);
 }
 </script>

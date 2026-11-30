@@ -1,7 +1,7 @@
 /*
  * Flipverse - emulator/sdk/gui/canvas.h
  *
- * Flippywood emulator: the Flipper Zero canvas API, drawn with u8g2 like the real one.
+ * The Flipper Zero canvas: 128 x 64 pixels, 1 bit, the five firmware fonts. Drawn with\n * u8g2 like the firmware, so screens match the device pixel for pixel. Coordinates are\n * relative to the view port (below the status bar for the Window layer).
  *
  * SPDX-FileCopyrightText: 2026 dafreshtouch
  * SPDX-License-Identifier: MIT
@@ -10,6 +10,12 @@
 #pragma once
 
 #include <furi.h>
+#include <gui/icon.h>
+#include <gui/icon_animation.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 typedef struct Canvas Canvas;
 
@@ -36,16 +42,44 @@ typedef enum {
     AlignCenter,
 } Align;
 
+typedef enum {
+    CanvasDirectionLeftToRight,
+    CanvasDirectionTopToBottom,
+    CanvasDirectionRightToLeft,
+    CanvasDirectionBottomToTop,
+} CanvasDirection;
+
+typedef enum {
+    IconRotation0,
+    IconRotation90,
+    IconRotation180,
+    IconRotation270,
+} IconRotation;
+
+typedef struct {
+    uint8_t leading_default;
+    uint8_t leading_min;
+    uint8_t height;
+    uint8_t descender;
+} CanvasFontParameters;
+
+void canvas_reset(Canvas* canvas);
+void canvas_commit(Canvas* canvas);
 size_t canvas_width(const Canvas* canvas);
 size_t canvas_height(const Canvas* canvas);
+size_t canvas_current_font_height(const Canvas* canvas);
+const CanvasFontParameters* canvas_get_font_params(const Canvas* canvas, Font font);
 void canvas_clear(Canvas* canvas);
 void canvas_set_color(Canvas* canvas, Color color);
+void canvas_set_font_direction(Canvas* canvas, CanvasDirection dir);
 void canvas_invert_color(Canvas* canvas);
 void canvas_set_font(Canvas* canvas, Font font);
 void canvas_set_bitmap_mode(Canvas* canvas, bool alpha);
 void canvas_draw_str(Canvas* canvas, int32_t x, int32_t y, const char* str);
 void canvas_draw_str_aligned(Canvas* canvas, int32_t x, int32_t y, Align horizontal, Align vertical, const char* str);
 uint16_t canvas_string_width(Canvas* canvas, const char* str);
+size_t canvas_glyph_width(Canvas* canvas, uint16_t symbol);
+void canvas_draw_glyph(Canvas* canvas, int32_t x, int32_t y, uint16_t ch);
 void canvas_draw_dot(Canvas* canvas, int32_t x, int32_t y);
 void canvas_draw_box(Canvas* canvas, int32_t x, int32_t y, size_t width, size_t height);
 void canvas_draw_rbox(Canvas* canvas, int32_t x, int32_t y, size_t width, size_t height, size_t radius);
@@ -54,4 +88,12 @@ void canvas_draw_rframe(Canvas* canvas, int32_t x, int32_t y, size_t width, size
 void canvas_draw_line(Canvas* canvas, int32_t x1, int32_t y1, int32_t x2, int32_t y2);
 void canvas_draw_circle(Canvas* canvas, int32_t x, int32_t y, size_t radius);
 void canvas_draw_disc(Canvas* canvas, int32_t x, int32_t y, size_t radius);
+void canvas_draw_triangle(Canvas* canvas, int32_t x, int32_t y, size_t base, size_t height, CanvasDirection dir);
 void canvas_draw_xbm(Canvas* canvas, int32_t x, int32_t y, size_t width, size_t height, const uint8_t* bitmap);
+void canvas_draw_icon(Canvas* canvas, int32_t x, int32_t y, const Icon* icon);
+void canvas_draw_icon_ex(Canvas* canvas, int32_t x, int32_t y, const Icon* icon, IconRotation rotation);
+void canvas_draw_icon_animation(Canvas* canvas, int32_t x, int32_t y, IconAnimation* icon_animation);
+
+#ifdef __cplusplus
+}
+#endif

@@ -1,0 +1,17 @@
+# Hello Flipper: the smallest useful Flipper Zero app, a template for the Flipverse emulator.
+# Builds with ufbt like any app, and runs in the emulator:
+#   python3 emulator/flipemu.py serve emulator/examples/hello_flipper
+App(
+    appid="hello_flipper",
+    name="Hello Flipper",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="hello_flipper_app",
+    requires=["gui", "notification", "storage"],
+    stack_size=2 * 1024,
+    fap_category="Examples",
+    fap_version="1.0",
+    fap_icon="hello_flipper.png",
+    fap_icon_assets="images",
+    fap_description="A counter with a timer, sounds, an LED and a file on the SD card",
+    fap_author="dafreshtouch",
+)
