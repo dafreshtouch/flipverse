@@ -9,8 +9,9 @@
 
 **Flipverse** is an ecosystem of apps for the Flipper Zero: one app per domain, each with a
 name that tells what it does. Cinema with **Flippywood**, radio with **Skywave**, space with
-**Space Shuttle**, the sea with **Marlin**, screensavers with **Afterglow**, clocks with
-**Chronoflip** and electronics with **Ohm Sweet Ohm**. Everything is drawn in 1 bit,
+**Space Shuttle**, the sea with **Marlin**, the night sky and celestial navigation with
+**Sextant**, screensavers with **Afterglow**, clocks with **Chronoflip** and electronics with
+**Ohm Sweet Ohm**. Everything is drawn in 1 bit,
 128 × 64, and computed on the Flipper, offline.
 
 Install them all or one at a time: they live in the same folder (`Apps > Flipverse`) and
@@ -21,8 +22,8 @@ in a browser (see [Emulator](#emulator)).
 
 - [The apps](#the-apps) · [Installation](#installation) · [Settings and SD card](#settings-and-sd-card) · [Controls](#controls)
 - Apps in detail: [Flippywood](#flippywood) · [Skywave](#skywave) ·
-  [Space Shuttle](#space-shuttle) · [Marlin](#marlin) · [Afterglow](#afterglow) ·
-  [Chronoflip](#chronoflip) · [Ohm Sweet Ohm](#ohm-sweet-ohm)
+  [Space Shuttle](#space-shuttle) · [Marlin](#marlin) · [Sextant](#sextant) ·
+  [Afterglow](#afterglow) · [Chronoflip](#chronoflip) · [Ohm Sweet Ohm](#ohm-sweet-ohm)
 - [Development](#development): [repository](#repository-layout) ·
   [code](#code-layout) · [building](#building) · [emulator](#emulator) ·
   [versions and releases](#versions-and-releases) · [automatic updates](#automatic-updates)
@@ -39,7 +40,8 @@ They share the same engine, the same settings and the same version (see
 | **Flippywood** | Cinema | `flippywood.fap` | Fake movie screens, retro boot sequences, digital slate, timelapse, ND filter, depth of field, golden hour | 52 KB |
 | **Skywave** | Radio | `skywave.fap` | 30 legendary shortwave stations: receiver, decoder, schedules, fact sheets | 57 KB |
 | **Space Shuttle** | Space | `space_shuttle.fap` | ISS tracker and passes, planets, Mars time, Voyager, moon, globe, docking game | 90 KB |
-| **Marlin** | Sea | `marlin.fap` | Tides of the Belgian coast and the Scheldt, depth, springs and neaps, course and distance, moon, sun | 50 KB |
+| **Marlin** | Sea | `marlin.fap` | Tides of the Belgian coast and the Scheldt, depth, springs and neaps, course and distance, course to steer, lights range, anchoring, Beaufort, moon, sun | 62 KB |
+| **Sextant** | Night sky | `sextant.fap` | 57 navigational stars and Polaris with a sky chart, noon sight latitude, astro clock, meteor showers, moon | 48 KB |
 | **Afterglow** | Screensavers | `afterglow.fap` | 15 retro, demoscene and space screensavers | 46 KB |
 | **Chronoflip** | Clocks | `chronoflip.fap` | Binary, Nixie, flip and analog clocks, stopwatch, Pomodoro, calendar, moon, sun | 37 KB |
 | **Ohm Sweet Ohm** | Electronics | `ohm_sweet_ohm.fap` | Resistor color code, LED resistor, voltage divider, 555 timer, number bases | 28 KB |
@@ -52,7 +54,7 @@ app (for branding and promotion, in French) are in [docs/APPS.md](docs/APPS.md) 
 
 **The whole ecosystem**: download `flipverse-X.Y.Z-sd-card.zip` from the
 [latest release](https://github.com/dafreshtouch/flipverse/releases/latest) and unzip it at the root of the Flipper's
-SD card. It holds `apps/Flipverse/` (the seven apps) and `apps_data/flipverse/tle.txt`
+SD card. It holds `apps/Flipverse/` (the eight apps) and `apps_data/flipverse/tle.txt`
 (fresh orbits for Space Shuttle).
 
 **One app**: download just its `.fap` from the release and copy it to
@@ -82,7 +84,7 @@ All files live in `SD Card/apps_data/flipverse/`:
 | --- | --- | --- |
 | `settings.bin` | Sound, theme, Home zone, countdown, Pomodoro and binary clock settings | The apps, on exit |
 | `marine.bin` | Marlin settings: port, chart datum, draft, chart depth, safety margin, magnetic variation, route and speed | Marlin |
-| `tools.bin` | Slate numbers and the values of the Flippywood and Ohm Sweet Ohm tools | Flippywood, Ohm Sweet Ohm |
+| `tools.bin` | Slate numbers, the noon sight and the values of the Flippywood, Ohm Sweet Ohm and Marlin navigation tools | Flippywood, Ohm Sweet Ohm, Sextant, Marlin |
 | `terminal.txt` | Custom text for the Hacker terminal (optional) | You, see [Movie props](#movie-props) |
 | `tle.txt` | Fresh orbital elements for Space Shuttle (optional) | You, the SD card pack or the [weekly update](#automatic-updates) |
 
@@ -114,6 +116,9 @@ folder can then be deleted.
 | Rocket launch, Docking | **OK**: start over |
 | Hyperspace | **OK**: jump right now |
 | Starship | **Arrows**: rotate the ship. **OK**: shaded / wireframe |
+| Star finder | **Up / Down**: star. **OK**: list / sky chart |
+| Noon sight, navigation and electronics tools | **Up / Down**: field. **Left / Right**: value (hold to go faster) |
+| Meteor showers | **Left / Right**: shower. **OK**: the next one |
 | Skywave stations | **Left / Right**: previous / next station. **OK**: mute / unmute. **Down**: receiver → decoder → schedule → fact sheet; in the schedule and the fact sheet, **Up / Down** scroll the text, then move to the next view |
 
 ## Flippywood
@@ -365,6 +370,7 @@ inland Zeeland and the French coast.
   **Up / Down**: departure. **Left / Right**: destination. **OK**: speed (4 to 25 knots).
   **Long OK**: magnetic variation, 2° E by default, to set from your chart.
 - **Moon phase** and **Sun & golden hour**: the same screens as in Chronoflip.
+- **Navigation**: the tools of the [Navigation](#navigation) section below.
 
 In the tide screens, **long OK** switches the reference level: **LAT** (nautical chart
 datum, the default; renamed ALAT in 2026) or **TAW** (as in the public tide tables). The
@@ -380,6 +386,76 @@ one very uncertain constituent dropped. Vlissingen, Prosperpolder, Antwerpen: fo
 low water, time and height offsets computed from the Zeebrugge tide (linear relations
 fitted on the 2025 Getijtafels). The other ports: mean high water differences published in
 the Getijtafels of the Vlaamse Hydrografie.
+
+### Navigation
+
+The **Navigation** page of Marlin. **Up / Down**: field, **Left / Right**: value (hold to go
+faster). The values are saved in `tools.bin`.
+
+- **Course to steer**: the heading to hold a track over the ground despite a current. Enter
+  the track you want, the boat speed through the water, the current's set (the direction it
+  flows to) and drift, and the distance. Gives the true and magnetic course to steer (with
+  the magnetic variation set in Course & distance), the speed over ground, the time and the
+  arrival time. Leeway is not included.
+- **Speed / time / distance**: choose what to find; enter the other two. When finding the
+  time, the arrival time if you leave now.
+- **Lights & horizon**: the distance to your horizon, the distance at which a light of a
+  given height rises over the horizon (2.08 × √h, standard refraction) and the distance at
+  which you will see it, limited by its nominal range.
+- **Anchoring**: the rode to let out (scope 3:1, 5:1 or 7:1 of the depth at high water plus
+  the bow height) and the swing radius.
+- **Beaufort**: Beaufort force and name from the wind in knots, in m/s and km/h, and the
+  probable wave height in the open sea (WMO).
+
+## Sextant
+
+`sextant.fap`: the night sky and celestial navigation, from the **Home zone**. Everything is
+computed on the Flipper, offline; the sky maths are checked against PyEphem (see
+[Emulator](#emulator)).
+
+### Star finder
+
+The 57 navigational stars of the Nautical Almanac and Polaris, with their altitude and
+direction right now. The **list** shows the stars above the horizon, brightest first, with
+magnitude, altitude and compass direction; the header says "daylight" while the Sun is
+higher than −6°. **OK** switches to the **sky chart**: horizon as a circle, north up, east on
+the right, zenith in the center, bright stars drawn bigger, with the selected star's
+constellation, magnitude, altitude to the arcminute and azimuth. **Up / Down**: previous /
+next star.
+
+Positions are precessed to the date and accurate to about 2 arcminutes (no nutation or
+aberration): enough to find a star, not to reduce a star sight.
+
+### Noon sight
+
+Latitude from the Sun's altitude at local noon, the classic sextant fix. Enter the
+sextant reading of the Sun's lower limb (**Hs**, degrees then minutes: a press changes
+0.1′, holding changes 1′ per step), the index correction (**IC**, to add: + when the index
+error is off the arc), your height of eye and whether the Sun is south or north of you.
+The app applies dip, refraction, parallax and semi-diameter, takes the Sun's declination
+at local apparent noon and gives the observed altitude **Ho** and the **latitude**. The
+header shows the time of local apparent noon at the Home zone's longitude; the bottom line
+gives the altitude expected at the Home zone, to check a reading.
+
+Take the highest altitude the Sun reaches: it stops rising at noon. The Sun is computed to
+about 0.01° (Meeus), so a good sight gives the latitude to about one nautical mile. A
+backup and a way to learn, not a replacement for the Nautical Almanac.
+
+### Astro clock
+
+UTC, Julian date and MJD, day of year, Greenwich mean sidereal time and local sidereal
+time at the Home zone, equation of time and local apparent (sundial) time, GPS week and
+seconds (GPS = UTC + 18 s), Unix time.
+
+### Meteor showers
+
+The 13 main meteor showers, starting with the current or next one: peak date and activity
+period (mean values from the International Meteor Organization calendar; the peak can move
+by a day), ZHR, speed, the radiant's altitude and direction now, the Moon's illumination on
+the night of the peak, and the parent comet or asteroid. **Left / Right**: shower. **OK**:
+back to the next one.
+
+**Moon phase**: the same screen as in Chronoflip.
 
 ## Afterglow
 
@@ -512,8 +588,10 @@ flipverse/
 ├── data/                   files for the SD card: tle.txt, example terminal.txt
 ├── docs/                   app briefs and screenshots
 ├── emulator/               web and native emulator, tests
-├── tools/                  update_tle.py (TLE), version.py (versions)
-└── .github/workflows/      build.yml, release.yml, update-data.yml
+├── tools/                  update_tle.py (TLE), gen_stars.py (star catalog), version.py (versions)
+├── .editorconfig           editor settings (UTF-8, LF, indentation)
+└── .github/                workflows (build, release, update-data), issue and PR templates,
+                            Dependabot
 ```
 
 ### Code layout
@@ -538,7 +616,7 @@ comments are in French.
 | `props.c` | Movie props | Flippywood |
 | `boot.c` | Boot simulator (script engine + desktop) | Flippywood |
 | `onset.c` | Slate, timelapse, ND filter, depth of field | Flippywood |
-| `tools.c` | Tools: header bar, fields, number formats, E series, `tools.bin` settings | Flippywood, Ohm Sweet Ohm |
+| `tools.c` | Tools: header bar, fields, number formats, E series, `tools.bin` settings | Flippywood, Ohm Sweet Ohm, Sextant, Marlin |
 | `bench.c` | Resistor color code, LED resistor, voltage divider, NE555, bases | Ohm Sweet Ohm |
 | `radio.c` | Shortwave stations: data, schedules, simulated sounds, receiver, decoder, fact sheets | Skywave |
 | `sat.c` | Orbital calculations: TLE, SGP4, reference frames, Sun, pass search | Space Shuttle |
@@ -548,12 +626,17 @@ comments are in French.
 | `tle_builtin.inc` | Built-in TLEs, generated by `tools/update_tle.py` | Space Shuttle |
 | `docking.c` | Docking game | Space Shuttle |
 | `marine.c` | Tides, depth, course and distance | Marlin |
+| `nav.c` | Course to steer, speed/time/distance, lights, anchoring, Beaufort | Marlin |
 | `tide_table.inc` | Harmonic tidal constants | Marlin |
 | `savers.c` | Retro screensavers (stars, code rain, pipes, maze, floppies) | Afterglow |
 | `demo.c` | Demoscene screensavers (logo, life, fire, tunnel, plasma, Lissajous) | Afterglow |
 | `ships.c` | Space screensavers (rocket, hyperspace, ship, docking) | Afterglow |
+| `app_sextant.c` | Entry point and menu of Sextant | Sextant |
+| `sextant.c` | Star finder, noon sight, astro clock, meteor showers | Sextant |
+| `celestial.c` | Sky maths with no display: sidereal time, precession, Sun, refraction, dip, Moon (tested against PyEphem) | Sextant |
+| `stars.inc` | The 57 navigational stars and Polaris, generated by `tools/gen_stars.py` | Sextant |
 | `clocks.c` | Clocks, stopwatch, Pomodoro, calendar | Chronoflip |
-| `sky.c` | Moon and sun (phase, sunrise, sunset, golden hour) | Flippywood, Space Shuttle, Marlin, Chronoflip |
+| `sky.c` | Moon and sun (phase, sunrise, sunset, golden hour) | Flippywood, Space Shuttle, Marlin, Sextant, Chronoflip |
 
 Each screen is a **module** (`enter`, `tick`, `draw`, `input`) declared in `app.h` and
 plugged into its app's `app_*.c`. The timer calls `tick` 20 times per second
@@ -571,6 +654,8 @@ A few recipes:
   `ZONE_COUNT` in `src/app.h`.
 - **Update a radio schedule**: the `sched_…` tables at the top of `src/radio.c`.
 - **Track other satellites**: the `SATELLITES` list in `tools/update_tle.py`.
+- **Change the star catalog**: the `STARS` list in `tools/gen_stars.py`, then run it
+  (needs PyEphem).
 
 Firmware functions marked `-` in `api_symbols.csv` (such as `atof` or `abs`) are not
 available to apps: using them gives a "Missing Imports" error on launch, even if the build
@@ -583,7 +668,7 @@ With [ufbt](https://pypi.org/project/ufbt/), for the Momentum firmware:
 ```sh
 pip install ufbt
 ufbt update --index-url=https://up.momentum-fw.dev/firmware/directory.json
-ufbt                                  # the seven .fap files land in dist/
+ufbt                                  # the eight .fap files land in dist/
 ufbt launch APPID=space_shuttle       # build, upload and start one app (Flipper over USB)
 ```
 
@@ -616,11 +701,15 @@ Without installing anything: every push produces the page in the **Actions** tab
 script, saving PNG screenshots.
 
 ```sh
-python3 emulator/build.py --test     # strict build like ufbt, then a smoke test of each app
+pip install ephem                    # once, for the sky maths test
+python3 emulator/build.py --test     # strict build like ufbt, sky maths vs PyEphem, smoke test
 emulator/build/native/space_shuttle --time "2026-12-24 21:00:00" ok ok wait:40 shot:iss.png
 ```
 
-`python3 emulator/screens.py` then regenerates the screenshots in `docs/screens/`.
+`--test` also runs `emulator/tests/celestial_test.py`, which checks Sextant's sky maths
+(`src/celestial.c`) against PyEphem on thousands of star positions, the Sun, the equation of
+time, sidereal time and the Moon. `python3 emulator/screens.py` then regenerates the
+screenshots in `docs/screens/`.
 
 Script steps: `up`, `down`, `left`, `right`, `ok`, `back` (short press), `long:ok`,
 `hold:right:2000`, `wait:20` (50 ms ticks), `shot:file.png`, `fuzz:500`, `restart`.
@@ -695,7 +784,8 @@ notice. Each source file carries its license identifier (`SPDX-License-Identifie
   documentation. Details in [AUTHORS.md](AUTHORS.md) (in French).
 - **Work by other authors**: u8g2 (BSD 2-clause) and the Flipper's five fonts in the
   emulator, the land / sea mask from global-land-mask (MIT), and the sources of the
-  calculations (SGP4, tides, planets, radio schedules). Licenses and notices in
+  calculations and data (SGP4, tides, planets, radio schedules, star catalog, meteor
+  showers). Licenses and notices in
   [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) (in French).
 - **Contributing**: [CONTRIBUTING.md](CONTRIBUTING.md) (in French).
 

@@ -9,8 +9,9 @@
 
 **Flipverse** est un écosystème d'apps pour Flipper Zero : une app par domaine, avec un nom
 qui dit ce qu'elle fait. Le cinéma avec **Flippywood**, la radio avec **Skywave**, l'espace
-avec **Space Shuttle**, la mer avec **Marlin**, les écrans de veille avec **Afterglow**, les
-horloges avec **Chronoflip** et l'électronique avec **Ohm Sweet Ohm**. Tout est dessiné en
+avec **Space Shuttle**, la mer avec **Marlin**, le ciel et la navigation astronomique avec
+**Sextant**, les écrans de veille avec **Afterglow**, les horloges avec **Chronoflip** et
+l'électronique avec **Ohm Sweet Ohm**. Tout est dessiné en
 1 bit, 128 × 64, et calculé sur le Flipper, sans internet.
 
 Les apps s'installent ensemble ou une par une, se rangent dans le même dossier
@@ -21,8 +22,8 @@ l'**émulateur** fait tourner leur vrai code dans un navigateur (voir [Émulateu
 
 - [Les apps](#les-apps) · [Installation](#installation) · [Réglages et carte SD](#réglages-et-carte-sd) · [Commandes](#commandes)
 - Apps en détail : [Flippywood](#flippywood) · [Skywave](#skywave) ·
-  [Space Shuttle](#space-shuttle) · [Marlin](#marlin) · [Afterglow](#afterglow) ·
-  [Chronoflip](#chronoflip) · [Ohm Sweet Ohm](#ohm-sweet-ohm)
+  [Space Shuttle](#space-shuttle) · [Marlin](#marlin) · [Sextant](#sextant) ·
+  [Afterglow](#afterglow) · [Chronoflip](#chronoflip) · [Ohm Sweet Ohm](#ohm-sweet-ohm)
 - [Développement](#développement) : [dépôt](#organisation-du-dépôt) ·
   [code](#organisation-du-code) · [compilation](#compiler) · [émulateur](#émulateur) ·
   [versions et releases](#versions-et-releases) · [mises à jour automatiques](#mises-à-jour-automatiques)
@@ -39,7 +40,8 @@ ce qui sert. Elles partagent le même moteur, les mêmes réglages et la même v
 | **Flippywood** | Cinéma | `flippywood.fap` | Faux écrans de film, démarrages rétro, clap numérique, timelapse, filtre ND, profondeur de champ, golden hour | 52 Ko |
 | **Skywave** | Radio | `skywave.fap` | 30 stations ondes courtes mythiques : récepteur, décodeur, horaires, fiches | 57 Ko |
 | **Space Shuttle** | Espace | `space_shuttle.fap` | Traceur ISS et passages, planètes, heure de Mars, Voyager, lune, globe, jeu d'amarrage | 90 Ko |
-| **Marlin** | Mer | `marlin.fap` | Marées de la côte belge et de l'Escaut, profondeur, vives-eaux, cap et distance, lune, soleil | 50 Ko |
+| **Marlin** | Mer | `marlin.fap` | Marées de la côte belge et de l'Escaut, profondeur, vives-eaux, cap et distance, cap à suivre, portée des feux, mouillage, Beaufort, lune, soleil | 62 Ko |
+| **Sextant** | Ciel | `sextant.fap` | 57 étoiles de navigation et Polaris avec carte du ciel, latitude par la méridienne, horloge astro, étoiles filantes, lune | 48 Ko |
 | **Afterglow** | Écrans de veille | `afterglow.fap` | 15 écrans de veille rétro, démoscène et spatiaux | 46 Ko |
 | **Chronoflip** | Horloges | `chronoflip.fap` | Horloges binaire, Nixie, à palettes, analogique, chronomètre, Pomodoro, calendrier, lune, soleil | 37 Ko |
 | **Ohm Sweet Ohm** | Électronique | `ohm_sweet_ohm.fap` | Code couleur des résistances, résistance de LED, pont diviseur, NE555, bases | 28 Ko |
@@ -52,7 +54,7 @@ et une fiche par app (pour la charte graphique et la promo) sont dans
 
 **Tout l'écosystème** : télécharge `flipverse-X.Y.Z-sd-card.zip` dans la
 [dernière release](https://github.com/dafreshtouch/flipverse/releases/latest) et décompresse-le à la racine de la carte SD du
-Flipper. Il contient `apps/Flipverse/` (les sept apps) et `apps_data/flipverse/tle.txt`
+Flipper. Il contient `apps/Flipverse/` (les huit apps) et `apps_data/flipverse/tle.txt`
 (les orbites à jour pour Space Shuttle).
 
 **Une app** : télécharge seulement son `.fap` dans la release et copie-le dans
@@ -84,7 +86,7 @@ Tous les fichiers sont dans `SD Card/apps_data/flipverse/` :
 | --- | --- | --- |
 | `settings.bin` | Son, thème, Home zone, réglages du compte à rebours, du Pomodoro et de l'horloge binaire | Les apps, à la fermeture |
 | `marine.bin` | Réglages de Marlin : port, niveau de référence, tirant d'eau, sonde, pied de pilote, déclinaison, trajet et vitesse | Marlin |
-| `tools.bin` | Numéros du clap et valeurs des outils de Flippywood et d'Ohm Sweet Ohm | Flippywood, Ohm Sweet Ohm |
+| `tools.bin` | Numéros du clap, méridienne et valeurs des outils de Flippywood, d'Ohm Sweet Ohm et de la navigation de Marlin | Flippywood, Ohm Sweet Ohm, Sextant, Marlin |
 | `terminal.txt` | Texte personnalisé du Hacker terminal (facultatif) | Toi, voir [Movie props](#movie-props) |
 | `tle.txt` | Éléments orbitaux à jour pour Space Shuttle (facultatif) | Toi, le pack SD ou la [mise à jour hebdomadaire](#mises-à-jour-automatiques) |
 
@@ -116,6 +118,9 @@ l'ancien dossier peut ensuite être supprimé.
 | Rocket launch, Docking | **OK** : recommencer |
 | Hyperspace | **OK** : sauter tout de suite |
 | Starship | **Flèches** : faire tourner le vaisseau. **OK** : facettes / fil de fer |
+| Star finder | **Haut / Bas** : étoile. **OK** : liste / carte du ciel |
+| Noon sight, outils de navigation et d'électronique | **Haut / Bas** : champ. **Gauche / Droite** : valeur (maintenir pour aller plus vite) |
+| Meteor showers | **Gauche / Droite** : essaim. **OK** : le prochain |
 | Shortwave radio | **Gauche / Droite** : station précédente / suivante. **OK** : couper / remettre le son. **Bas** : récepteur → décodeur → horaires → fiche ; dans les horaires et la fiche, **Haut / Bas** font défiler le texte, puis passent à la vue voisine |
 
 ## Flippywood
@@ -374,6 +379,7 @@ de marée librement utilisables pour la Zélande intérieure et la côte frança
   **Haut / Bas** : départ. **Gauche / Droite** : arrivée. **OK** : vitesse (4 à 25 nœuds).
   **OK long** : déclinaison magnétique, 2° E par défaut, à régler d'après ta carte.
 - **Moon phase** et **Sun & golden hour** : les mêmes écrans que dans Chronoflip.
+- **Navigation** : les outils de la section [Navigation](#navigation) ci-dessous.
 
 Dans les écrans de marée, **OK long** change le niveau de référence : **LAT** (zéro des cartes
 marines, par défaut ; renommé ALAT en 2026) ou **TAW** (comme les tables grand public). Le
@@ -389,6 +395,76 @@ retournées, une onde très incertaine écartée. Vlissingen, Prosperpolder, Ant
 pleine mer et la basse mer, décalage en temps et hauteur calculés à partir de la marée de
 Zeebrugge (relations linéaires ajustées sur les Getijtafels 2025). Les autres ports : écarts
 moyens de pleine mer publiés dans les Getijtafels de la Vlaamse Hydrografie.
+
+### Navigation
+
+La page **Navigation** de Marlin. **Haut / Bas** : champ, **Gauche / Droite** : valeur
+(maintenir pour aller plus vite). Les valeurs sont gardées dans `tools.bin`.
+
+- **Course to steer** : le cap à suivre pour tenir une route fond malgré le courant. Tu
+  saisis la route voulue, la vitesse surface du bateau, la direction du courant (là où il
+  porte) et sa vitesse, et la distance. L'écran donne le cap vrai et magnétique à suivre
+  (avec la déclinaison réglée dans Course & distance), la vitesse fond, la durée et l'heure
+  d'arrivée. La dérive due au vent n'est pas comptée.
+- **Speed / time / distance** : choisis la grandeur à trouver et saisis les deux autres.
+  Pour une durée, l'heure d'arrivée si tu pars maintenant.
+- **Lights & horizon** : la distance de ton horizon, la distance à laquelle un feu d'une
+  hauteur donnée se lève sur l'horizon (2,08 × √h, réfraction standard) et celle à laquelle
+  tu le verras, limitée par sa portée nominale.
+- **Anchoring** : la longueur de chaîne à filer (3, 5 ou 7 fois la profondeur à pleine mer
+  plus la hauteur de l'étrave) et le rayon d'évitage.
+- **Beaufort** : la force et son nom d'après le vent en nœuds, en m/s et km/h, et la hauteur
+  probable des vagues au large (OMM).
+
+## Sextant
+
+`sextant.fap` : le ciel et la navigation astronomique, depuis la **Home zone**. Tout est
+calculé sur le Flipper, sans internet ; les calculs du ciel sont vérifiés contre PyEphem
+(voir [Émulateur](#émulateur)).
+
+### Star finder
+
+Les 57 étoiles de navigation de l'almanach nautique et Polaris, avec leur hauteur et leur
+direction maintenant. La **liste** montre les étoiles levées, les plus brillantes d'abord,
+avec magnitude, hauteur et direction ; le bandeau dit « daylight » tant que le Soleil est
+plus haut que −6°. **OK** passe à la **carte du ciel** : horizon en cercle, nord en haut, est
+à droite, zénith au centre, étoiles brillantes plus grosses, avec la constellation, la
+magnitude, la hauteur à la minute d'arc et l'azimut de l'étoile choisie. **Haut / Bas** :
+étoile précédente / suivante.
+
+Les positions sont précessées à la date et justes à environ 2 minutes d'arc (sans nutation
+ni aberration) : assez pour trouver une étoile, pas pour calculer une droite de hauteur.
+
+### Noon sight
+
+La latitude par la hauteur du Soleil à midi, le point classique au sextant. Tu saisis la
+hauteur du bord inférieur lue au sextant (**Hs**, degrés puis minutes : un appui change de
+0,1′, un maintien de 1′ par pas), la correction d'index (**IC**, à ajouter : + quand l'erreur
+d'index est hors de l'arc), ta hauteur d'œil et si le Soleil est au sud ou au nord. L'app
+applique la dépression, la réfraction, la parallaxe et le demi-diamètre, prend la
+déclinaison du Soleil au midi vrai et donne la hauteur vraie **Ho** et la **latitude**. Le
+bandeau donne l'heure du midi vrai à la longitude de la Home zone ; la dernière ligne donne
+la hauteur attendue à la Home zone, pour vérifier une lecture.
+
+Prends la plus grande hauteur atteinte : le Soleil cesse de monter à midi. Le Soleil est
+calculé à environ 0,01° (Meeus) : une bonne visée donne la latitude à environ un mille. Un
+outil de secours et d'apprentissage, qui ne remplace pas les éphémérides nautiques.
+
+### Astro clock
+
+UTC, jour julien et MJD, jour de l'année, temps sidéral moyen de Greenwich et temps sidéral
+local à la Home zone, équation du temps et heure solaire vraie (celle d'un cadran solaire),
+semaine et secondes GPS (GPS = UTC + 18 s), temps Unix.
+
+### Meteor showers
+
+Les 13 principaux essaims d'étoiles filantes, à partir de celui en cours ou du prochain :
+date du pic et période d'activité (valeurs moyennes du calendrier de l'International
+Meteor Organization ; le pic peut bouger d'un jour), ZHR, vitesse, hauteur et direction du
+radiant maintenant, éclairement de la Lune la nuit du pic, et la comète ou l'astéroïde
+d'origine. **Gauche / Droite** : essaim. **OK** : revenir au prochain.
+
+**Moon phase** : le même écran que dans Chronoflip.
 
 ## Afterglow
 
@@ -520,8 +596,10 @@ flipverse/
 ├── data/                   fichiers pour la carte SD : tle.txt, exemple de terminal.txt
 ├── docs/                   fiche des apps et captures d'écran
 ├── emulator/               émulateur web et natif, tests
-├── tools/                  update_tle.py (TLE), version.py (versions)
-└── .github/workflows/      build.yml, release.yml, update-data.yml
+├── tools/                  update_tle.py (TLE), gen_stars.py (étoiles), version.py (versions)
+├── .editorconfig           réglages des éditeurs (UTF-8, LF, indentation)
+└── .github/                workflows (build, release, update-data), modèles d'issue et de PR,
+                            Dependabot
 ```
 
 ### Organisation du code
@@ -545,7 +623,7 @@ Chaque fichier de `src/` commence par un en-tête : son rôle et les apps qui le
 | `props.c` | Accessoires de film | Flippywood |
 | `boot.c` | Simulateur de boot (moteur de script + bureau) | Flippywood |
 | `onset.c` | Clap, timelapse, filtre ND, profondeur de champ | Flippywood |
-| `tools.c` | Outils : bandeau, champs, formats, séries E, réglages `tools.bin` | Flippywood, Ohm Sweet Ohm |
+| `tools.c` | Outils : bandeau, champs, formats, séries E, réglages `tools.bin` | Flippywood, Ohm Sweet Ohm, Sextant, Marlin |
 | `bench.c` | Code couleur, résistance de LED, pont diviseur, NE555, bases | Ohm Sweet Ohm |
 | `radio.c` | Stations ondes courtes : données, grilles horaires, sons simulés, récepteur, décodeur, fiches | Skywave |
 | `sat.c` | Calculs orbitaux : TLE, SGP4, repères, Soleil, recherche des passages | Space Shuttle |
@@ -555,12 +633,17 @@ Chaque fichier de `src/` commence par un en-tête : son rôle et les apps qui le
 | `tle_builtin.inc` | TLE intégrés, générés par `tools/update_tle.py` | Space Shuttle |
 | `docking.c` | Jeu d'amarrage | Space Shuttle |
 | `marine.c` | Marées, profondeur, cap et distance | Marlin |
+| `nav.c` | Cap à suivre, vitesse-temps-distance, feux, mouillage, Beaufort | Marlin |
 | `tide_table.inc` | Constantes harmoniques des marées | Marlin |
 | `savers.c` | Écrans de veille rétro (étoiles, pluie de code, tuyaux, labyrinthe, disquettes) | Afterglow |
 | `demo.c` | Écrans de veille démoscène (logo, vie, feu, tunnel, plasma, Lissajous) | Afterglow |
 | `ships.c` | Écrans de veille spatiaux (fusée, hyperespace, vaisseau, amarrage) | Afterglow |
+| `app_sextant.c` | Point d'entrée et menu de Sextant | Sextant |
+| `sextant.c` | Étoiles, méridienne, horloge astro, étoiles filantes | Sextant |
+| `celestial.c` | Calculs du ciel sans affichage : temps sidéral, précession, Soleil, réfraction, dépression, Lune (testés contre PyEphem) | Sextant |
+| `stars.inc` | Les 57 étoiles de navigation et Polaris, générées par `tools/gen_stars.py` | Sextant |
 | `clocks.c` | Horloges, chronomètre, Pomodoro, calendrier | Chronoflip |
-| `sky.c` | Lune et soleil (phase, lever, coucher, golden hour) | Flippywood, Space Shuttle, Marlin, Chronoflip |
+| `sky.c` | Lune et soleil (phase, lever, coucher, golden hour) | Flippywood, Space Shuttle, Marlin, Sextant, Chronoflip |
 
 Chaque écran est un **module** (`enter`, `tick`, `draw`, `input`) déclaré dans `app.h` et
 branché dans le `app_*.c` de son app. Le timer appelle `tick` 20 fois par seconde
@@ -578,6 +661,8 @@ Quelques recettes :
   coordonnées) et `ZONE_COUNT` dans `src/app.h`.
 - **Mettre à jour une grille radio** : les tableaux `sched_…` en haut de `src/radio.c`.
 - **Suivre d'autres satellites** : la liste `SATELLITES` de `tools/update_tle.py`.
+- **Changer le catalogue d'étoiles** : la liste `STARS` de `tools/gen_stars.py`, puis le
+  lancer (il faut PyEphem).
 
 Les fonctions du firmware marquées `-` dans `api_symbols.csv` (comme `atof` ou `abs`) ne
 sont pas disponibles pour une app : les utiliser donne l'erreur « Missing Imports » au
@@ -590,7 +675,7 @@ Avec [ufbt](https://pypi.org/project/ufbt/), pour le firmware Momentum :
 ```sh
 pip install ufbt
 ufbt update --index-url=https://up.momentum-fw.dev/firmware/directory.json
-ufbt                                  # les sept .fap arrivent dans dist/
+ufbt                                  # les huit .fap arrivent dans dist/
 ufbt launch APPID=space_shuttle       # compile, envoie et lance une app (Flipper en USB)
 ```
 
@@ -623,11 +708,15 @@ Sans rien installer : chaque push produit la page dans l'onglet **Actions** (art
 un script de touches, qui enregistre des captures PNG.
 
 ```sh
-python3 emulator/build.py --test     # compilation stricte comme ufbt, puis test de fumée de chaque app
+pip install ephem                    # une fois, pour le test des calculs du ciel
+python3 emulator/build.py --test     # compilation stricte comme ufbt, ciel contre PyEphem, test de fumée
 emulator/build/native/space_shuttle --time "2026-12-24 21:00:00" ok ok wait:40 shot:iss.png
 ```
 
-`python3 emulator/screens.py` régénère ensuite les captures de `docs/screens/`.
+`--test` lance aussi `emulator/tests/celestial_test.py`, qui vérifie les calculs du ciel de
+Sextant (`src/celestial.c`) contre PyEphem sur des milliers de positions d'étoiles, le
+Soleil, l'équation du temps, le temps sidéral et la Lune. `python3 emulator/screens.py`
+régénère ensuite les captures de `docs/screens/`.
 
 Étapes du script : `up`, `down`, `left`, `right`, `ok`, `back` (appui court), `long:ok`,
 `hold:right:2000`, `wait:20` (ticks de 50 ms), `shot:fichier.png`, `fuzz:500`, `restart`.
@@ -705,7 +794,8 @@ copyright. Chaque fichier source porte son identifiant de licence
   documentation. Le détail est dans [AUTHORS.md](AUTHORS.md).
 - **Travaux d'autres auteurs** : u8g2 (BSD 2 clauses) et les cinq polices du Flipper dans
   l'émulateur, le masque terre / mer de global-land-mask (MIT), et les sources des calculs
-  (SGP4, marées, planètes, horaires radio). Licences et mentions dans
+  et des données (SGP4, marées, planètes, horaires radio, catalogue d'étoiles, essaims
+  d'étoiles filantes). Licences et mentions dans
   [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - **Contribuer** : [CONTRIBUTING.md](CONTRIBUTING.md).
 

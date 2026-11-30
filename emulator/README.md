@@ -53,6 +53,7 @@ application.fam ──> build.py ──> pour chaque app : ses fichiers de src/ 
 | `web/index.html` | La page : écran, touches, horloge, son, carte SD ; `build.py` y insère les modules |
 | `native/run.c` | Hôte natif : script de touches, captures PNG, appuis aléatoires |
 | `screens.py` | Régénère les captures de `docs/screens/` (une planche par app), avec Pillow |
+| `tests/celestial_test.py` | Vérifie `src/celestial.c` (calculs du ciel de Sextant) contre PyEphem ; `tests/celestial_driver.c` l'expose |
 | `third_party/u8g2/` | u8g2 2.35.30 (BSD 2 clauses), réduit aux fichiers et aux cinq polices utiles |
 
 Les sorties (`build/`, `dist/`) ne sont pas suivies par git.
@@ -72,8 +73,8 @@ intégrés en base64. Elle s'ouvre directement dans un navigateur, sans serveur.
   dans la page.
 - **Son** : une onde carrée, comme le buzzer du Flipper (à activer, le navigateur l'exige).
 - **Exécution** : pause, tick par tick, relance, captures de l'écran.
-- L'adresse `#flippywood`, `#skywave`, `#space-shuttle`, `#marlin`, `#afterglow`, `#chronoflip`
-  ou `#ohm-sweet-ohm` ouvre une app.
+- L'adresse `#flippywood`, `#skywave`, `#space-shuttle`, `#marlin`, `#sextant`, `#afterglow`,
+  `#chronoflip` ou `#ohm-sweet-ohm` ouvre une app.
 
 ## Natif
 
@@ -101,7 +102,9 @@ emulator/build/native/marlin --time "2026-12-24 08:00:00" --sd /tmp/sd \
 | `fuzz:N` | N appuis aléatoires, avec des ticks entre eux |
 | `restart` | Relance l'app si elle a été quittée |
 
-`--test` compile d'abord chaque fichier de `src/` comme la chaîne du firmware (32 bits, `-Os`,
+`--test` vérifie aussi les calculs du ciel de Sextant contre PyEphem
+(`tests/celestial_test.py`, ignoré si PyEphem n'est pas installé : `pip install ephem`).
+Il compile d'abord chaque fichier de `src/` comme la chaîne du firmware (32 bits, `-Os`,
 `-Werror`, `-Wdouble-promotion`, `-Wformat-truncation`) : ufbt refuse le moindre
 avertissement, autant le voir avant la CI (il faut `gcc-multilib`). Puis il lance chaque app
 avec trois graines et 800 appuis aléatoires sous AddressSanitizer et UBSan ; il échoue à la
@@ -115,7 +118,7 @@ python3 emulator/build.py --native && python3 emulator/screens.py
 ```
 
 Chaque app joue six scripts de touches à date et graine fixes ; `docs/screens/<appid>.png`
-réunit les six écrans et `docs/screens/apps.png` les sept menus. Les images ne changent que
+réunit les six écrans et `docs/screens/apps.png` les menus de toutes les apps. Les images ne changent que
 si le dessin d'une app change.
 
 ## Limites

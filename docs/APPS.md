@@ -7,9 +7,9 @@ Les captures d'écran sont dans `docs/screens/` ; elles se régénèrent avec
 
 ## 1. L'écosystème en une phrase
 
-**Flipverse** est un écosystème de sept apps open source pour Flipper Zero, une par domaine,
+**Flipverse** est un écosystème de huit apps open source pour Flipper Zero, une par domaine,
 dessinées en 1 bit sur un écran de 128 × 64 pixels : le cinéma, la radio, l'espace, la mer,
-les écrans de veille, les horloges et l'électronique.
+le ciel, les écrans de veille, les horloges et l'électronique.
 
 Fil conducteur : **de vrais calculs dans un tout petit écran rétro**, sans internet. Chaque
 app porte un nom qui dit son domaine, avec un clin d'œil.
@@ -19,7 +19,8 @@ app porte un nom qui dit son domaine, avec un clin d'œil.
 | Flippywood | Cinéma | `flippywood.fap` | Faux écrans de film, démarrages rétro, outils de plateau |
 | Skywave | Radio | `skywave.fap` | 30 stations ondes courtes mythiques, horaires en direct |
 | Space Shuttle | Espace | `space_shuttle.fap` | Traceur ISS, planètes, Mars, Voyager, jeu d'amarrage |
-| Marlin | Mer | `marlin.fap` | Marées belges, profondeur, cap et distance |
+| Marlin | Mer | `marlin.fap` | Marées belges, profondeur, cap à suivre, feux, mouillage |
+| Sextant | Ciel | `sextant.fap` | Étoiles de navigation, méridienne, horloge astro, étoiles filantes |
 | Afterglow | Écrans de veille | `afterglow.fap` | 15 animations rétro, démoscène et spatiales |
 | Chronoflip | Horloges | `chronoflip.fap` | Horloges de geek, chronomètre, Pomodoro, soleil |
 | Ohm Sweet Ohm | Électronique | `ohm_sweet_ohm.fap` | Résistances, LED, pont diviseur, NE555, bases |
@@ -125,6 +126,8 @@ Pistes pour la charte :
   - *Depth & draft* : hauteur d'eau et créneaux de passage selon le tirant d'eau.
   - *Springs & neaps* : vives-eaux et mortes-eaux sur 16 jours.
   - *Course & distance* : cap vrai et magnétique, distance, durée entre ports.
+  - *Navigation* : cap à suivre avec le courant, vitesse-temps-distance, portée des feux,
+    mouillage, Beaufort.
   - Phase de lune, lever et coucher du soleil.
 - **Argument fort** : écart moyen d'environ 4 minutes et 5 cm avec les tables officielles
   sur les ports belges.
@@ -138,7 +141,30 @@ Pistes pour la charte :
 - **Accent suggéré** : bleu-vert mer du Nord.
 - **Captures** : `screens/marlin.png`.
 
-## 7. Afterglow (écrans de veille)
+## 7. Sextant (ciel et navigation astronomique)
+
+- **Promesse** : lire le ciel comme un navigateur : trouver une étoile, faire le point à
+  midi au sextant, ne rater aucune pluie d'étoiles filantes.
+- **Le nom** : l'instrument qui mesure la hauteur du Soleil et des étoiles, pont entre
+  l'espace et la mer.
+- **Pour qui** : plaisanciers et élèves de navigation astronomique, astronomes amateurs,
+  photographes de nuit.
+- **Contenu**
+  - *Star finder* : les 57 étoiles de navigation et Polaris, hauteur et direction
+    maintenant, en liste ou sur une carte du ciel.
+  - *Noon sight* : latitude par la méridienne du Soleil, avec les corrections du sextant.
+  - *Astro clock* : jour julien, temps sidéral, équation du temps, temps GPS.
+  - *Meteor showers* : les 13 grands essaims, radiant et Lune au pic.
+- **Argument fort** : calculs vérifiés contre PyEphem, une bibliothèque d'astronomie de
+  référence : positions d'étoiles à 2 minutes d'arc près.
+- **Écrans les plus photogéniques** : la carte du ciel avec l'étoile entourée, la latitude
+  en degrés et minutes, l'horloge astro.
+- **Ambiance** : quart de nuit, carte du ciel, instruments en laiton, almanach.
+- **Mots-clés** : sextant, méridienne, étoiles de navigation, Polaris.
+- **Accent suggéré** : bleu marine profond.
+- **Captures** : `screens/sextant.png`.
+
+## 8. Afterglow (écrans de veille)
 
 - **Promesse** : quinze animations à laisser tourner, du champ d'étoiles au saut en
   hyperespace.
@@ -158,7 +184,7 @@ Pistes pour la charte :
 - **Accent suggéré** : magenta.
 - **Captures** : `screens/afterglow.png`.
 
-## 8. Chronoflip (horloges)
+## 9. Chronoflip (horloges)
 
 - **Promesse** : l'heure, version geek.
 - **Le nom** : l'horloge à palettes qui bascule chaque minute.
@@ -172,7 +198,7 @@ Pistes pour la charte :
 - **Accent suggéré** : ambre.
 - **Captures** : `screens/chronoflip.png`.
 
-## 9. Ohm Sweet Ohm (électronique)
+## 10. Ohm Sweet Ohm (électronique)
 
 - **Promesse** : les calculs de l'établi, dans la poche.
 - **Le nom** : « Home sweet home », avec l'ohm de la loi d'Ohm.
@@ -188,9 +214,9 @@ Pistes pour la charte :
 - **Accent suggéré** : vert circuit imprimé.
 - **Captures** : `screens/ohm_sweet_ohm.png`.
 
-## 10. Idées de visuels de promo
+## 11. Idées de visuels de promo
 
-- **Grille des sept apps** : sept écrans orange alignés, une couleur d'accent chacun
+- **Grille des huit apps** : huit écrans orange alignés, une couleur d'accent chacun
   (`screens/apps.png` comme point de départ).
 - **Avant / après** : le Flipper éteint, puis ACCESS GRANTED en plein écran.
 - **Série « un écran, un chiffre »** : « 30 stations », « 6 axes », « 4 minutes d'écart »,
@@ -199,20 +225,21 @@ Pistes pour la charte :
   hyperespace, courbe de marée qui défile, ISS qui traverse la carte, clap.
 - **Affiche rétro** par app, dans le style des notices d'ordinateurs des années 80.
 
-## 11. Textes courts réutilisables
+## 12. Textes courts réutilisables
 
-- Flipverse : « Sept mondes. Un Flipper. »
+- Flipverse : « Huit mondes. Un Flipper. »
 - Flippywood : « Ton Flipper fait son cinéma. »
 - Skywave : « Les ondes courtes ont des secrets. Et des horaires. »
 - Space Shuttle : « L'ISS passe ce soir. Ton Flipper sait quand. »
 - Marlin : « La marée, hors ligne. »
+- Sextant : « Midi pile. Ta latitude. »
 - Afterglow : « Quinze façons de ne rien faire, en 1 bit. »
 - Chronoflip : « L'heure, en binaire, en Nixie ou en palettes. »
 - Ohm Sweet Ohm : « Jaune, violet, rouge, or : 4,7 kΩ. »
 
 Ce sont des propositions de départ, à réécrire avec ta voix.
 
-## 12. Informations pratiques
+## 13. Informations pratiques
 
 - Dépôt : `github.com/dafreshtouch/flipverse`
 - Compatibilité : Flipper Zero, firmware Momentum (testé dans l'émulateur du dépôt, compilé

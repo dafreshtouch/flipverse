@@ -53,11 +53,19 @@ APPS = {
     ]),
     "marlin": ("Marlin", "sea", [
         ("Menu", []),
-        ("Tide table", ["ok", "wait:10"]),
         ("Tide curve", ["down", "ok", "wait:10"]),
         ("Depth & draft", ["down", "down", "ok", "wait:10"]),
-        ("Springs & neaps", ["down", "down", "down", "ok", "wait:30"]),
         ("Course & distance", ["down", "down", "down", "down", "ok", "wait:5"]),
+        ("Course to steer", ["up", "up", "up", "up", "ok", "ok"]),
+        ("Anchoring", ["up", "up", "up", "up", "ok", "down", "down", "down", "ok"]),
+    ]),
+    "sextant": ("Sextant", "night sky and celestial navigation", [
+        ("Menu", []),
+        ("Star finder", ["ok", "wait:2"]),
+        ("Sky chart", ["ok", "wait:2", "ok"]),
+        ("Noon sight", ["down", "ok"]),
+        ("Astro clock", ["down", "down", "ok"]),
+        ("Meteor showers", ["down", "down", "down", "ok"]),
     ]),
     "afterglow": ("Afterglow", "screensavers", [
         ("Menu", []),
@@ -151,7 +159,7 @@ def main():
     sheet_all = Image.new("RGB", (cols * w + (cols + 1) * gap, top + rows * (h + caption + gap)), BG)
     draw = ImageDraw.Draw(sheet_all)
     draw.text((gap, 14), "Flipverse", font=font(30), fill=ACCENT)
-    draw.text((gap + draw.textlength("Flipverse", font=font(30)) + 14, 24), "seven apps, one per domain", font=font(18), fill=INK)
+    draw.text((gap + draw.textlength("Flipverse", font=font(30)) + 14, 24), f"{len(menus)} apps, one per domain", font=font(18), fill=INK)
     for i, (label, shot) in enumerate(menus):
         x = gap + (i % cols) * (w + gap)
         y = top + (i // cols) * (h + caption + gap)

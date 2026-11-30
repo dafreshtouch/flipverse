@@ -122,6 +122,10 @@ réimplémentées dans le code de Flipverse, qui ne contient pas leur code.
 | Voyager | Distances publiées par la NASA (JPL) |
 | Marées | Constantes harmoniques de *Harmonic tidal predictions*, Infrastructuur in het Leefmilieu 1/99 (VLIZ 220039) ; calage sur les Getijtafels 2025 de la Vlaamse Hydrografie |
 | Stations radio | Horaires de la lettre *Numbers & Oddities* n° 349 (octobre 2026), d'après les relevés de [Priyom](https://priyom.org) |
+| Étoiles (Sextant) | Coordonnées J2000 et magnitudes du catalogue d'étoiles de [PyEphem](https://rhodesmill.org/pyephem/) (d'après Hipparcos et le Yale Bright Star Catalog), extraites par `tools/gen_stars.py` ; PyEphem sert aussi à vérifier les calculs, il n'est pas embarqué |
+| Ciel et Soleil (Sextant) | J. Meeus, *Astronomical Algorithms* (précession, temps sidéral, Soleil, Lune) ; réfraction de G. G. Bennett (1982) |
+| Étoiles filantes | Valeurs moyennes du calendrier de l'[International Meteor Organization](https://www.imo.net) |
+| Navigation (Marlin) | Portée géographique 2,08 × √h ; échelle de Beaufort et hauteurs de vagues de l'OMM |
 
 ## Flipper Zero
 

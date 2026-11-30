@@ -11,8 +11,7 @@ dans le [README](README.fr.md#versions-et-releases), section *Versions et releas
 
 ## [Non publié]
 
-Première version suivie, et naissance de **Flipverse** : les apps sont regroupées par
-domaine, une app par domaine, toutes rangées dans `Apps > Flipverse`. Avant elle, il y avait
+Première version suivie, et naissance de **Flipverse** : huit apps, une par domaine, toutes rangées dans `Apps > Flipverse`. Avant elle, il y avait
 cinq apps sans version publiée (Flippywood, FW Screensavers, FW Space & Clock, FW Docking,
 FW Marine, en `fap_version` 0.8 ou 0.9).
 
@@ -31,7 +30,14 @@ FW Marine, en `fap_version` 0.8 ou 0.9).
   d'amarrage (six axes, physique newtonienne, trois niveaux).
 - **Marlin** (mer) : marées de la côte belge, de l'Escaut et des ports voisins (table, courbe,
   vives-eaux et mortes-eaux), profondeur selon le tirant d'eau, cap et distance entre ports,
-  lune et soleil.
+  lune et soleil, et, nouvelle, une page Navigation : cap à suivre avec le courant (vitesse
+  fond, durée, heure d'arrivée), vitesse-temps-distance, distance de l'horizon et portée
+  géographique des feux, mouillage (chaîne à filer, rayon d'évitage), échelle de Beaufort.
+- **Sextant** (ciel et navigation astronomique, nouvelle) : les 57 étoiles de navigation de
+  l'almanach nautique et Polaris, en liste ou sur une carte du ciel ; latitude par la
+  méridienne du Soleil, avec les corrections du sextant ; horloge astro (jour julien, temps
+  sidéral, équation du temps, temps GPS) ; calendrier des 13 principaux essaims d'étoiles
+  filantes avec le radiant et la Lune ; phase de lune.
 - **Afterglow** (écrans de veille) : 15 animations. Retro (Starfield, Code rain, Pipes,
   3D maze, Flying floppies), Demoscene (Bouncing logo, Game of life, Fire, Tunnel, Plasma,
   Lissajous) et Space (Rocket launch, Hyperspace, Starship, Docking).
@@ -48,8 +54,11 @@ FW Marine, en `fap_version` 0.8 ou 0.9).
 - Versionnage : fichier `VERSION`, ce changelog, `tools/version.py` pour vérifier et préparer
   une version, workflow `release.yml` qui publie à chaque tag `vX.Y.Z` un pack prêt pour la
   carte SD, les `.fap` et l'émulateur.
-- CI : vérification de la version, compilation stricte comme ufbt, test de fumée de chaque
-  app sous sanitizers et émulateur téléchargeable à chaque push.
+- CI : vérification de la version, compilation stricte comme ufbt, calculs du ciel vérifiés
+  contre PyEphem (`emulator/tests/celestial_test.py`), test de fumée de chaque app sous
+  sanitizers et émulateur téléchargeable à chaque push.
+- Dépôt : modèles d'issue et de pull request, `.editorconfig`, Dependabot pour les actions
+  GitHub.
 - Licence MIT (`LICENSE`), `AUTHORS.md` (auteur, part écrite par Claude),
   `THIRD_PARTY_NOTICES.md` (u8g2, polices, données), `CONTRIBUTING.md`, et identifiant
   SPDX dans chaque fichier source.
