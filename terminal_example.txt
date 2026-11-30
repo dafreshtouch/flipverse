@@ -1,0 +1,10 @@
+> connect OMNICORP-7
+Handshake... OK
+User: ghost
+Access level: ADMIN
+> open vault_door_3
+Override accepted
+Cameras: OFFLINE
+> transfer 4.2M EUR
+Routing via 9 proxies
+Transfer complete

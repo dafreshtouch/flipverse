@@ -1,0 +1,62 @@
+#include "app.h"
+
+/* FW Screensavers : ecrans de veille retro, demoscene et spatiaux. */
+
+static const MenuItem menu_main[] = {
+    {"Retro", ActPage, 1},
+    {"Demoscene", ActPage, 2},
+    {"Space", ActPage, 3},
+    {"Sound", ActSound, 0},
+    {"Theme", ActTheme, 0},
+};
+
+static const MenuItem menu_retro[] = {
+    {"Starfield", ActMode, ModeStars},
+    {"Code rain", ActMode, ModeRain},
+    {"Pipes", ActMode, ModePipes},
+    {"3D maze", ActMode, ModeMaze},
+    {"Flying floppies", ActMode, ModeFloppy},
+};
+
+static const MenuItem menu_demo[] = {
+    {"Bouncing logo", ActMode, ModeBounce},
+    {"Game of life", ActMode, ModeLife},
+    {"Fire", ActMode, ModeFire},
+    {"Tunnel", ActMode, ModeTunnel},
+    {"Plasma", ActMode, ModePlasma},
+    {"Lissajous", ActMode, ModeLissajous},
+};
+
+static const MenuItem menu_space[] = {
+    {"Rocket launch", ActMode, ModeLaunch},
+    {"Hyperspace", ActMode, ModeHyperspace},
+    {"Starship", ActMode, ModeStarship},
+    {"Docking", ActMode, ModeDocking},
+};
+
+const MenuPage menu_pages[] = {
+    {"SCREENSAVERS", menu_main, COUNT_OF(menu_main)},
+    {"RETRO", menu_retro, COUNT_OF(menu_retro)},
+    {"DEMOSCENE", menu_demo, COUNT_OF(menu_demo)},
+    {"SPACE", menu_space, COUNT_OF(menu_space)},
+};
+
+static const Module module_savers = {savers_enter, savers_tick, savers_draw, savers_input};
+static const Module module_demo = {demo_enter, demo_tick, demo_draw, demo_input};
+static const Module module_ships = {ships_enter, ships_tick, ships_draw, ships_input};
+
+const Module* module_of(Mode mode) {
+    if(mode >= ModeStars && mode <= ModeFloppy) return &module_savers;
+    if(mode >= ModeBounce && mode <= ModeLissajous) return &module_demo;
+    if(mode >= ModeLaunch && mode <= ModeDocking) return &module_ships;
+    return NULL;
+}
+
+void app_background(App* app) {
+    UNUSED(app);
+}
+
+int32_t flippywood_savers_app(void* arg) {
+    UNUSED(arg);
+    return hh_main();
+}

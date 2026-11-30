@@ -1,0 +1,175 @@
+#include "app.h"
+
+/*
+ * Moteur de menu et aiguillage vers les modes, communs aux trois apps.
+ * Les menus et les modules de chaque app sont dans app_flippywood.c, app_savers.c, app_space.c.
+ * Retour : revient au menu depuis un mode, quitte l'app depuis le menu principal.
+ */
+
+#define MENU_VISIBLE 5
+
+/* ---------- Changement de mode ---------- */
+
+static void hh_enter(App* app, Mode mode) {
+    hh_beep_stop(app);
+    hh_led(app, HhLedOff);
+    memset(&app->s, 0, sizeof(app->s));
+    term_clear(&app->term);
+    app->ticks = 0;
+    app->mode = mode;
+
+    const Module* module = module_of(mode);
+    if(module) module->enter(app);
+}
+
+void hh_init(App* app) {
+    memset(app, 0, sizeof(App));
+    app->sound = true;
+    app->dark = true;
+    app->countdown_set_s = 30;
+    app->zone_home = ZONE_BRUSSELS;
+    app->zone_sel = ZONE_BRUSSELS;
+    app->pomo_focus_min = 25;
+    app->tide_port = 1; // Oostende
+    app->nav_from = 1;
+    app->nav_to = 3;
+    app->nav_speed = 2;
+    app->nav_var = 2;
+    app->draft_cm = 150;
+    app->chart_cm = 200;
+    app->margin_cm = 50;
+    app->mode = ModeMenu;
+}
+
+/* ---------- Menu ---------- */
+
+static void menu_draw(Canvas* canvas, App* app) {
+    const MenuPage* page = &menu_pages[app->menu_page];
+    uint8_t pos = app->menu_pos[app->menu_page];
+    uint8_t top = app->menu_top[app->menu_page];
+
+    // Bandeau de titre
+    hh_fg(canvas, app);
+    canvas_draw_box(canvas, 0, 0, HH_W, 12);
+    hh_bg(canvas, app);
+    canvas_set_font(canvas, FontPrimary);
+    canvas_draw_str(canvas, 3, 10, page->title);
+
+    canvas_set_font(canvas, FontSecondary);
+    for(uint8_t i = 0; i < MENU_VISIBLE && top + i < page->count; i++) {
+        const MenuItem* item = &page->items[top + i];
+        int32_t y = 13 + i * 10;
+        const char* value = NULL;
+
+        hh_fg(canvas, app);
+        if(top + i == pos) {
+            canvas_draw_rbox(canvas, 0, y, HH_W - 5, 10, 2);
+            hh_bg(canvas, app);
+        }
+        canvas_draw_str(canvas, 4, y + 8, item->label);
+
+        if(item->action == ActPage) value = ">";
+        if(item->action == ActSound) value = app->sound ? "ON" : "OFF";
+        if(item->action == ActTheme) value = app->dark ? "Dark" : "Light";
+        if(item->action == ActZone) value = zone_get(app->zone_home)->name;
+        if(value) canvas_draw_str_aligned(canvas, HH_W - 9, y + 8, AlignRight, AlignBottom, value);
+    }
+
+    // Ascenseur
+    if(page->count > MENU_VISIBLE) {
+        int32_t track = HH_H - 14;
+        int32_t size = track * MENU_VISIBLE / page->count;
+        int32_t offset = (track - size) * top / (page->count - MENU_VISIBLE);
+        hh_fg(canvas, app);
+        canvas_draw_line(canvas, HH_W - 2, 13, HH_W - 2, HH_H - 1);
+        canvas_draw_box(canvas, HH_W - 3, 13 + offset, 3, size);
+    }
+}
+
+static bool menu_input(App* app, InputKey key, InputType type) {
+    const MenuPage* page = &menu_pages[app->menu_page];
+    uint8_t* pos = &app->menu_pos[app->menu_page];
+    uint8_t* top = &app->menu_top[app->menu_page];
+
+    if(type != InputTypeShort && type != InputTypeRepeat) return true;
+
+    switch(key) {
+    case InputKeyUp:
+        *pos = (*pos == 0) ? page->count - 1 : *pos - 1;
+        break;
+    case InputKeyDown:
+        *pos = (*pos + 1) % page->count;
+        break;
+    case InputKeyOk:
+    case InputKeyRight: {
+        const MenuItem* item = &page->items[*pos];
+        if(item->action == ActMode && type == InputTypeShort) {
+            hh_enter(app, (Mode)item->value);
+        } else if(item->action == ActPage) {
+            app->menu_page = item->value;
+        } else if(item->action == ActSound) {
+            app->sound = !app->sound;
+            if(app->sound) hh_beep(app, 1760.0f, 60);
+        } else if(item->action == ActTheme) {
+            app->dark = !app->dark;
+        } else if(item->action == ActZone) {
+            app->zone_home = (app->zone_home + 1) % ZONE_COUNT;
+        }
+        return true;
+    }
+    case InputKeyLeft:
+        if(page->items[*pos].action == ActZone) {
+            app->zone_home = (app->zone_home + ZONE_COUNT - 1) % ZONE_COUNT;
+            return true;
+        }
+        /* fallthrough */
+    case InputKeyBack:
+        if(type != InputTypeShort) return true;
+        if(app->menu_page == 0) return key != InputKeyBack; // Retour au menu principal : quitter
+        app->menu_page = 0;
+        return true;
+    default:
+        break;
+    }
+
+    // Garde la selection dans la fenetre visible
+    if(*pos < *top) *top = *pos;
+    if(*pos >= *top + MENU_VISIBLE) *top = *pos - MENU_VISIBLE + 1;
+    return true;
+}
+
+/* ---------- Points d'entree appeles par main.c ---------- */
+
+void hh_tick(App* app) {
+    app->ticks++;
+    app_background(app);
+    const Module* module = module_of(app->mode);
+    if(module) module->tick(app);
+}
+
+void hh_draw(Canvas* canvas, App* app) {
+    // Fond : sombre (texte allume sur ecran eteint) ou clair
+    if(app->dark) {
+        canvas_set_color(canvas, ColorBlack);
+        canvas_draw_box(canvas, 0, 0, HH_W, HH_H);
+    }
+
+    const Module* module = module_of(app->mode);
+    if(module) {
+        module->draw(canvas, app);
+    } else {
+        menu_draw(canvas, app);
+    }
+}
+
+bool hh_input(App* app, InputKey key, InputType type) {
+    if(app->mode == ModeMenu) return menu_input(app, key, type);
+
+    if(key == InputKeyBack) {
+        if(type == InputTypeShort || type == InputTypeLong) hh_enter(app, ModeMenu);
+        return true;
+    }
+    const Module* module = module_of(app->mode);
+    if(module) module->input(app, key, type);
+    return true;
+}
