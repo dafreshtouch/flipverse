@@ -265,7 +265,7 @@ static void timelapse_tick(App* app) {
 static void draw_timelapse(Canvas* canvas, App* app) {
     ToolState* t = &app->s.tool;
     ToolboxSettings* tb = &app->tb;
-    char buf[64], val[32];
+    char buf[64], val[24];
     uint32_t photos = tl_photos(tb), interval = tl_interval_ms(tb);
 
     snprintf(buf, sizeof(buf), "x%lu", (unsigned long)(tl_event_min[tb->tl_event] * 60u / tl_clip_s[tb->tl_clip]));
@@ -373,7 +373,7 @@ static void nd_tick(App* app) {
 static void draw_nd(Canvas* canvas, App* app) {
     ToolState* t = &app->s.tool;
     ToolboxSettings* tb = &app->tb;
-    char buf[64], val[32];
+    char buf[64], val[24];
     float exposure = nd_exposure(tb);
 
     snprintf(buf, sizeof(buf), "%u stops", (unsigned)tb->nd_stops);
@@ -471,7 +471,7 @@ static int32_t dof_x(float mm) {
 static void draw_dof(Canvas* canvas, App* app) {
     ToolState* t = &app->s.tool;
     ToolboxSettings* tb = &app->tb;
-    char buf[64], val[32], val2[32];
+    char buf[64], val[24], val2[24], a[16];
     Dof d = dof_compute(tb);
 
     snprintf(buf, sizeof(buf), "CoC %u um", (unsigned)sensor_coc_um[tb->dof_sensor]);
@@ -479,8 +479,8 @@ static void draw_dof(Canvas* canvas, App* app) {
     tools_field(canvas, app, 0, 11, 63, "Sensor", sensor_name[tb->dof_sensor], t->field == 0);
     snprintf(val, sizeof(val), "%u mm", (unsigned)focal_mm[tb->dof_focal]);
     tools_field(canvas, app, 64, 11, 64, "Focal", val, t->field == 1);
-    tools_fixed(val2, sizeof(val2), aperture_x10[tb->dof_aperture] / 10.0f, aperture_x10[tb->dof_aperture] % 10 ? 1 : 0);
-    snprintf(val, sizeof(val), "f/%s", val2);
+    tools_fixed(a, sizeof(a), aperture_x10[tb->dof_aperture] / 10.0f, aperture_x10[tb->dof_aperture] % 10 ? 1 : 0);
+    snprintf(val, sizeof(val), "f/%s", a);
     tools_field(canvas, app, 0, 20, 63, "Aperture", val, t->field == 2);
     tools_distance(val, sizeof(val), distance_cm[tb->dof_distance] * 10.0f);
     tools_field(canvas, app, 64, 20, 64, "Focus", val, t->field == 3);

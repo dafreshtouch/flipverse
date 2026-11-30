@@ -30,7 +30,7 @@ jobs:
       - name: Build web emulator
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q clang lld wasi-libc "libclang-rt-$(clang -dumpversion | cut -d. -f1)-dev-wasm32"
+          sudo apt-get install -y -q clang lld wasi-libc gcc-multilib "libclang-rt-$(clang -dumpversion | cut -d. -f1)-dev-wasm32"
           python3 emulator/build.py --test
           python3 emulator/build.py
 

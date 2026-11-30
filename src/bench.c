@@ -141,7 +141,7 @@ static void draw_resistor(Canvas* canvas, App* app) {
     ToolState* t = &app->s.tool;
     ToolboxSettings* tb = &app->tb;
     uint8_t bands = 4 + tb->res_five;
-    char buf[64], val[32];
+    char buf[64], val[24];
 
     uint16_t sig;
     float ohms = resistor_value(tb, &sig);
@@ -220,7 +220,7 @@ static const uint8_t current_ma[CURRENTS] = {1, 2, 5, 10, 15, 20, 25, 30, 50};
 static void draw_led(Canvas* canvas, App* app) {
     ToolState* t = &app->s.tool;
     ToolboxSettings* tb = &app->tb;
-    char buf[64], val[32], val2[32];
+    char buf[64], val[24], val2[24], a[16];
     float vs = supply_dv[tb->led_supply] / 10.0f;
     float vf = led_vf_dv[tb->led_color] / 10.0f * tb->led_count;
     float i = current_ma[tb->led_current] / 1000.0f;
@@ -228,8 +228,8 @@ static void draw_led(Canvas* canvas, App* app) {
     tools_fixed(val, sizeof(val), led_vf_dv[tb->led_color] / 10.0f, 1);
     snprintf(buf, sizeof(buf), "Vf %s V", val);
     tools_header(canvas, app, "LED RESISTOR", buf);
-    tools_fixed(val2, sizeof(val2), vs, 1);
-    snprintf(val, sizeof(val), "%s V", val2);
+    tools_fixed(a, sizeof(a), vs, 1);
+    snprintf(val, sizeof(val), "%s V", a);
     tools_field(canvas, app, 0, 11, 63, "Supply", val, t->field == 0);
     tools_field(canvas, app, 64, 11, 64, "LED", led_name[tb->led_color], t->field == 1);
     snprintf(val, sizeof(val), "%u mA", (unsigned)current_ma[tb->led_current]);
@@ -321,15 +321,15 @@ static Divider divider_best(float vin, float vout) {
 static void draw_divider(Canvas* canvas, App* app) {
     ToolState* t = &app->s.tool;
     ToolboxSettings* tb = &app->tb;
-    char buf[64], val[32], val2[32];
+    char buf[64], val[24], val2[24], a[16];
     float vin = div_vin_dv[tb->div_vin] / 10.0f, vout = tb->div_vout / 10.0f;
 
     tools_header(canvas, app, "DIVIDER", "E24 pair");
-    tools_fixed(val2, sizeof(val2), vin, 1);
-    snprintf(val, sizeof(val), "%s V", val2);
+    tools_fixed(a, sizeof(a), vin, 1);
+    snprintf(val, sizeof(val), "%s V", a);
     tools_field(canvas, app, 0, 11, 63, "Vin", val, t->field == 0);
-    tools_fixed(val2, sizeof(val2), vout, 1);
-    snprintf(val, sizeof(val), "%s V", val2);
+    tools_fixed(a, sizeof(a), vout, 1);
+    snprintf(val, sizeof(val), "%s V", a);
     tools_field(canvas, app, 64, 11, 64, "Vout", val, t->field == 1);
 
     Divider d = divider_best(vin, vout);
@@ -431,7 +431,7 @@ static void timer555_tick(App* app) {
 static void draw_555(Canvas* canvas, App* app) {
     ToolState* t = &app->s.tool;
     ToolboxSettings* tb = &app->tb;
-    char buf[64], val[32], val2[32];
+    char buf[64], val[24], val2[24], num[16];
     Astable a = astable(tb);
 
     tools_header(canvas, app, "555 TIMER", "astable");
@@ -442,8 +442,8 @@ static void draw_555(Canvas* canvas, App* app) {
     tools_si(val, sizeof(val), c555(tb->t555_c), "F");
     tools_field(canvas, app, 0, 20, 63, "C", val, t->field == 2);
     float duty = a.high / (a.high + a.low) * 100.0f;
-    tools_fixed(val2, sizeof(val2), duty, 0);
-    snprintf(val, sizeof(val), "%s%%", val2);
+    tools_fixed(num, sizeof(num), duty, 0);
+    snprintf(val, sizeof(val), "%s%%", num);
     tools_field(canvas, app, 64, 20, 64, "Duty", val, false);
 
     canvas_set_font(canvas, FontPrimary);
