@@ -3,7 +3,7 @@
 
 Telecharge les TLE sur CelesTrak, verifie leur somme de controle, puis ecrit :
   - data/tle.txt       : a deposer dans SD Card/apps_data/flippywood/ (mise a jour sans reinstaller)
-  - tle_builtin.inc    : les TLE compiles dans l'app (utilises s'il n'y a pas de tle.txt)
+  - src/tle_builtin.inc : les TLE compiles dans l'app (utilises s'il n'y a pas de tle.txt)
 
 Usage : python3 tools/update_tle.py            (telecharge)
         python3 tools/update_tle.py fichier    (lit un fichier TLE local, pour les tests)
@@ -54,7 +54,7 @@ def main():
         inc += ['    {"%s",' % name, '     "%s",' % l1, '     "%s"},' % l2]
     (ROOT / "data").mkdir(exist_ok=True)
     (ROOT / "data" / "tle.txt").write_text("\n".join(txt) + "\n")
-    (ROOT / "tle_builtin.inc").write_text("\n".join(inc) + "\n")
+    (ROOT / "src" / "tle_builtin.inc").write_text("\n".join(inc) + "\n")
     epoch = found[SATELLITES[0][0]][0][18:32]
     print("TLE mis a jour, epoque ISS : 20%s jour %s" % (epoch[:2], epoch[2:]))
 

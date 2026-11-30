@@ -75,11 +75,11 @@ l'heure des autres villes s'en déduit, heure d'été et heure d'hiver comprises
 
 Villes : Los Angeles, New York, São Paulo, UTC, London, Brussels, Dubai, Delhi, Bangkok,
 Hong Kong, Tokyo, Sydney. Pour en ajouter une, ajoute une ligne au tableau `zones` de
-`zones.c` (avec ses coordonnées, utilisées par l'écran du soleil) et augmente `ZONE_COUNT`
-dans `app.h`.
+`src/zones.c` (avec ses coordonnées, utilisées par l'écran du soleil) et augmente `ZONE_COUNT`
+dans `src/app.h`.
 
 Les règles de changement d'heure (Europe, États-Unis, Australie) sont codées en dur : si un
-pays les modifie un jour, il faudra mettre `zones.c` à jour.
+pays les modifie un jour, il faudra mettre `src/zones.c` à jour.
 
 ## Écrans de veille démoscène
 
@@ -154,7 +154,7 @@ est la dernière relevée. Un créneau russe comprend souvent trois émissions i
 20 minutes d'intervalle, chacune sur sa propre fréquence ; le récepteur change de fréquence
 tout seul entre deux émissions.
 
-Pour mettre une grille à jour, modifie les tableaux `sched_…` en haut de `radio.c` : chaque
+Pour mettre une grille à jour, modifie les tableaux `sched_…` en haut de `src/radio.c` : chaque
 ligne donne les jours (`MON | THU`, `WEEKDAYS`, `DAILY`…), l'heure UTC de la première
 émission (`HM(15, 0)`) et jusqu'à trois fréquences en kHz.
 
@@ -351,7 +351,7 @@ moyens de pleine mer publiés dans les Getijtafels de la Vlaamse Hydrografie.
 Pour coller au scénario d'un film, crée le fichier
 `SD Card/apps_data/flippywood/terminal.txt` : une ligne de texte par ligne,
 21 caractères maximum, 32 lignes maximum, sans accents. Le terminal les tape dans l'ordre,
-en boucle. Voir `terminal_example.txt`.
+en boucle. Voir `data/terminal_example.txt`.
 
 ## Installation
 
@@ -387,13 +387,13 @@ copier les fichiers sur la carte SD.
 - `.github/workflows/update-data.yml` tourne chaque lundi (et à la demande, onglet
   **Actions** > *Weekly data update* > *Run workflow*). Il télécharge les éléments orbitaux à
   jour sur CelesTrak (`tools/update_tle.py`), les enregistre dans le dépôt (`data/tle.txt`
-  et `tle_builtin.inc`), recompile les apps et publie une *release*.
+  et `src/tle_builtin.inc`), recompile les apps et publie une *release*.
 - Liens stables vers la dernière version, à garder en favori sur le téléphone :
   `…/releases/latest/download/tle.txt` et `…/releases/latest/download/flippywood_space.fap`.
 - `tle.txt` va dans `SD Card/apps_data/flippywood/` ; les `.fap` dans `SD Card/apps/`.
 
 Les marées, les planètes, Mars et Voyager n'ont pas besoin de mise à jour. Les grilles radio
-(`sched_…` dans `radio.c`) se mettent à jour à la main, par une modification du dépôt ; la
+(`sched_…` dans `src/radio.c`) se mettent à jour à la main, par une modification du dépôt ; la
 compilation et la publication suivent automatiquement.
 
 ## Organisation du code
@@ -401,25 +401,25 @@ compilation et la publication suivent automatiquement.
 | Fichier | Rôle |
 | --- | --- |
 | `application.fam` | Les trois apps et la liste des fichiers de chacune |
-| `app_flippywood.c`, `app_savers.c`, `app_space.c` | Menus, modules et point d'entrée de chaque app |
+| `src/app_flippywood.c`, `app_savers.c`, `app_space.c` | Menus, modules et point d'entrée de chaque app |
 | `main.c` | Glue Flipper : écran, timer, son, LED, vibreur, carte SD |
 | `core.c` | Moteur de menu et aiguillage des modes, commun aux trois apps |
 | `gfx.c` | Thème, gros texte, sprites, mini terminal |
 | `props.c` | Accessoires de film |
-| `boot.c` | Simulateur de boot (moteur de script + bureau) |
+| `src/boot.c` | Simulateur de boot (moteur de script + bureau) |
 | `savers.c` | Écrans de veille (étoiles, pluie de code, tuyaux, labyrinthe, disquettes) |
 | `demo.c` | Écrans de veille démoscène (logo, vie, feu, tunnel, plasma, Lissajous) |
 | `clocks.c` | Horloges et outils |
-| `radio.c` | Stations ondes courtes : données, grilles horaires, sons simulés, récepteur, décodeur, fiches |
+| `src/radio.c` | Stations ondes courtes : données, grilles horaires, sons simulés, récepteur, décodeur, fiches |
 | `sat.c` | Calculs orbitaux : TLE, SGP4, repères, Soleil, recherche des passages |
 | `space.c` | Traceur de satellites (carte, données, passages, ciel, globe) |
 | `astro.c` | Planètes, heure de Mars, Voyager |
 | `ships.c` | Écrans de veille spatiaux |
 | `worldmap.c` | Masques terre / mer de la carte et du globe |
-| `zones.c` | Fuseaux horaires, calendrier, coordonnées des villes |
+| `src/zones.c` | Fuseaux horaires, calendrier, coordonnées des villes |
 
 Ajouter une machine au simulateur de boot revient à écrire un tableau `BootStep` dans
-`boot.c` et une ligne de menu dans `app_flippywood.c`.
+`src/boot.c` et une ligne de menu dans `src/app_flippywood.c`.
 
 Les fonctions du firmware marquées `-` dans `api_symbols.csv` (comme `atof` ou `abs`) ne
 sont pas disponibles pour une app : les utiliser donne l'erreur « Missing Imports » au
