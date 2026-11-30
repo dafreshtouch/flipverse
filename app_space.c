@@ -7,6 +7,7 @@ static const MenuItem menu_main[] = {
     {"Clocks & tools", ActPage, 2},
     {"Sound", ActSound, 0},
     {"Theme", ActTheme, 0},
+    {"Big screen", ActDeck, 0},
     {"Home zone", ActZone, 0},
 };
 

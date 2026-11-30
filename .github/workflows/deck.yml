@@ -1,0 +1,82 @@
+name: Build Deck (firmware ESP32 + boitier)
+
+# Compile le firmware du boitier Flippywood Deck et exporte les pieces 3D a chaque changement.
+# Les fichiers se telechargent dans l'onglet Actions, section Artifacts :
+#   flippywood-deck-<ecran> : flippywood_deck_merged.bin, a flasher a l'adresse 0x0
+#   flippywood-deck-stl     : les pieces a imprimer
+
+on:
+  push:
+    paths:
+      - "deck/**"
+      - "deck_proto.h"
+      - ".github/workflows/deck.yml"
+  pull_request:
+    paths:
+      - "deck/**"
+      - "deck_proto.h"
+  workflow_dispatch:
+
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        env: [supermini_st7796, supermini_ili9341]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: PlatformIO cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ hashFiles('deck/firmware/platformio.ini') }}
+
+      - name: Build
+        run: |
+          pip install platformio
+          pio run -d deck/firmware -e ${{ matrix.env }}
+
+      - name: Single image (bootloader + partitions + app)
+        run: |
+          B=deck/firmware/.pio/build/${{ matrix.env }}
+          pio pkg exec -d deck/firmware -p tool-esptoolpy -- esptool.py --chip esp32s3 merge_bin \
+            -o $B/flippywood_deck_merged.bin --flash_mode dio --flash_size 4MB \
+            0x0 $B/bootloader.bin 0x8000 $B/partitions.bin \
+            0xe000 ~/.platformio/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin \
+            0x10000 $B/firmware.bin
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: flippywood-deck-${{ matrix.env }}
+          path: deck/firmware/.pio/build/${{ matrix.env }}/flippywood_deck_merged.bin
+
+  case:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: OpenSCAD
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq openscad
+
+      - name: Export STL
+        working-directory: deck/case
+        run: |
+          mkdir -p out
+          for p in front back carrier dpad btn_ok btn_back btn_mode bezel fit_test; do
+            openscad -o out/deck_$p.stl -D "part=\"$p\"" flippywood_deck.scad
+          done
+
+      - name: Upload STL
+        uses: actions/upload-artifact@v4
+        with:
+          name: flippywood-deck-stl
+          path: deck/case/out/*.stl

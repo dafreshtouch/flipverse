@@ -72,6 +72,10 @@ static void menu_draw(Canvas* canvas, App* app) {
         if(item->action == ActSound) value = app->sound ? "ON" : "OFF";
         if(item->action == ActTheme) value = app->dark ? "Dark" : "Light";
         if(item->action == ActZone) value = zone_get(app->zone_home)->name;
+        if(item->action == ActDeck) {
+            static const char* const deck_labels[] = {"OFF", "Wait", "ON", "Busy"};
+            value = deck_labels[app->deck_state];
+        }
         if(value) canvas_draw_str_aligned(canvas, HH_W - 9, y + 8, AlignRight, AlignBottom, value);
     }
 
@@ -112,6 +116,9 @@ static bool menu_input(App* app, InputKey key, InputType type) {
             if(app->sound) hh_beep(app, 1760.0f, 60);
         } else if(item->action == ActTheme) {
             app->dark = !app->dark;
+        } else if(item->action == ActDeck) {
+            app->deck = !app->deck; // main.c ouvre ou ferme le lien
+            app->deck_state = app->deck ? DeckWaiting : DeckOff;
         } else if(item->action == ActZone) {
             app->zone_home = (app->zone_home + 1) % ZONE_COUNT;
         }

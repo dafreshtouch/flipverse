@@ -30,8 +30,8 @@ ensemble ou séparément.
 | **Clocks & tools** | Binary clock, Nixie clock, Flip clock, Analog clock, Stopwatch, Pomodoro, Calendar, Moon phase, Sun & golden hour |
 
 Réglages dans le menu principal : **Sound** (bips et vibreur, à couper pendant une prise son),
-**Theme** (Dark = texte allumé sur écran éteint, Light = l'inverse) et **Home zone** (la ville
-où se trouve le Flipper, voir plus bas). Les réglages sont mémorisés sur la carte SD et
+**Theme** (Dark = texte allumé sur écran éteint, Light = l'inverse), **Big screen** (le grand
+écran, voir plus bas) et **Home zone** (la ville où se trouve le Flipper, voir plus bas). Les réglages sont mémorisés sur la carte SD et
 **partagés par les trois apps** : la ville choisie dans l'une vaut pour les autres.
 
 Le rétroéclairage reste allumé tant que l'app est ouverte.
@@ -346,6 +346,17 @@ pleine mer et la basse mer, décalage en temps et hauteur calculés à partir de
 Zeebrugge (relations linéaires ajustées sur les Getijtafels 2025). Les autres ports : écarts
 moyens de pleine mer publiés dans les Getijtafels de la Vlaamse Hydrografie.
 
+## Grand écran : Flippywood Deck
+
+Un boîtier à imprimer en 3D, avec un écran couleur de 3,5" et une ESP32-S3, se branche sur le
+port GPIO du Flipper. Les apps Flippywood y affichent leur écran trois fois plus grand, en
+vert phosphore ou dans d'autres couleurs, et ses boutons pilotent l'app. Active-le avec
+**Big screen** dans le menu principal de l'app.
+
+![Flippywood Deck](deck/img/deck_front.png)
+
+Matériel, pièces à imprimer, câblage, montage et firmware : [`deck/README.md`](deck/README.md).
+
 ## Texte du terminal personnalisé
 
 Pour coller au scénario d'un film, crée le fichier
@@ -417,6 +428,8 @@ compilation et la publication suivent automatiquement.
 | `ships.c` | Écrans de veille spatiaux |
 | `worldmap.c` | Masques terre / mer de la carte et du globe |
 | `zones.c` | Fuseaux horaires, calendrier, coordonnées des villes |
+| `deck.c`, `deck.h`, `deck_proto.h` | Grand écran : envoi de l'écran au boîtier Flippywood Deck, touches du boîtier |
+| `deck/` | Le boîtier : firmware ESP32 (`firmware/`), pièces 3D (`case/`), documentation |
 
 Ajouter une machine au simulateur de boot revient à écrire un tableau `BootStep` dans
 `boot.c` et une ligne de menu dans `app_flippywood.c`.

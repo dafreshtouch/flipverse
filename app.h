@@ -14,6 +14,7 @@
  *   clocks.c  : horloges et outils (binaire, Nixie, palettes, chrono, Pomodoro, calendrier...)
  *   radio.c   : stations ondes courtes (recepteur simule, decodeur, fiches)
  *   zones.c   : fuseaux horaires et calendrier
+ *   deck.c    : grand ecran, lien serie avec le boitier Flippywood Deck
  */
 
 #include <furi.h>
@@ -509,10 +510,20 @@ typedef struct {
 
 #define HH_CUSTOM_MAX 32
 
+// Etat du grand ecran, affiche dans le menu
+typedef enum {
+    DeckOff,
+    DeckWaiting, // option active, boitier pas encore entendu
+    DeckLinked,
+    DeckBusy, // port serie utilise par autre chose
+} DeckState;
+
 typedef struct App {
     Mode mode;
     bool sound;
     bool dark;
+    bool deck; // grand ecran demande (memorise)
+    DeckState deck_state; // mis a jour par main.c
     uint32_t ticks; // ticks depuis l'entree dans le mode courant
 
     uint8_t menu_page;
@@ -602,6 +613,7 @@ typedef enum {
     ActSound,
     ActTheme,
     ActZone, // ville ou se trouve le Flipper
+    ActDeck, // grand ecran (boitier Flippywood Deck)
 } MenuAction;
 
 typedef struct {

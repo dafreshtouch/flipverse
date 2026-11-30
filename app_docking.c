@@ -8,6 +8,7 @@ static const MenuItem menu_main[] = {
     {"Hard: drift + fuel", ActMode, ModeDockHard},
     {"Sound", ActSound, 0},
     {"Theme", ActTheme, 0},
+    {"Big screen", ActDeck, 0},
 };
 
 const MenuPage menu_pages[] = {

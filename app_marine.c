@@ -12,6 +12,7 @@ static const MenuItem menu_main[] = {
     {"Sun & golden hour", ActMode, ModeSun},
     {"Sound", ActSound, 0},
     {"Theme", ActTheme, 0},
+    {"Big screen", ActDeck, 0},
     {"Home zone", ActZone, 0},
 };
 

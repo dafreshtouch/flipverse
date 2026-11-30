@@ -1,4 +1,5 @@
 #include "app.h"
+#include "deck.h"
 
 #include <furi_hal.h>
 #include <gui/gui.h>
@@ -13,7 +14,8 @@
 #define HH_DATA_DIR      EXT_PATH("apps_data/flippywood")
 #define HH_CUSTOM_FILE   HH_DATA_DIR "/terminal.txt"
 #define HH_SETTINGS_FILE HH_DATA_DIR "/settings.bin"
-#define HH_SETTINGS_MAGIC 0x48480003 // "HH" + version du format
+#define HH_SETTINGS_MAGIC    0x48480004 // "HH" + version du format
+#define HH_SETTINGS_MAGIC_V3 0x48480003 // format precedent, sans le grand ecran
 
 typedef enum {
     EventTick,
@@ -37,6 +39,8 @@ typedef struct {
     uint32_t beep_until;
     float tone_freq; // derniere frequence jouee par hh_tone (0 = aucune)
     float tone_vol;
+    Deck* deck; // lien avec le boitier grand ecran (NULL : coupe)
+    bool deck_failed; // port occupe : on ne reessaie que si l'option est relancee
 } Platform;
 
 /* ---------- Services utilises par les modes ---------- */
@@ -184,17 +188,27 @@ typedef struct {
     uint8_t zone_sel;
     uint8_t world_view;
     uint8_t pomo_focus_min;
+    uint8_t deck; // depuis la version 4
+    uint8_t reserved[3];
 } Settings;
+
+#define HH_SETTINGS_SIZE_V3 12
 
 static void settings_load(App* app) {
     Storage* storage = furi_record_open(RECORD_STORAGE);
     File* file = storage_file_alloc(storage);
     Settings settings;
+    memset(&settings, 0, sizeof(settings));
+    size_t read = 0;
+    if(storage_file_open(file, HH_SETTINGS_FILE, FSAM_READ, FSOM_OPEN_EXISTING)) {
+        read = storage_file_read(file, &settings, sizeof(settings));
+    }
 
-    if(storage_file_open(file, HH_SETTINGS_FILE, FSAM_READ, FSOM_OPEN_EXISTING) &&
-       storage_file_read(file, &settings, sizeof(settings)) == sizeof(settings) &&
-       settings.magic == HH_SETTINGS_MAGIC) {
+    // Le format 3 est le debut du format 4 : on le relit tel quel
+    if((settings.magic == HH_SETTINGS_MAGIC && read == sizeof(settings)) ||
+       (settings.magic == HH_SETTINGS_MAGIC_V3 && read == HH_SETTINGS_SIZE_V3)) {
         app->sound = settings.sound != 0;
+        app->deck = settings.deck != 0;
         app->dark = settings.dark != 0;
         app->world_view = settings.world_view != 0;
         if(settings.zone_home < ZONE_COUNT) app->zone_home = settings.zone_home;
@@ -224,6 +238,7 @@ static void settings_save(const App* app) {
         .zone_sel = app->zone_sel,
         .world_view = app->world_view,
         .pomo_focus_min = app->pomo_focus_min,
+        .deck = app->deck,
     };
 
     storage_simply_mkdir(storage, HH_DATA_DIR);
@@ -249,6 +264,34 @@ static void input_callback(InputEvent* input, void* context) {
     Platform* p = context;
     Event event = {.type = EventInput, .input = *input};
     furi_message_queue_put(p->queue, &event, FuriWaitForever);
+}
+
+// Touche venue du boitier grand ecran : meme chemin que les touches du Flipper
+static void deck_input_callback(InputKey key, InputType type, void* context) {
+    Platform* p = context;
+    Event event = {.type = EventInput, .input = {.key = key, .type = type}};
+    furi_message_queue_put(p->queue, &event, 0);
+}
+
+// Ouvre ou ferme le lien selon l'option du menu, et tient l'etat affiche a jour
+static void deck_sync(Platform* p) {
+    App* app = &p->app;
+    if(app->deck && !p->deck && !p->deck_failed) {
+        p->deck = deck_start(p->gui, menu_pages[0].title, deck_input_callback, p);
+        p->deck_failed = (p->deck == NULL);
+    } else if(!app->deck) {
+        if(p->deck) deck_stop(p->deck);
+        p->deck = NULL;
+        p->deck_failed = false;
+    }
+
+    if(!app->deck) {
+        app->deck_state = DeckOff;
+    } else if(!p->deck) {
+        app->deck_state = DeckBusy;
+    } else {
+        app->deck_state = deck_is_linked(p->deck) ? DeckLinked : DeckWaiting;
+    }
 }
 
 static void timer_callback(void* context) {
@@ -297,11 +340,14 @@ int32_t hh_main(void) {
             running = hh_input(&p->app, event.input.key, event.input.type);
         }
         furi_mutex_release(p->mutex);
+        // Hors du verrou : ouvrir ou fermer le lien prend celui de la GUI, qui dessine sous le notre
+        if(running) deck_sync(p);
         view_port_update(p->view_port);
     }
 
     furi_timer_stop(p->timer);
     furi_timer_free(p->timer);
+    if(p->deck) deck_stop(p->deck);
     hh_beep_stop(&p->app);
     settings_save(&p->app);
     notification_message(p->notifications, &sequence_reset_rgb);
