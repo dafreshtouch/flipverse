@@ -48,15 +48,30 @@ FW Marine, en `fap_version` 0.8 ou 0.9).
   astable (avec écoute sur le haut-parleur), bases numériques sur 8 ou 16 bits.
 - Réglages partagés par toutes les apps sur la carte SD : son, thème, Home zone (12 villes,
   heure d'été comprise).
-- Émulateur (`emulator/`) : le vrai code C des apps compilé en WebAssembly, avec écran
-  128 × 64, touches, son, horloge réglable et carte SD, en une seule page HTML. Version
-  native avec AddressSanitizer et UBSan pour les captures d'écran et le test de fumée.
+- Émulateur (`emulator/`) : le vrai code C des apps compilé en WebAssembly sur un runtime
+  qui fait ce que fait le firmware (threads furi coopératifs, files de messages, mutex,
+  timers, GUI avec view ports, ViewDispatcher, SceneManager et les modules Submenu,
+  VariableItemList, TextInput, Popup, DialogEx, TextBox, Widget…, notifications du firmware,
+  carte SD, dialogues). Chaque app fait tourner sa vraie boucle principale ; dans le
+  navigateur, les attentes passent par Asyncify de Binaryen. Une seule page HTML au style des
+  affiches Flipverse : appareil crème, cartouches avec une étiquette néon par app, journal,
+  carte SD, horloge réglable, anglais et français. Version native avec AddressSanitizer et
+  UBSan pour les captures d'écran et les tests.
+- `emulator/flipemu.py`, pour les autres développeurs : fait tourner **n'importe quelle app
+  Flipper** à partir de son dossier (`application.fam`), comme ufbt. `serve` recompile et
+  recharge la page à chaque sauvegarde, `build` produit une page et un `.wasm` à déposer sur
+  n'importe quelle page de l'émulateur, `run` l'exécute en natif avec un script de touches.
+  Icônes de `fap_icon_assets` générées comme fbt ; les fonctions non émulées (GPIO, radio,
+  NFC…) se lient, écrivent dans le journal et renvoient 0.
+- Deux apps d'exemple, modèles pour démarrer : Hello Flipper (boucle classique) et Widgets
+  Tour (ViewDispatcher, SceneManager et tous les modules), compilées aussi par ufbt en CI.
 - Versionnage : fichier `VERSION`, ce changelog, `tools/version.py` pour vérifier et préparer
   une version, workflow `release.yml` qui publie à chaque tag `vX.Y.Z` un pack prêt pour la
   carte SD, les `.fap` et l'émulateur.
 - CI : vérification de la version, compilation stricte comme ufbt, calculs du ciel vérifiés
   contre PyEphem (`emulator/tests/celestial_test.py`), test de fumée de chaque app sous
-  sanitizers et émulateur téléchargeable à chaque push.
+  sanitizers, images identiques en WebAssembly et en natif, et émulateur téléchargeable à
+  chaque push.
 - Dépôt : modèles d'issue et de pull request, `.editorconfig`, Dependabot pour les actions
   GitHub.
 - Licence MIT (`LICENSE`), `AUTHORS.md` (auteur, part écrite par Claude),

@@ -16,7 +16,8 @@ l'électronique avec **Ohm Sweet Ohm**. Tout est dessiné en
 
 Les apps s'installent ensemble ou une par une, se rangent dans le même dossier
 (`Apps > Flipverse`) et partagent leurs réglages. Pour les essayer sans Flipper,
-l'**émulateur** fait tourner leur vrai code dans un navigateur (voir [Émulateur](#émulateur)).
+l'**émulateur** fait tourner leur vrai code dans un navigateur, et il fait aussi tourner
+**ta propre app Flipper** (voir [Émulateur](#émulateur)).
 
 ## Sommaire
 
@@ -595,7 +596,7 @@ flipverse/
 ├── icons/                  icônes 10 × 10 des apps (icon_<appid>.png)
 ├── data/                   fichiers pour la carte SD : tle.txt, exemple de terminal.txt
 ├── docs/                   fiche des apps et captures d'écran
-├── emulator/               émulateur web et natif, tests
+├── emulator/               émulateur : runtime Flipper, flipemu.py, page, exemples, tests
 ├── tools/                  update_tle.py (TLE), gen_stars.py (étoiles), version.py (versions)
 ├── .editorconfig           réglages des éditeurs (UTF-8, LF, indentation)
 └── .github/                workflows (build, release, update-data), modèles d'issue et de PR,
@@ -686,42 +687,46 @@ téléchargent dans l'onglet **Actions** du dépôt, section *Artifacts*.
 
 ### Émulateur
 
-`emulator/` fait tourner toutes les apps hors du Flipper, à partir du **vrai code de `src/`** :
-la liste des fichiers vient de `application.fam`, et `src/main.c` est réutilisé tel quel
-(réglages, carte SD, son). Seule la couche Flipper est remplacée : l'écran est dessiné avec
-u8g2 et les cinq polices du firmware, au pixel près.
+`emulator/` fait tourner des apps Flipper Zero hors du Flipper, à partir de **leur propre
+code C** : les apps Flipverse, et n'importe quelle autre app qui a un `application.fam`. Le
+code est compilé contre un runtime qui fait ce que fait le firmware : threads furi, files de
+messages, mutex et timers, la GUI avec view ports, ViewDispatcher, SceneManager et les modules
+habituels, notifications, carte SD, dialogues. Chaque app fait tourner sa vraie boucle
+`main`, et l'écran est dessiné avec u8g2 et les cinq polices du firmware, au pixel près.
 
-**Dans un navigateur** : une page HTML autonome, avec l'écran, la croix directionnelle et
-Retour (clavier : flèches, Entrée, Échap), l'appui long et la répétition comme sur le
-Flipper, le son, la LED, le vibreur, une horloge réglable (heure choisie, accélérée jusqu'à
-× 3600) et une carte SD éditable (`terminal.txt`, `tle.txt`…).
+**Dans un navigateur** : une page autonome au style des affiches Flipverse, avec l'appareil
+(écran, croix directionnelle, Retour ; clavier : flèches, Entrée, Échap), l'appui long et la
+répétition comme sur le Flipper, le son, la LED, le vibreur, le journal de l'app, une horloge
+réglable (jusqu'à × 3600) et une carte SD éditable. Un `.wasm` fait par `flipemu.py` se
+dépose dessus.
 
 ```sh
-sudo apt install clang lld wasi-libc libclang-rt-18-dev-wasm32 gcc-multilib   # une fois
+sudo apt install clang lld wasi-libc binaryen gcc-multilib "libclang-rt-$(clang -dumpversion | cut -d. -f1)-dev-wasm32"   # une fois
 python3 emulator/build.py        # crée emulator/dist/flipverse-emulator.html
 ```
 
 Sans rien installer : chaque push produit la page dans l'onglet **Actions** (artifact
 `flipverse-emulator`), et chaque release la joint à ses fichiers.
 
-**En natif, pour tester** : chaque app compilée avec AddressSanitizer et UBSan, pilotée par
-un script de touches, qui enregistre des captures PNG.
+**Ta propre app** : `emulator/flipemu.py` prend n'importe quel dossier d'app, comme ufbt.
 
 ```sh
-pip install ephem                    # une fois, pour le test des calculs du ciel
-python3 emulator/build.py --test     # compilation stricte comme ufbt, ciel contre PyEphem, test de fumée
-emulator/build/native/space_shuttle --time "2026-12-24 21:00:00" ok ok wait:40 shot:iss.png
+python3 emulator/flipemu.py serve chemin/vers/mon_app   # http://localhost:8000, recompilée et rechargée à chaque sauvegarde
+python3 emulator/flipemu.py build chemin/vers/mon_app   # une page et un .wasm à partager
+python3 emulator/flipemu.py run chemin/vers/mon_app ok down shot:menu.png   # natif, sanitizers, captures
 ```
 
-`--test` lance aussi `emulator/tests/celestial_test.py`, qui vérifie les calculs du ciel de
-Sextant (`src/celestial.c`) contre PyEphem sur des milliers de positions d'étoiles, le
-Soleil, l'équation du temps, le temps sidéral et la Lune. `python3 emulator/screens.py`
+Deux apps d'exemple dans `emulator/examples/` (Hello Flipper, Widgets Tour) servent de modèles
+pour démarrer ; la CI les compile aussi avec ufbt.
+
+**Tests** : `python3 emulator/build.py --test` compile chaque source comme ufbt (32 bits,
+`-Werror`), vérifie les calculs du ciel de Sextant contre PyEphem (`pip install ephem`), fait
+tourner chaque app en natif avec AddressSanitizer et UBSan sous des appuis au hasard, et
+vérifie que WebAssembly et natif dessinent des images identiques. `python3 emulator/screens.py`
 régénère ensuite les captures de `docs/screens/`.
 
-Étapes du script : `up`, `down`, `left`, `right`, `ok`, `back` (appui court), `long:ok`,
-`hold:right:2000`, `wait:20` (ticks de 50 ms), `shot:fichier.png`, `fuzz:500`, `restart`.
-Le détail est en tête de `emulator/native/run.c` ; l'architecture dans
-[emulator/README.md](emulator/README.md).
+Tout le reste (API prise en charge, limites, architecture, API de runtime.js) est dans
+[emulator/README.fr.md](emulator/README.fr.md) ([in English](emulator/README.md)).
 
 ### Versions et releases
 

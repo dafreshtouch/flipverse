@@ -87,7 +87,7 @@ static void counter_load(AppState* state) {
     if(storage_file_open(file, COUNTER_PATH, FSAM_READ, FSOM_OPEN_EXISTING)) {
         char buffer[16] = {0};
         storage_file_read(file, buffer, sizeof(buffer) - 1);
-        state->counter = atol(buffer);
+        state->counter = (int32_t)strtol(buffer, NULL, 10);
         FURI_LOG_I(TAG, "counter loaded: %ld", (long)state->counter);
     }
     storage_file_close(file);

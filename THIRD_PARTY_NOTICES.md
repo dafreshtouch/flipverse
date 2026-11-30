@@ -130,9 +130,17 @@ réimplémentées dans le code de Flipverse, qui ne contient pas leur code.
 ## Flipper Zero
 
 Les apps utilisent l'API du firmware du Flipper Zero (firmware officiel et Momentum, sous
-licence GPL-3.0), chargée au lancement par le Flipper. Les en-têtes de
-`emulator/sdk/` ont été écrits pour l'émulateur : ils ne reprennent que les noms et
-signatures de cette API.
+licence GPL-3.0), chargée au lancement par le Flipper. Les en-têtes de `emulator/sdk/` et le
+runtime de `emulator/runtime/` ont été écrits pour l'émulateur : ils ne reprennent que les
+noms, les signatures et le comportement documenté de cette API, sans code du firmware. Les
+icônes du firmware ne sont pas fournies : l'émulateur dessine un cadre à leur place.
+
+## Outils de l'émulateur
+
+Les modules WebAssembly embarquent [wasi-libc](https://github.com/WebAssembly/wasi-libc)
+(dérivée de musl, licence MIT, et Apache 2.0 avec exception LLVM pour une partie). Ils sont
+transformés par [Binaryen](https://github.com/WebAssembly/binaryen) (`wasm-opt --asyncify`,
+Apache 2.0), un outil de compilation qui n'est pas distribué avec le projet.
 
 Flipper Zero est une marque de Flipper Devices Inc. Flipverse est un projet indépendant,
 sans lien avec Flipper Devices.

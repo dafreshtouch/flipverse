@@ -75,6 +75,19 @@ void emu_stub(const char* name) {
     emu_logf(FuriLogLevelWarn, "%s is not emulated (does nothing here)", name);
 }
 
+/* Native builds: the functions an app calls that the runtime lacks (see flipemu.py) */
+void emu_stub_missing(const char* name) {
+    static const char* seen[128];
+    for(size_t i = 0; i < COUNT_OF(seen); i++) {
+        if(seen[i] == name) return;
+        if(!seen[i]) {
+            seen[i] = name;
+            break;
+        }
+    }
+    emu_logf(FuriLogLevelWarn, "%s() is not emulated: it does nothing and returns 0", name);
+}
+
 void furi_crash(const char* message) {
     host_crash(message ? message : "furi_crash");
     abort();
