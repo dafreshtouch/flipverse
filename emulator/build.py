@@ -6,7 +6,7 @@ Build the Flippywood emulator from the app's real C sources.
 
     python3 emulator/build.py            # WebAssembly + emulator/dist/flippywood-emulator.html
     python3 emulator/build.py --native   # native runners (ASan + UBSan) in emulator/build/native/
-    python3 emulator/build.py --test     # native runners + smoke test of every app + screenshots
+    python3 emulator/build.py --test     # strict compile like ufbt, native runners, smoke test, screenshots
 
 The list of apps and their sources is read from application.fam, so the
 emulator always builds what ufbt builds. main.c is not compiled on its own:
@@ -171,6 +171,37 @@ SMOKE = {
 }
 
 
+# Memes avertissements que la chaine du firmware (ufbt compile avec -Werror) : 32 bits comme
+# l'ARM du Flipper, sans _FORTIFY_SOURCE, pour que -Wformat-truncation raisonne pareil.
+STRICT_FLAGS = [
+    "-m32", "-std=gnu17", "-Os", "-U_FORTIFY_SOURCE", "-D_FORTIFY_SOURCE=0", "-funsigned-char",
+    "-Wall", "-Wextra", "-Werror", "-Wdouble-promotion", "-Wundef", "-Wredundant-decls",
+    "-Wno-unused-parameter",
+]
+
+
+def strict_check(apps):
+    """Compiles every app source like the firmware toolchain would; returns False on any error."""
+    probe = subprocess.run(["gcc", "-m32", "-x", "c", "-c", "-o", os.devnull, "-"], input="int x;", capture_output=True, text=True)
+    if probe.returncode != 0:
+        print("strict  skipped: gcc -m32 is not available (Debian, Ubuntu: apt install gcc-multilib)")
+        return True
+    # HARDWARE_ONLY sources need SDK headers the emulator does not mimic; ufbt checks them
+    sources = sorted({ROOT / s for app in apps for s in app["sources"] if Path(s).name not in HARDWARE_ONLY})
+    ok = True
+    for src in sources:
+        result = subprocess.run(
+            ["gcc", *STRICT_FLAGS, "-I", EMU / "sdk", "-I", src.parent, "-c", src, "-o", os.devnull],
+            capture_output=True,
+            text=True,
+        )
+        if result.returncode != 0:
+            ok = False
+            sys.stderr.write(result.stderr)
+    print(f"strict  {len(sources)} files {'ok' if ok else 'FAILED'}")
+    return ok
+
+
 def smoke_test(app, binary):
     shots = BUILD / "shots"
     sd = BUILD / "sd-test"
@@ -203,7 +234,7 @@ def main():
             sys.exit(f"unknown appid {args.app}")
 
     if args.native or args.test:
-        ok = True
+        ok = strict_check(apps) if args.test else True
         for app in apps:
             binary = build_native(app)
             print(f"native  {app['appid']:<20} {binary.relative_to(ROOT)}")

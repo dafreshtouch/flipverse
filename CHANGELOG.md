@@ -4,8 +4,8 @@ Toutes les évolutions notables de Flippywood sont notées ici, de la plus réce
 ancienne.
 
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le projet suit le
-[versionnage sémantique](https://semver.org/lang/fr/) : `MAJEUR.MINEUR.CORRECTIF`. Les cinq
-apps partagent une seule version, celle du fichier `VERSION` ; `fap_version` dans
+[versionnage sémantique](https://semver.org/lang/fr/) : `MAJEUR.MINEUR.CORRECTIF`. Toutes
+les apps partagent une seule version, celle du fichier `VERSION` ; `fap_version` dans
 `application.fam` en reprend `MAJEUR.MINEUR`. La marche à suivre pour publier une version est
 dans le README, section *Versions et releases*.
 
@@ -34,8 +34,11 @@ FW Marine).
 - **FW Marine** : marées de la côte belge, de l'Escaut et des ports voisins (table, courbe,
   vives-eaux et mortes-eaux), profondeur selon le tirant d'eau, cap et distance entre ports,
   lune et soleil.
-- Réglages partagés par les cinq apps sur la carte SD : son, thème, grand écran, Home zone
-  (12 villes, heure d'été comprise).
+- **FW Toolbox** : outils de tournage (clap numérique avec timecode, timelapse, filtre ND et
+  pose longue, profondeur de champ) et d'électronique (code couleur des résistances,
+  résistance de LED, pont diviseur, NE555, bases numériques).
+- Réglages partagés par toutes les apps sur la carte SD : son, thème, grand écran, Home
+  zone (12 villes, heure d'été comprise).
 - Émulateur (`emulator/`) : le vrai code C des apps compilé en WebAssembly, avec écran
   128 × 64, touches, son, horloge réglable et carte SD, en une seule page HTML. Version
   native avec AddressSanitizer et UBSan pour les captures d'écran et le test de fumée.
@@ -44,7 +47,7 @@ FW Marine).
   `vX.Y.Z`.
 - CI : vérification de la version, test de fumée des cinq apps sous sanitizers et
   émulateur téléchargeable à chaque push.
-- **Grand écran** (option *Big screen* des cinq apps) : l'écran de l'app s'affiche en grand
+- **Grand écran** (option *Big screen* de toutes les apps) : l'écran de l'app s'affiche en grand
   sur le boîtier Flippywood Deck, relié au port GPIO, dont les boutons pilotent l'app. Dans
   `deck/` : firmware ESP32-S3 (écran 3,5" ST7796 ou 2,8" ILI9341, palettes, styles de
   pixels), boîtier OpenSCAD avec ses STL, documentation de montage ; workflow `deck.yml`.

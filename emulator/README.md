@@ -1,6 +1,6 @@
 # Émulateur Flippywood
 
-Fait tourner les cinq apps hors du Flipper Zero, à partir du vrai code de `src/`, pour voir
+Fait tourner toutes les apps hors du Flipper Zero, à partir du vrai code de `src/`, pour voir
 un changement tout de suite : dans un navigateur (WebAssembly), ou en natif pour les
 captures d'écran et les tests.
 
@@ -58,7 +58,7 @@ Les sorties (`build/`, `dist/`) ne sont pas suivies par git.
 
 ## Page web
 
-La page est un seul fichier HTML : les cinq modules WebAssembly (60 à 125 Ko chacun) y sont
+La page est un seul fichier HTML : un module WebAssembly par app (60 à 125 Ko chacun) y sont
 intégrés en base64. Elle s'ouvre directement dans un navigateur, sans serveur.
 
 - **Touches** : flèches, Entrée ou Espace (OK), Échap ou Retour arrière (Retour), ou les
@@ -66,12 +66,12 @@ intégrés en base64. Elle s'ouvre directement dans un navigateur, sans serveur.
   au relâchement, `Long` à 300 ms, puis `Repeat` toutes les 150 ms.
 - **Horloge** : l'heure de l'ordinateur, ou une heure choisie qui avance à × 1, × 60, × 600
   ou × 3600 (pratique pour les marées, les passages de l'ISS, le Pomodoro).
-- **Carte SD** : `apps_data/flippywood/`, partagée par les cinq apps et gardée dans le
+- **Carte SD** : `apps_data/flippywood/`, partagée par toutes les apps et gardée dans le
   navigateur. `tle.txt` y est copié au premier lancement ; `terminal.txt` se crée et s'édite
   dans la page.
 - **Son** : une onde carrée, comme le buzzer du Flipper (à activer, le navigateur l'exige).
 - **Exécution** : pause, tick par tick, relance, captures de l'écran.
-- L'adresse `#space`, `#savers`, `#docking`, `#marine` ou `#flippywood` ouvre une app.
+- L'adresse `#flippywood`, `#savers`, `#space`, `#docking`, `#marine` ou `#toolbox` ouvre une app.
 
 ## Natif
 

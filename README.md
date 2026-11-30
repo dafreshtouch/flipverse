@@ -521,6 +521,12 @@ Quelques recettes :
   coordonnées) et `ZONE_COUNT` dans `src/app.h`.
 - **Mettre à jour une grille radio** : les tableaux `sched_…` en haut de `src/radio.c`.
 - **Suivre d'autres satellites** : la liste `SATELLITES` de `tools/update_tle.py`.
+- **Donner le grand écran à une nouvelle app** : `src/deck.c` dans ses `sources` de
+  `application.fam` (sans lui, `main.c` ne se lie pas) et `{"Big screen", ActDeck, 0}` dans
+  son menu principal. Les touches du boîtier passent alors par le même chemin que celles du
+  Flipper : chaque écran de l'app y répond sans rien ajouter. Pour des couleurs par défaut
+  propres à l'app sur le boîtier, ajoute son titre de menu à `APP_DEFAULTS` dans
+  `deck/firmware/src/main.cpp`.
 
 Les fonctions du firmware marquées `-` dans `api_symbols.csv` (comme `atof` ou `abs`) ne
 sont pas disponibles pour une app : les utiliser donne l'erreur « Missing Imports » au

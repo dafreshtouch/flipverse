@@ -55,6 +55,7 @@ static const AppDefault APP_DEFAULTS[] = {
     {"SPACE & CLOCK", 0},
     {"DOCKING", 0},
     {"MARINE", 3},
+    {"TOOLBOX", 2},
 };
 
 enum Style { StyleFlat, StyleScanlines, StyleDots, StyleCount };
