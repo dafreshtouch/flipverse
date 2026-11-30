@@ -1,8 +1,8 @@
 /*
- * Flippywood - src/deck.h
- * Utilise par : les cinq apps (moteur commun)
+ * Flipverse - src/deck.h
+ * Utilise par : toutes les apps (moteur commun)
  *
- * Grand ecran : lien avec le boitier Flippywood Deck (voir deck.c et deck/README.md).
+ * Grand ecran : lien avec le boitier Flipverse Deck (voir deck.c et deck/README.md).
  *
  * SPDX-FileCopyrightText: 2026 dafreshtouch
  * SPDX-License-Identifier: MIT

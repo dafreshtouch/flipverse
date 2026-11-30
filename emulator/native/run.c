@@ -1,5 +1,5 @@
 /*
- * Flippywood - emulator/native/run.c
+ * Flipverse - emulator/native/run.c
  *
  * Native runner: plays a script of key presses on one app and saves
  * screenshots as PNG. Built with AddressSanitizer and UBSan by

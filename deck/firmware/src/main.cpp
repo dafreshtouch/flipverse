@@ -1,5 +1,5 @@
 /*
- * Flippywood Deck : grand ecran pour les apps Flippywood du Flipper Zero.
+ * Flipverse Deck : grand ecran pour les apps Flipverse du Flipper Zero.
  *
  * L'app Flipper envoie son ecran (128 x 64, 1 bit) par l'USART du port GPIO ; on l'affiche
  * agrandi x3 sur un ecran 3,5" (x2 sur un 2,8"), avec des couleurs facon ecran phosphore.
@@ -51,11 +51,12 @@ struct AppDefault {
 };
 static const AppDefault APP_DEFAULTS[] = {
     {"FLIPPYWOOD", 0},
-    {"SCREENSAVERS", 1},
-    {"SPACE & CLOCK", 0},
-    {"DOCKING", 0},
-    {"MARINE", 3},
-    {"TOOLBOX", 2},
+    {"SKYWAVE", 1},
+    {"SPACE SHUTTLE", 0},
+    {"MARLIN", 3},
+    {"AFTERGLOW", 5},
+    {"CHRONOFLIP", 1},
+    {"OHM SWEET OHM", 2},
 };
 
 enum Style { StyleFlat, StyleScanlines, StyleDots, StyleCount };
@@ -202,7 +203,7 @@ static void draw_idle(bool cursor) {
     uint32_t lit = col_lit(), ink = col_ink();
     fbox(0, 0, DECK_FB_W, DECK_FB_H, ink);
     draw_station(64, 11, lit, ink);
-    ftext_center(24, "FLIPPYWOOD", 2, lit);
+    ftext_center(24, "FLIPVERSE", 2, lit);
     ftext(4, 44, "WAITING FOR FLIPPER", 1, lit);
     draw_idle_cursor(cursor);
     ftext_center(55, "Menu > Big screen: ON", 1, mix(lit, ink, 150));
@@ -246,9 +247,9 @@ static void draw_chrome() {
     lcd.setTextSize(TS);
     lcd.setTextColor(lit);
     lcd.setCursor(X0, ty);
-    lcd.print("FLIPPYWOOD");
+    lcd.print("FLIPVERSE");
     // Les quatre traits du logo
-    int sx = X0 + 11 * 6 * TS;
+    int sx = X0 + 10 * 6 * TS;
     for(int i = 0; i < 4; i++) {
         int x = sx + i * 4 * TS;
         for(int k = 0; k < 8 * TS; k++) lcd.drawFastHLine(x + (8 * TS - k) / 3, ty + k, TS + 1, 0xFF8C1Au);
@@ -649,7 +650,7 @@ void setup() {
     link_uart.setRxBufferSize(4096);
     link_uart.begin(DECK_BAUD, SERIAL_8N1, PIN_LINK_RX, PIN_LINK_TX);
 
-    Serial.printf("Flippywood Deck : ecran %dx%d, pixels x%d\n", lcd.width(), lcd.height(), S);
+    Serial.printf("Flipverse Deck : ecran %dx%d, pixels x%d\n", lcd.width(), lcd.height(), S);
 }
 
 void loop() {

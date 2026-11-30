@@ -1,4 +1,4 @@
-// Flippywood Deck : boitier imprime en 3D pour le grand ecran des apps Flippywood.
+// Flipverse Deck : boitier imprime en 3D pour le grand ecran des apps Flipverse.
 // Ecran SPI 3,5" (ST7796, 480 x 320) + ESP32-S3 Super Mini + 7 boutons tactiles 6 x 6.
 //
 // Ouvre ce fichier dans OpenSCAD, choisis la piece dans "part" (ou le Customizer),
@@ -115,7 +115,7 @@ module logo_stripes2d() {
 }
 
 module logo_text2d() {
-    translate([-W / 2 + 28, logo_y]) text("FLIPPYWOOD", size = 5, font = font);
+    translate([-W / 2 + 28, logo_y]) text("FLIPVERSE", size = 5, font = font);
 }
 
 module grille2d() {
@@ -254,7 +254,7 @@ module back_shell() {
             translate([port_x + (i - 1.5) * 2.54, H - 9.5]) mirror([1, 0]) rotate(90)
                 text(port_labels[i], size = 1.7, halign = "right", valign = "center", font = font);
         depth(D - 0.6, D + 1) translate([0, H / 2 - 6]) mirror([1, 0]) {
-            text("FLIPPYWOOD", size = 7, halign = "center", font = font);
+            text("FLIPVERSE", size = 7, halign = "center", font = font);
             translate([0, -10]) text("DECK", size = 5, halign = "center", font = font);
         }
     }
@@ -338,9 +338,9 @@ module screen_visual() {
     // Bandeau du haut affiche par le firmware
     ty = aa_c[1] + aa_h / 2 - 36 * lcd_px;
     color("#6CFF3C") translate([ox, ty, -front_t + 0.05]) linear_extrude(0.03) {
-        text("FLIPPYWOOD", size = 14 * lcd_px, font = "Liberation Mono:style=Bold");
+        text("FLIPVERSE", size = 14 * lcd_px, font = "Liberation Mono:style=Bold");
         translate([128 * fw_px - 14 * lcd_px, 0])
-            text("DOCKING", size = 14 * lcd_px, halign = "right", font = "Liberation Mono:style=Bold");
+            text("SPACE SHUTTLE", size = 14 * lcd_px, halign = "right", font = "Liberation Mono:style=Bold");
         translate([128 * fw_px - 5 * lcd_px, 7 * lcd_px]) circle(r = 6 * lcd_px, $fn = 16);
     }
 }

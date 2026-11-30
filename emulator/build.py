@@ -2,9 +2,9 @@
 # SPDX-FileCopyrightText: 2026 dafreshtouch
 # SPDX-License-Identifier: MIT
 """
-Build the Flippywood emulator from the app's real C sources.
+Build the Flipverse emulator from the apps' real C sources.
 
-    python3 emulator/build.py            # WebAssembly + emulator/dist/flippywood-emulator.html
+    python3 emulator/build.py            # WebAssembly + emulator/dist/flipverse-emulator.html
     python3 emulator/build.py --native   # native runners (ASan + UBSan) in emulator/build/native/
     python3 emulator/build.py --test     # strict compile like ufbt, native runners, smoke test, screenshots
 
@@ -109,13 +109,13 @@ def sd_defaults():
     files = {}
     tle = ROOT / "data" / "tle.txt"
     if tle.exists():
-        files["/ext/apps_data/flippywood/tle.txt"] = base64.b64encode(tle.read_bytes()).decode()
+        files["/ext/apps_data/flipverse/tle.txt"] = base64.b64encode(tle.read_bytes()).decode()
     return files
 
 
 def terminal_example():
     """Example text for the SD card editor (the Hacker terminal reads terminal.txt)."""
-    for path in (ROOT / "terminal_example.txt", ROOT / "docs" / "terminal_example.txt", ROOT / "data" / "terminal_example.txt"):
+    for path in (ROOT / "data" / "terminal_example.txt",):
         if path.exists():
             return path.read_text(encoding="utf-8")
     return ""
@@ -158,10 +158,10 @@ def build_html(apps, wasm_files):
     page = template.replace("__EMULATOR_DATA__", data)
     DIST.mkdir(parents=True, exist_ok=True)
     # Page complete, a ouvrir directement dans un navigateur
-    out = DIST / "flippywood-emulator.html"
+    out = DIST / "flipverse-emulator.html"
     out.write_text(STANDALONE_HEAD + page + "</body>\n</html>\n", encoding="utf-8")
     # Meme page sans squelette, pour la publier comme artifact claude.ai
-    (BUILD / "flippywood-emulator.fragment.html").write_text(page, encoding="utf-8")
+    (BUILD / "flipverse-emulator.fragment.html").write_text(page, encoding="utf-8")
     return out
 
 
@@ -209,8 +209,8 @@ def smoke_test(app, binary):
         shutil.rmtree(sd)
     tle = ROOT / "data" / "tle.txt"
     if tle.exists():
-        (sd / "apps_data" / "flippywood").mkdir(parents=True)
-        shutil.copy(tle, sd / "apps_data" / "flippywood" / "tle.txt")
+        (sd / "apps_data" / "flipverse").mkdir(parents=True)
+        shutil.copy(tle, sd / "apps_data" / "flipverse" / "tle.txt")
     steps = [s.format(shots=shots, app=app["appid"]) for s in SMOKE["default"]]
     for seed in (1, 2, 3):
         result = subprocess.run([binary, "--sd", sd, "--seed", str(seed), *steps], capture_output=True, text=True)

@@ -1,6 +1,6 @@
 /*
- * Flippywood - src/astro.c
- * Utilise par : FW Space & Clock
+ * Flipverse - src/astro.c
+ * Utilise par : Space Shuttle
  *
  * Utilitaires d'astronomie : planetes (systeme solaire et ciel de ce soir), heure de Mars
  * avec les sols des rovers, distance des sondes Voyager. Tout est calcule localement.

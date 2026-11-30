@@ -1,6 +1,6 @@
 /*
- * Flippywood - src/onset.c
- * Utilise par : FW Toolbox
+ * Flipverse - src/onset.c
+ * Utilise par : Flippywood
  *
  * Outils de tournage et de photo :
  * - Slate : clap numerique. Bobine, sequence, prise, cadence, et timecode a l'heure du jour

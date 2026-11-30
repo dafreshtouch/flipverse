@@ -1,18 +1,24 @@
-# Flippywood Deck : le grand écran
+# Flipverse Deck : le grand écran
 
 Un boîtier imprimé en 3D avec un écran couleur de 3,5" et une ESP32-S3, relié au Flipper
-par son port GPIO. Les apps Flippywood y envoient leur écran, affiché trois fois plus grand
+par son port GPIO. Les sept apps Flipverse (Flippywood, Skywave, Space Shuttle, Marlin,
+Afterglow, Chronoflip, Ohm Sweet Ohm) y envoient leur écran, affiché trois fois plus grand
 en vert phosphore (ou ambre, orange Flipper, bleu glacier...), et les boutons du boîtier
 pilotent l'app comme ceux du Flipper.
 
-Le boîtier ne sert qu'aux apps Flippywood : il ne montre rien des autres apps ni des menus
-du Flipper. Sans app Flippywood lancée, il affiche un écran d'attente.
+Le boîtier ne sert qu'aux apps Flipverse : il ne montre rien des autres apps ni des menus
+du Flipper. Sans app Flipverse lancée, il affiche un écran d'attente.
+
+**Prototype 3D interactif** : [`prototype/`](prototype) montre le boîtier en 3D avec les
+vraies apps sur son écran ; on le tourne, on l'éclate et on appuie sur ses boutons.
+Pour le préparer : `python3 emulator/build.py` puis `python3 deck/tools/make_prototype.py`,
+et sers le dossier `deck/prototype/` avec n'importe quel serveur web local.
 
 ![Le boîtier, vu de face](img/deck_front.png)
 
 ![Vue éclatée](img/deck_exploded.png)
 
-Trois réglages de couleur et de style, simulés à partir de captures du jeu Docking :
+Trois réglages de couleur et de style, simulés à partir de captures de Space Shuttle :
 
 ![Palettes et styles](img/screen_styles.png)
 
@@ -50,10 +56,10 @@ Couche de 0,2 mm, 3 périmètres, remplissage 15 à 20 %, **sans supports**.
 | `deck_btn_mode.stl` | Bouton latéral MODE | À plat |
 | `deck_bezel.stl` | Cadre noir autour de l'écran (facultatif) | Se colle dans le creux de la face avant |
 
-Le logo `//// FLIPPYWOOD` est gravé en creux : un coup de feutre peinture orange dans les
+Le logo `//// FLIPVERSE` est gravé en creux : un coup de feutre peinture orange dans les
 traits, ou un changement de filament à 0,6 mm si ton imprimante le permet.
 
-Tout est paramétrique dans [`case/flippywood_deck.scad`](case/flippywood_deck.scad)
+Tout est paramétrique dans [`case/flipverse_deck.scad`](case/flipverse_deck.scad)
 (OpenSCAD) : mesure ton écran au pied à coulisse et corrige `pcb_w`, `pcb_h`, `glass_t`,
 `aa_dx` et `aa_dy` en haut du fichier, puis exporte à nouveau les pièces (choisis-les dans
 `part`, F6 puis F7).
@@ -145,7 +151,7 @@ Si la carte n'est pas reconnue au premier envoi, maintiens son bouton BOOT en la
 
 Sans rien installer : le workflow `.github/workflows/deck.yml` compile le firmware à chaque
 push. Dans l'onglet **Actions** du dépôt, section *Artifacts*, récupère
-`flippywood_deck_merged.bin` et envoie-le à l'adresse `0x0` avec
+`flipverse_deck_merged.bin` et envoie-le à l'adresse `0x0` avec
 [esptool-js](https://espressif.github.io/esptool-js/) dans Chrome ou Edge, carte branchée
 en USB. Le même workflow exporte les STL si tu modifies le fichier OpenSCAD.
 
@@ -190,5 +196,5 @@ Les aperçus de ce document se régénèrent avec `python3 deck/tools/make_previ
 
 ```sh
 cd deck/case
-openscad -o ../img/deck_front.png -D 'part="assembly"' --imgsize=1400,1400 --projection=o --camera=0,58,0,0,0,0,300 --colorscheme=Starnight flippywood_deck.scad
+openscad -o ../img/deck_front.png -D 'part="assembly"' --imgsize=1400,1400 --projection=o --camera=0,58,0,0,0,0,300 --colorscheme=Starnight flipverse_deck.scad
 ```

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 dafreshtouch
 # SPDX-License-Identifier: MIT
-"""Met a jour les elements orbitaux (TLE) des satellites suivis par FW Space & Clock.
+"""Met a jour les elements orbitaux (TLE) des satellites suivis par Space Shuttle.
 
 Telecharge les TLE sur CelesTrak, verifie leur somme de controle, puis ecrit :
-  - data/tle.txt       : a deposer dans SD Card/apps_data/flippywood/ (mise a jour sans reinstaller)
+  - data/tle.txt       : a deposer dans SD Card/apps_data/flipverse/ (mise a jour sans reinstaller)
   - src/tle_builtin.inc : les TLE compiles dans l'app (utilises s'il n'y a pas de tle.txt)
 
 Usage : python3 tools/update_tle.py            (telecharge)
@@ -19,8 +19,8 @@ URL = "https://celestrak.org/NORAD/elements/gp.php?CATNR={}&FORMAT=TLE"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADER = [
     "/*",
-    " * Flippywood - src/tle_builtin.inc",
-    " * Utilise par : FW Space & Clock (inclus par src/space.c)",
+    " * Flipverse - src/tle_builtin.inc",
+    " * Utilise par : Space Shuttle (inclus par src/space.c)",
     " *",
     " * Elements orbitaux integres a l'app, utilises s'il n'y a pas de tle.txt sur la carte SD.",
     " * Genere par tools/update_tle.py : ne pas modifier a la main.",
@@ -53,7 +53,7 @@ def main():
     else:
         found = {}
         for catnr, _ in SATELLITES:
-            request = urllib.request.Request(URL.format(catnr), headers={"User-Agent": "flippywood-tle-updater"})
+            request = urllib.request.Request(URL.format(catnr), headers={"User-Agent": "flipverse-tle-updater"})
             with urllib.request.urlopen(request, timeout=30) as response:
                 found.update(parse(response.read().decode("ascii", "replace")))
 

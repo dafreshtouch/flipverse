@@ -1,6 +1,6 @@
 /*
- * Flippywood - src/bench.c
- * Utilise par : FW Toolbox
+ * Flipverse - src/bench.c
+ * Utilise par : Ohm Sweet Ohm
  *
  * Calculs d'electronique pour l'etabli :
  * - Resistor colors : code couleur a 4 ou 5 bagues -> valeur, tolerance, serie E.

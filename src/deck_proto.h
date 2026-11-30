@@ -1,8 +1,8 @@
 /*
- * Flippywood - src/deck_proto.h
- * Utilise par : les cinq apps (deck.c) et le firmware du boitier (deck/firmware)
+ * Flipverse - src/deck_proto.h
+ * Utilise par : toutes les apps (deck.c) et le firmware du boitier (deck/firmware)
  *
- * Protocole serie entre l'app Flipper et le boitier Flippywood Deck (ESP32 + grand ecran).
+ * Protocole serie entre l'app Flipper et le boitier Flipverse Deck (ESP32 + grand ecran).
  * L'app (deck.c) et le firmware du boitier (deck/firmware/src/main.cpp) incluent tous deux
  * ce fichier : une seule definition pour les deux cotes.
  *

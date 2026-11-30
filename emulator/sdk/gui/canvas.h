@@ -1,5 +1,5 @@
 /*
- * Flippywood - emulator/sdk/gui/canvas.h
+ * Flipverse - emulator/sdk/gui/canvas.h
  *
  * Flippywood emulator: the Flipper Zero canvas API, drawn with u8g2 like the real one.
  *

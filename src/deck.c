@@ -1,8 +1,8 @@
 /*
- * Flippywood - src/deck.c
- * Utilise par : les cinq apps (moteur commun)
+ * Flipverse - src/deck.c
+ * Utilise par : toutes les apps (moteur commun)
  *
- * Grand ecran : recopie l'ecran de l'app sur le boitier Flippywood Deck (ESP32 + ecran 3,5")
+ * Grand ecran : recopie l'ecran de l'app sur le boitier Flipverse Deck (ESP32 + ecran 3,5")
  * par l'USART du port GPIO, et rejoue dans l'app les touches du boitier.
  *
  * La GUI nous passe chaque image affichee (gui_add_framebuffer_callback) ; un thread
@@ -251,7 +251,7 @@ static void deck_rx_callback(FuriHalSerialHandle* handle, FuriHalSerialRxEvent e
 
 static void deck_framebuffer_callback(uint8_t* data, size_t size, CanvasOrientation orientation, void* context) {
     Deck* deck = context;
-    UNUSED(orientation); // les apps Flippywood sont toujours a l'horizontale
+    UNUSED(orientation); // les apps Flipverse sont toujours a l'horizontale
     if(size != DECK_FB_SIZE || !deck->linked) return;
     furi_mutex_acquire(deck->fb_mutex, FuriWaitForever);
     memcpy(deck->fb_new, data, DECK_FB_SIZE);

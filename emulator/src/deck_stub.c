@@ -1,8 +1,8 @@
 /*
- * Flippywood - emulator/src/deck_stub.c
+ * Flipverse - emulator/src/deck_stub.c
  *
  * Stand-in for src/deck.c, which drives the Flipper's GPIO serial port to mirror
- * the screen on the Flippywood Deck case. The emulator has no serial port: it
+ * the screen on the Flipverse Deck case. The emulator has no serial port: it
  * behaves as if a case were plugged in, so "Big screen" shows ON once switched on
  * (the 3D prototype, deck/prototype, shows the screen on its virtual case).
  *

@@ -1,6 +1,6 @@
 /*
- * Flippywood - src/radio.c
- * Utilise par : Flippywood
+ * Flipverse - src/radio.c
+ * Utilise par : Skywave
  *
  * Ondes courtes : une petite encyclopedie des signaux radio celebres,
  * presentee comme un recepteur de radioamateur.

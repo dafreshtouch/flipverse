@@ -1,5 +1,5 @@
 /*
- * Flippywood - src/main.c
+ * Flipverse - src/main.c
  * Utilise par : toutes les apps (moteur commun)
  *
  * Glue Flipper : fenetre plein ecran, timer d'animation, son, LED, vibreur,
@@ -17,7 +17,8 @@
 #include <notification/notification_messages.h>
 #include <storage/storage.h>
 
-#define HH_DATA_DIR      EXT_PATH("apps_data/flippywood")
+#define HH_DATA_DIR      EXT_PATH("apps_data/flipverse") // partage par toutes les apps Flipverse
+#define HH_OLD_DATA_DIR  EXT_PATH("apps_data/flippywood") // avant Flipverse (0.8)
 #define HH_CUSTOM_FILE   HH_DATA_DIR "/terminal.txt"
 #define HH_SETTINGS_FILE HH_DATA_DIR "/settings.bin"
 #define HH_SETTINGS_MAGIC    0x48480004 // "HH" + version du format
@@ -150,6 +151,34 @@ bool hh_write_data_file(const char* name, const void* buf, size_t size) {
     storage_file_free(file);
     furi_record_close(RECORD_STORAGE);
     return ok;
+}
+
+/* ---------- Ancien dossier de donnees ---------- */
+
+// Recopie une fois les fichiers de apps_data/flippywood/ dans apps_data/flipverse/,
+// sans ecraser un fichier deja present. L'ancien dossier reste en place.
+static void migrate_old_data(void) {
+    static const char* const names[] = {"settings.bin", "terminal.txt", "tle.txt", "marine.bin"};
+    Storage* storage = furi_record_open(RECORD_STORAGE);
+    File* src = storage_file_alloc(storage);
+    File* dst = storage_file_alloc(storage);
+    char from[96], to[96];
+    uint8_t buf[64];
+    size_t read;
+    storage_simply_mkdir(storage, HH_DATA_DIR);
+    for(size_t i = 0; i < COUNT_OF(names); i++) {
+        snprintf(from, sizeof(from), "%s/%s", HH_OLD_DATA_DIR, names[i]);
+        snprintf(to, sizeof(to), "%s/%s", HH_DATA_DIR, names[i]);
+        if(storage_file_open(src, from, FSAM_READ, FSOM_OPEN_EXISTING) &&
+           storage_file_open(dst, to, FSAM_WRITE, FSOM_CREATE_NEW)) {
+            while((read = storage_file_read(src, buf, sizeof(buf))) > 0) storage_file_write(dst, buf, read);
+        }
+        storage_file_close(dst);
+        storage_file_close(src);
+    }
+    storage_file_free(dst);
+    storage_file_free(src);
+    furi_record_close(RECORD_STORAGE);
 }
 
 /* ---------- Lignes perso du terminal ---------- */
@@ -314,6 +343,7 @@ int32_t hh_main(void) {
     memset(p, 0, sizeof(Platform));
     hh_init(&p->app);
     srand(furi_hal_random_get());
+    migrate_old_data();
     settings_load(&p->app);
     load_custom_lines(&p->app);
 

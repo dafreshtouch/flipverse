@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 dafreshtouch
 # SPDX-License-Identifier: MIT
-"""Version unique de Flippywood : fichier VERSION, application.fam, CHANGELOG.md et badge du README.
+"""Version unique de Flipverse : fichier VERSION, application.fam, CHANGELOG.md et badge des README.
 
 Le projet suit le versionnage semantique MAJEUR.MINEUR.CORRECTIF. Toutes les apps partagent
 la meme version ; fap_version (application.fam) reprend MAJEUR.MINEUR, car le firmware
@@ -26,9 +26,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 VERSION_FILE = ROOT / "VERSION"
 FAM = ROOT / "application.fam"
 CHANGELOG = ROOT / "CHANGELOG.md"
-README = ROOT / "README.md"
+READMES = [ROOT / "README.md", ROOT / "README.fr.md"]  # badge de version dans les deux langues
 BADGE = re.compile(r"badge/version-(\d+\.\d+\.\d+)-")
-REPO_URL = "https://github.com/dafreshtouch/flippywood"
+REPO_URL = "https://github.com/dafreshtouch/flipverse"
 UNRELEASED = "Non publié"
 SEMVER = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 
@@ -63,9 +63,10 @@ def check(tag=None):
             errors.append(f'application.fam : fap_version="{found}", attendu "{short}" (VERSION {version})')
     if not fam_versions():
         errors.append("application.fam : aucun fap_version")
-    badge = BADGE.search(README.read_text(encoding="utf-8"))
-    if badge and badge.group(1) != version:
-        errors.append(f"README.md : badge de version {badge.group(1)}, attendu {version}")
+    for readme in READMES:
+        badge = BADGE.search(readme.read_text(encoding="utf-8")) if readme.exists() else None
+        if badge and badge.group(1) != version:
+            errors.append(f"{readme.name} : badge de version {badge.group(1)}, attendu {version}")
     sections = changelog_sections()
     if not sections or sections[0] != UNRELEASED:
         errors.append(f"CHANGELOG.md : la premiere section doit etre [{UNRELEASED}]")
@@ -98,7 +99,9 @@ def release(target):
     short = ".".join(version.split(".")[:2])
     fam = re.sub(r'fap_version="[^"]*"', f'fap_version="{short}"', FAM.read_text(encoding="utf-8"))
     FAM.write_text(fam, encoding="utf-8")
-    README.write_text(BADGE.sub(f"badge/version-{version}-", README.read_text(encoding="utf-8")), encoding="utf-8")
+    for readme in READMES:
+        if readme.exists():
+            readme.write_text(BADGE.sub(f"badge/version-{version}-", readme.read_text(encoding="utf-8")), encoding="utf-8")
 
     today = datetime.date.today().isoformat()
     text = CHANGELOG.read_text(encoding="utf-8")
@@ -117,7 +120,7 @@ def release(target):
     print("Ensuite :")
     print(f'  git commit -am "release: v{version}"')
     print("  fusionner dans main, puis :")
-    print(f"  git tag -a v{version} -m \"Flippywood {version}\" && git push origin v{version}")
+    print(f"  git tag -a v{version} -m \"Flipverse {version}\" && git push origin v{version}")
 
 
 def main(argv):

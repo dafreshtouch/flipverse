@@ -1,5 +1,5 @@
 /*
- * Flippywood - emulator/sdk/storage/storage.h
+ * Flipverse - emulator/sdk/storage/storage.h
  *
  * Flippywood emulator: SD card files, backed by the host (browser storage or a folder).
  *

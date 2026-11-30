@@ -1,9 +1,9 @@
 /*
- * Flippywood - src/app_savers.c
- * Utilise par : FW Screensavers
+ * Flipverse - src/app_afterglow.c
+ * Utilise par : Afterglow
  *
  * Point d'entree de l'app, ses pages de menu et ses modules.
- * Contenu : ecrans de veille retro, demoscene et spatiaux.
+ * Contenu : les ecrans de veille : retro, demoscene, espace.
  *
  * SPDX-FileCopyrightText: 2026 dafreshtouch
  * SPDX-License-Identifier: MIT
@@ -45,7 +45,7 @@ static const MenuItem menu_space[] = {
 };
 
 const MenuPage menu_pages[] = {
-    {"SCREENSAVERS", menu_main, COUNT_OF(menu_main)},
+    {"AFTERGLOW", menu_main, COUNT_OF(menu_main)},
     {"RETRO", menu_retro, COUNT_OF(menu_retro)},
     {"DEMOSCENE", menu_demo, COUNT_OF(menu_demo)},
     {"SPACE", menu_space, COUNT_OF(menu_space)},
@@ -66,7 +66,7 @@ void app_background(App* app) {
     UNUSED(app);
 }
 
-int32_t flippywood_savers_app(void* arg) {
+int32_t afterglow_app(void* arg) {
     UNUSED(arg);
     return hh_main();
 }

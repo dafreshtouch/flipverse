@@ -1,6 +1,6 @@
 # Travaux d'autres auteurs
 
-Flippywood est sous [licence MIT](LICENSE). Le dépôt contient aussi du code, des polices et
+Flipverse est sous [licence MIT](LICENSE). Le dépôt contient aussi du code, des polices et
 des données d'autres auteurs, qui gardent leur licence. Ce fichier les liste, avec les
 mentions que leurs licences demandent.
 
@@ -117,7 +117,7 @@ SOFTWARE.
 ## Sources des calculs et des données
 
 Ces travaux ont servi de référence. Leurs méthodes et leurs valeurs publiées sont
-réimplémentées dans le code de Flippywood, qui ne contient pas leur code.
+réimplémentées dans le code de Flipverse, qui ne contient pas leur code.
 
 | Domaine | Source |
 | --- | --- |
@@ -135,5 +135,5 @@ licence GPL-3.0), chargée au lancement par le Flipper. Les en-têtes de
 `emulator/sdk/` ont été écrits pour l'émulateur : ils ne reprennent que les noms et
 signatures de cette API.
 
-Flipper Zero est une marque de Flipper Devices Inc. Flippywood est un projet indépendant,
+Flipper Zero est une marque de Flipper Devices Inc. Flipverse est un projet indépendant,
 sans lien avec Flipper Devices.

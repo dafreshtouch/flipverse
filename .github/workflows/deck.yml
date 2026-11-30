@@ -1,9 +1,9 @@
 name: Build Deck (firmware ESP32 + boitier)
 
-# Compile le firmware du boitier Flippywood Deck et exporte les pieces 3D a chaque changement.
+# Compile le firmware du boitier Flipverse Deck et exporte les pieces 3D a chaque changement.
 # Les fichiers se telechargent dans l'onglet Actions, section Artifacts :
-#   flippywood-deck-<ecran> : flippywood_deck_merged.bin, a flasher a l'adresse 0x0
-#   flippywood-deck-stl     : les pieces a imprimer
+#   flipverse-deck-<ecran> : flipverse_deck_merged.bin, a flasher a l'adresse 0x0
+#   flipverse-deck-stl     : les pieces a imprimer
 
 on:
   push:
@@ -48,7 +48,7 @@ jobs:
         run: |
           B=.pio/build/${{ matrix.env }}
           pio pkg exec -p tool-esptoolpy -- esptool.py --chip esp32s3 merge_bin \
-            -o $B/flippywood_deck_merged.bin --flash_mode dio --flash_size 4MB \
+            -o $B/flipverse_deck_merged.bin --flash_mode dio --flash_size 4MB \
             0x0 $B/bootloader.bin 0x8000 $B/partitions.bin \
             0xe000 ~/.platformio/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin \
             0x10000 $B/firmware.bin
@@ -56,8 +56,8 @@ jobs:
       - name: Upload firmware
         uses: actions/upload-artifact@v4
         with:
-          name: flippywood-deck-${{ matrix.env }}
-          path: deck/firmware/.pio/build/${{ matrix.env }}/flippywood_deck_merged.bin
+          name: flipverse-deck-${{ matrix.env }}
+          path: deck/firmware/.pio/build/${{ matrix.env }}/flipverse_deck_merged.bin
 
   case:
     runs-on: ubuntu-latest
@@ -73,11 +73,11 @@ jobs:
         run: |
           mkdir -p out
           for p in front back carrier dpad btn_ok btn_back btn_mode bezel fit_test; do
-            openscad -o out/deck_$p.stl -D "part=\"$p\"" flippywood_deck.scad
+            openscad -o out/deck_$p.stl -D "part=\"$p\"" flipverse_deck.scad
           done
 
       - name: Upload STL
         uses: actions/upload-artifact@v4
         with:
-          name: flippywood-deck-stl
+          name: flipverse-deck-stl
           path: deck/case/out/*.stl

@@ -1,5 +1,5 @@
 /*
- * Flippywood - emulator/src/host.h
+ * Flipverse - emulator/src/host.h
  *
  * What the emulator core needs from its host.
  * In the browser these functions are imported from JavaScript (module "host"),

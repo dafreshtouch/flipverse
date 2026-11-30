@@ -1,7 +1,7 @@
 #pragma once
 
 /*
- * Cablage du boitier Flippywood Deck.
+ * Cablage du boitier Flipverse Deck.
  * Broches choisies pour exister a la fois sur l'ESP32-S3 Super Mini (GPIO 1 a 13, 43, 44)
  * et sur l'ESP32-S3 DevKitC-1.
  *

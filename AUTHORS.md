@@ -5,7 +5,7 @@
 **dafreshtouch** ([github.com/dafreshtouch](https://github.com/dafreshtouch))
 
 Idée et conception du projet, choix des apps et de leurs fonctions, direction du
-développement, publication. Titulaire des droits sur Flippywood, distribué sous la
+développement, publication. Titulaire des droits sur Flipverse et ses apps, distribués sous la
 [licence MIT](LICENSE).
 
 ## Écrit avec Claude

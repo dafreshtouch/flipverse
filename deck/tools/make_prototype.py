@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 dafreshtouch
 # SPDX-License-Identifier: MIT
-"""Prepare le prototype 3D interactif du Flippywood Deck (deck/prototype/).
+"""Prepare le prototype 3D interactif du Flipverse Deck (deck/prototype/).
 
 - Exporte chaque piece du boitier en place depuis OpenSCAD (parts "proto_..."),
   puis les reunit dans deck/prototype/deck.gltf.json (glTF, donnees integrees),
@@ -13,6 +13,7 @@ Prerequis : openscad, pip install trimesh, et python3 emulator/build.py pour les
 Usage : python3 deck/tools/make_prototype.py
 """
 
+import re
 import shutil
 import subprocess
 import sys
@@ -22,7 +23,7 @@ from pathlib import Path
 import trimesh
 
 ROOT = Path(__file__).resolve().parents[2]
-SCAD = ROOT / "deck" / "case" / "flippywood_deck.scad"
+SCAD = ROOT / "deck" / "case" / "flipverse_deck.scad"
 OUT = ROOT / "deck" / "prototype"
 WASM = ROOT / "emulator" / "build" / "wasm"
 
@@ -73,8 +74,11 @@ def main():
     print(f"ok : {gltf.relative_to(ROOT)} ({gltf.stat().st_size // 1024} Ko)")
 
     apps = OUT / "apps"
-    apps.mkdir(exist_ok=True)
-    wasm = sorted(WASM.glob("*.wasm"))
+    shutil.rmtree(apps, ignore_errors=True)
+    apps.mkdir()
+    # Seulement les apps du manifeste : build/wasm peut garder d'anciennes apps
+    appids = re.findall(r'appid="([^"]+)"', (ROOT / "application.fam").read_text(encoding="utf-8"))
+    wasm = [WASM / f"{a}.wasm" for a in appids if (WASM / f"{a}.wasm").exists()]
     if not wasm:
         sys.exit("pas de .wasm : lance d'abord python3 emulator/build.py")
     for f in wasm:

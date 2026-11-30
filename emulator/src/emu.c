@@ -1,5 +1,5 @@
 /*
- * Flippywood - emulator/src/emu.c
+ * Flipverse - emulator/src/emu.c
  *
  * Emulator entry points. This file includes the app's real main.c, so the
  * emulator uses the same settings, SD card files, sound and LED code as the
@@ -25,6 +25,7 @@ EMU_EXPORT(emu_start) void emu_start(void) {
     memset(p, 0, sizeof(Platform));
     hh_init(&p->app);
     srand(furi_hal_random_get());
+    migrate_old_data();
     settings_load(&p->app);
     load_custom_lines(&p->app);
     p->notifications = furi_record_open(RECORD_NOTIFICATION);

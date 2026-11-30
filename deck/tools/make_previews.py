@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 dafreshtouch
 # SPDX-License-Identifier: MIT
-"""Apercus du Flippywood Deck.
+"""Apercus du Flipverse Deck.
 
 - Recupere des images 128 x 64 dans les captures de docs/screens/ (affichees x3).
 - Ecrit deck/case/screen_frame.scad : pixels allumes de l'image d'exemple, pour le rendu 3D.
@@ -20,9 +20,9 @@ OUT_SCAD = ROOT / "deck" / "case" / "screen_frame.scad"
 
 # Captures : (fichier, coin haut-gauche de l'image x3)
 FRAMES = {
-    "docking_approach": ("docking.png", (804, 56)),
-    "docking_final": ("docking.png", (408, 278)),
-    "docking_docked": ("docking.png", (804, 278)),
+    "iss_tracker": ("space_shuttle.png", (416, 64)),
+    "planets": ("space_shuttle.png", (16, 302)),
+    "docking": ("space_shuttle.png", (816, 302)),
 }
 
 # Memes couleurs que le firmware : (fond eclaire, encre)
@@ -70,7 +70,7 @@ def write_scad(fb):
                 x += 1
     lines = ",\n".join(f"    [{a}, {b}, {c}]" for a, b, c in runs)
     OUT_SCAD.write_text(
-        "// Genere par deck/tools/make_previews.py : pixels eclaires d'une image du jeu Docking\n"
+        "// Genere par deck/tools/make_previews.py : pixels eclaires d'une image de Space Shuttle\n"
         "// SPDX-FileCopyrightText: 2026 dafreshtouch\n"
         "// SPDX-License-Identifier: MIT\n"
         "// [x, y, longueur], y vers le bas, pour l'apercu 3D du boitier.\n"
@@ -87,7 +87,7 @@ def font(size):
     return ImageFont.load_default()
 
 
-def render(fb, palette="PHOSPHOR", style="scanlines", status="DOCKING"):
+def render(fb, palette="PHOSPHOR", style="scanlines", status="SPACE SHUTTLE"):
     lit_c, ink_c = PALETTES[palette]
     lit, ink = rgb(lit_c), rgb(ink_c)
     dim = mix(lit_c, 0, 96)
@@ -122,8 +122,8 @@ def render(fb, palette="PHOSPHOR", style="scanlines", status="DOCKING"):
     # Bandeaux
     f = font(16)
     ty = 20
-    d.text((X0, ty), "FLIPPYWOOD", fill=lit, font=f)
-    sx = X0 + 11 * 12
+    d.text((X0, ty), "FLIPVERSE", fill=lit, font=f)
+    sx = X0 + 10 * 12
     for i in range(4):
         x = sx + i * 8
         d.polygon([(x + 5, ty), (x + 8, ty), (x + 3, ty + 15), (x, ty + 15)], fill=(255, 140, 26))
@@ -137,15 +137,15 @@ def render(fb, palette="PHOSPHOR", style="scanlines", status="DOCKING"):
 def main():
     OUT_IMG.mkdir(parents=True, exist_ok=True)
     frames = {name: grab(name) for name in FRAMES}
-    write_scad(frames["docking_approach"])
+    write_scad(frames["iss_tracker"])
 
-    render(frames["docking_approach"]).resize((W * 2, H * 2), Image.NEAREST).save(OUT_IMG / "screen_docking.png")
+    render(frames["iss_tracker"]).resize((W * 2, H * 2), Image.NEAREST).save(OUT_IMG / "screen_space_shuttle.png")
 
     # Planche : trois palettes et trois styles
     combos = [
-        ("docking_approach", "PHOSPHOR", "scanlines"),
-        ("docking_final", "AMBER", "flat"),
-        ("docking_docked", "ICE", "dots"),
+        ("iss_tracker", "PHOSPHOR", "scanlines"),
+        ("planets", "AMBER", "flat"),
+        ("docking", "ICE", "dots"),
     ]
     sheet = Image.new("RGB", (W * 3 + 40, H + 20), (24, 24, 24))
     for i, (name, pal, sty) in enumerate(combos):

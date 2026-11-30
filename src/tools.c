@@ -1,10 +1,10 @@
 /*
- * Flippywood - src/tools.c
- * Utilise par : FW Toolbox
+ * Flipverse - src/tools.c
+ * Utilise par : Flippywood, Ohm Sweet Ohm
  *
- * Briques communes de la boite a outils : bandeau, champs de formulaire, ligne d'aide,
+ * Briques communes des outils de Flippywood (plateau) et d'Ohm Sweet Ohm (electronique) : bandeau, champs de formulaire, ligne d'aide,
  * formats sans virgule flottante dans printf (le firmware n'aime pas les double),
- * series E de resistances et enregistrement des choix dans toolbox.bin.
+ * series E de resistances et enregistrement des choix dans tools.bin.
  *
  * SPDX-FileCopyrightText: 2026 dafreshtouch
  * SPDX-License-Identifier: MIT
@@ -57,7 +57,7 @@ void tools_load(App* app) {
     tb->base_value = 65; // 'A'
 
     ToolboxFile file;
-    if(hh_read_data_file("toolbox.bin", (char*)&file, sizeof(file)) == sizeof(file) &&
+    if(hh_read_data_file("tools.bin", (char*)&file, sizeof(file)) == sizeof(file) &&
        file.magic == TOOLBOX_MAGIC) {
         *tb = file.tb; // chaque module verifie ses index a l'entree
     }
@@ -70,7 +70,7 @@ void tools_touch(App* app) {
 void tools_background(App* app) {
     if(!app->tb_dirty || --app->tb_dirty) return;
     ToolboxFile file = {TOOLBOX_MAGIC, app->tb};
-    hh_write_data_file("toolbox.bin", &file, sizeof(file));
+    hh_write_data_file("tools.bin", &file, sizeof(file));
 }
 
 /* ---------- Dessin ---------- */

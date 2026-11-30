@@ -1,12 +1,12 @@
 <meta charset="utf-8">
-<title>Flippywood Deck 3D</title>
+<title>Flipverse Deck 3D</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=VT323&display=swap">
 <style>
 /* VOICE everyday: a maker showing a prototype on a workbench
    IDEA a product turntable: the printed case lit in a dark studio, alive, buttons you can press
-   PICTURE the 3D case itself, its screen running the real Flippywood apps
+   PICTURE the 3D case itself, its screen running the real Flipverse apps
    COLOUR graphite studio ground, beige plastic, Flipper orange accent, phosphor green for live states
    TYPE Inter Tight 700 + Inter, VT323 on the case screen
    LAYOUT laptop: title strip, stage filling the screen, controls bar below; phone: same order, stage ~60% */
@@ -49,14 +49,14 @@ input[type=range]{accent-color:var(--accent);width:150px}
 <div class="app">
   <header class="top">
     <div>
-      <h1>Flippywood <span>Deck</span></h1>
+      <h1>Flipverse <span>Deck</span></h1>
       <p class="sub">Prototype 3D du boîtier grand écran, avec les vraies apps compilées</p>
     </div>
     <div class="state"><span class="dot" id="dot"></span><span id="stateText">Chargement</span></div>
   </header>
 
   <main class="stage" id="stage">
-    <canvas id="gl" tabindex="0" aria-label="Boîtier Flippywood Deck en 3D. Glisser pour tourner, cliquer sur les boutons du boîtier pour piloter l'app."></canvas>
+    <canvas id="gl" tabindex="0" aria-label="Boîtier Flipverse Deck en 3D. Glisser pour tourner, cliquer sur les boutons du boîtier pour piloter l'app."></canvas>
     <p class="msg" id="msg">Chargement du boîtier…</p>
     <div class="tip" id="tip">Glisse pour tourner · clique la croix, OK, Retour et MODE</div>
   </main>
@@ -85,15 +85,18 @@ input[type=range]{accent-color:var(--accent);width:150px}
 const $ = id => document.getElementById(id);
 
 /* ---------- Apps (WebAssembly de l'emulateur) ---------- */
+// Les sept apps Flipverse ; title = titre du menu principal, que l'app envoie au boitier
 const APPS = [
-  {id: 'flippywood_docking', label: 'Docking', title: 'DOCKING'},
+  {id: 'space_shuttle', label: 'Space Shuttle', title: 'SPACE SHUTTLE'},
   {id: 'flippywood', label: 'Flippywood', title: 'FLIPPYWOOD'},
-  {id: 'flippywood_space', label: 'Space & Clock', title: 'SPACE & CLOCK'},
-  {id: 'flippywood_savers', label: 'Screensavers', title: 'SCREENSAVERS'},
-  {id: 'flippywood_marine', label: 'Marine', title: 'MARINE'},
-  {id: 'flippywood_toolbox', label: 'Toolbox', title: 'TOOLBOX'},
+  {id: 'skywave', label: 'Skywave', title: 'SKYWAVE'},
+  {id: 'marlin', label: 'Marlin', title: 'MARLIN'},
+  {id: 'afterglow', label: 'Afterglow', title: 'AFTERGLOW'},
+  {id: 'chronoflip', label: 'Chronoflip', title: 'CHRONOFLIP'},
+  {id: 'ohm_sweet_ohm', label: 'Ohm Sweet Ohm', title: 'OHM SWEET OHM'},
 ];
-const DEFAULT_PAL = {DOCKING: 0, FLIPPYWOOD: 0, 'SPACE & CLOCK': 0, SCREENSAVERS: 1, MARINE: 3, TOOLBOX: 2};
+// Couleurs par defaut de chaque app : memes valeurs que APP_DEFAULTS du firmware
+const DEFAULT_PAL = {FLIPPYWOOD: 0, SKYWAVE: 1, 'SPACE SHUTTLE': 0, MARLIN: 3, AFTERGLOW: 5, CHRONOFLIP: 1, 'OHM SWEET OHM': 2};
 
 const store = {
   get(k, d) { try { const v = localStorage.getItem('fw-deck3d-' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -103,7 +106,7 @@ const store = {
 // Carte SD en memoire. settings.bin pre-rempli : son, theme Dark, Brussels, Big screen ON
 const sd = new Map();
 const settings = new Uint8Array([4, 0, 0x48, 0x48, 30, 0, 1, 1, 5, 5, 0, 25, 1, 0, 0, 0]);
-sd.set('/ext/apps_data/flippywood/settings.bin', settings);
+sd.set('/ext/apps_data/flipverse/settings.bin', settings);
 const saved = store.get('sd', null);
 if (saved) for (const [k, v] of Object.entries(saved)) sd.set(k, Uint8Array.from(v));
 const sdSave = () => store.set('sd', Object.fromEntries([...sd].map(([k, v]) => [k, [...v]])));
@@ -204,7 +207,7 @@ function miniScreen(kind, step) {
   mx.fillStyle = '#fff'; mx.textBaseline = 'top'; mx.textAlign = 'center';
   if (kind === 'idle') {
     station(64, 11);
-    mx.font = '20px VT323'; mx.fillText('FLIPPYWOOD', 64, 21);
+    mx.font = '20px VT323'; mx.fillText('FLIPVERSE', 64, 21);
     mx.font = '10px VT323'; mx.fillText('APP CLOSED - PRESS OK' + (step & 1 ? '_' : ' '), 64, 42);
     mx.fillText('Menu > Big screen: ON', 64, 53);
   } else {
@@ -222,9 +225,9 @@ function chrome(status, live) {
   const [, lit] = PAL[pal], dim = mix(lit, 0, 96);
   sc.fillStyle = '#000'; sc.fillRect(0, 0, scr.width, scr.height);
   sc.textBaseline = 'top'; sc.font = `${30 * K / 2}px VT323`;
-  sc.fillStyle = css(rgb(lit)); sc.fillText('FLIPPYWOOD', X0 * K, 20 * K);
+  sc.fillStyle = css(rgb(lit)); sc.fillText('FLIPVERSE', X0 * K, 20 * K);
   sc.fillStyle = '#ff8c1a';
-  const sx = (X0 + 104) * K;
+  const sx = (X0 + 94) * K;
   for (let i = 0; i < 4; i++) { const x = sx + i * 8 * K; sc.beginPath(); sc.moveTo(x + 5 * K, 22 * K); sc.lineTo(x + 8 * K, 22 * K); sc.lineTo(x + 3 * K, 36 * K); sc.lineTo(x, 36 * K); sc.fill(); }
   sc.textAlign = 'right'; sc.fillStyle = css(live ? rgb(lit) : dim);
   sc.fillText(status, (X0 + 384 - 20) * K, 20 * K); sc.textAlign = 'left';
@@ -307,7 +310,7 @@ let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
 catch (e) {
   $('msg').hidden = true; $('tip').hidden = true;
-  const img = new Image(); img.src = 'deck_front.png'; img.alt = 'Rendu du boîtier Flippywood Deck, vu de face'; stage.append(img);
+  const img = new Image(); img.src = 'deck_front.png'; img.alt = 'Rendu du boîtier Flipverse Deck, vu de face'; stage.append(img);
 }
 if (renderer) {
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -331,7 +334,7 @@ const COLORS = {
   stripes: [0xff7a1a, 0.5, 0], logo: [0x3a3a3a, 0.6, 0], glass: [0x0c0f0d, 0.2, 0], pcb: [0x1d4f8a, 0.55, 0],
   switches: [0x222222, 0.5, 0], esp: [0x202428, 0.5, 0], usb: [0xc8c8c8, 0.3, 0.8],
 };
-// Decalages de la vue eclatee, comme assembly(1) dans flippywood_deck.scad
+// Decalages de la vue eclatee, comme assembly(1) dans flipverse_deck.scad
 const EXPLODE = { bezel: [0, 0, 6], glass: [0, 0, -8], pcb: [0, 0, -8], screen: [0, 0, -8], carrier: [0, 0, -22], switches: [0, 0, -22],
   dpad: [0, 0, 14], ok: [0, 0, 14], back_btn: [0, 0, 14], mode: [12, 0, 0], back: [0, 0, -40], esp: [0, 0, -40], usb: [0, 0, -40] };
 const parts = {};
