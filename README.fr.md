@@ -1,0 +1,713 @@
+# Flipverse
+
+[English](README.md) · **Français**
+
+[![Build](https://github.com/dafreshtouch/flipverse/actions/workflows/build.yml/badge.svg?branch=dev)](https://github.com/dafreshtouch/flipverse/actions/workflows/build.yml)
+[![Version](https://img.shields.io/badge/version-0.9.0-ff8c28)](CHANGELOG.md)
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-1b130b)](LICENSE)
+![Flipper Zero](https://img.shields.io/badge/Flipper%20Zero-Momentum%20%7C%20officiel-1b130b)
+
+**Flipverse** est un écosystème d'apps pour Flipper Zero : une app par domaine, avec un nom
+qui dit ce qu'elle fait. Le cinéma avec **Flippywood**, la radio avec **Skywave**, l'espace
+avec **Space Shuttle**, la mer avec **Marlin**, les écrans de veille avec **Afterglow**, les
+horloges avec **Chronoflip** et l'électronique avec **Ohm Sweet Ohm**. Tout est dessiné en
+1 bit, 128 × 64, et calculé sur le Flipper, sans internet.
+
+Les apps s'installent ensemble ou une par une, se rangent dans le même dossier
+(`Apps > Flipverse`) et partagent leurs réglages. Pour les essayer sans Flipper,
+l'**émulateur** fait tourner leur vrai code dans un navigateur (voir [Émulateur](#émulateur)).
+
+## Sommaire
+
+- [Les apps](#les-apps) · [Installation](#installation) · [Réglages et carte SD](#réglages-et-carte-sd) · [Commandes](#commandes)
+- Apps en détail : [Flippywood](#flippywood) · [Skywave](#skywave) ·
+  [Space Shuttle](#space-shuttle) · [Marlin](#marlin) · [Afterglow](#afterglow) ·
+  [Chronoflip](#chronoflip) · [Ohm Sweet Ohm](#ohm-sweet-ohm)
+- [Développement](#développement) : [dépôt](#organisation-du-dépôt) ·
+  [code](#organisation-du-code) · [compilation](#compiler) · [émulateur](#émulateur) ·
+  [versions et releases](#versions-et-releases) · [mises à jour automatiques](#mises-à-jour-automatiques)
+- [Dépannage](#dépannage) · [Licence et crédits](#licence-et-crédits)
+
+## Les apps
+
+Une app par domaine, pour que chacune reste légère en mémoire et qu'on installe seulement
+ce qui sert. Elles partagent le même moteur, les mêmes réglages et la même version (voir
+[CHANGELOG.md](CHANGELOG.md)).
+
+| App | Domaine | Fichier | Contenu | .fap |
+| --- | --- | --- | --- | --- |
+| **Flippywood** | Cinéma | `flippywood.fap` | Faux écrans de film, démarrages rétro, clap numérique, timelapse, filtre ND, profondeur de champ, golden hour | 52 Ko |
+| **Skywave** | Radio | `skywave.fap` | 30 stations ondes courtes mythiques : récepteur, décodeur, horaires, fiches | 57 Ko |
+| **Space Shuttle** | Espace | `space_shuttle.fap` | Traceur ISS et passages, planètes, heure de Mars, Voyager, lune, globe, jeu d'amarrage | 90 Ko |
+| **Marlin** | Mer | `marlin.fap` | Marées de la côte belge et de l'Escaut, profondeur, vives-eaux, cap et distance, lune, soleil | 50 Ko |
+| **Afterglow** | Écrans de veille | `afterglow.fap` | 15 écrans de veille rétro, démoscène et spatiaux | 46 Ko |
+| **Chronoflip** | Horloges | `chronoflip.fap` | Horloges binaire, Nixie, à palettes, analogique, chronomètre, Pomodoro, calendrier, lune, soleil | 37 Ko |
+| **Ohm Sweet Ohm** | Électronique | `ohm_sweet_ohm.fap` | Code couleur des résistances, résistance de LED, pont diviseur, NE555, bases | 28 Ko |
+
+La dernière colonne donne la taille du fichier compilé pour Momentum. Des captures d'écran
+et une fiche par app (pour la charte graphique et la promo) sont dans
+[docs/APPS.md](docs/APPS.md) et [docs/screens/](docs/screens/).
+
+## Installation
+
+**Tout l'écosystème** : télécharge `flipverse-X.Y.Z-sd-card.zip` dans la
+[dernière release](https://github.com/dafreshtouch/flipverse/releases/latest) et décompresse-le à la racine de la carte SD du
+Flipper. Il contient `apps/Flipverse/` (les sept apps) et `apps_data/flipverse/tle.txt`
+(les orbites à jour pour Space Shuttle).
+
+**Une app** : télécharge seulement son `.fap` dans la release et copie-le dans
+`SD Card/apps/Flipverse/` (application mobile Flipper en Bluetooth, qFlipper, ou lecteur de
+carte SD).
+
+Les apps apparaissent dans `Apps > Flipverse`. En attendant la première release, les `.fap`
+sont dans l'onglet **Actions** du dépôt (dernier run de *Build*, section *Artifacts*).
+
+Les `.fap` sont compilés pour le firmware **Momentum**. Un `.fap` doit correspondre à la
+version de l'API du firmware installé : si le Flipper affiche une erreur de version d'API au
+lancement, mets le firmware à jour ou [recompile](#compiler) (aussi pour le firmware
+officiel).
+
+## Réglages et carte SD
+
+Réglages dans le menu de chaque app : **Sound** (bips et vibreur, à couper pendant une prise
+son), **Theme** (Dark = texte allumé sur écran éteint, Light = l'inverse) et **Home zone** (la
+ville où se trouve le Flipper, voir [Horloge binaire et fuseaux
+horaires](#horloge-binaire-et-fuseaux-horaires) ; Afterglow et Ohm Sweet Ohm n'en ont pas
+besoin). Les réglages sont **partagés par toutes les apps** : la ville choisie dans l'une vaut
+pour les autres.
+
+Le rétroéclairage reste allumé tant que l'app est ouverte.
+
+Tous les fichiers sont dans `SD Card/apps_data/flipverse/` :
+
+| Fichier | Rôle | Créé par |
+| --- | --- | --- |
+| `settings.bin` | Son, thème, Home zone, réglages du compte à rebours, du Pomodoro et de l'horloge binaire | Les apps, à la fermeture |
+| `marine.bin` | Réglages de Marlin : port, niveau de référence, tirant d'eau, sonde, pied de pilote, déclinaison, trajet et vitesse | Marlin |
+| `tools.bin` | Numéros du clap et valeurs des outils de Flippywood et d'Ohm Sweet Ohm | Flippywood, Ohm Sweet Ohm |
+| `terminal.txt` | Texte personnalisé du Hacker terminal (facultatif) | Toi, voir [Movie props](#movie-props) |
+| `tle.txt` | Éléments orbitaux à jour pour Space Shuttle (facultatif) | Toi, le pack SD ou la [mise à jour hebdomadaire](#mises-à-jour-automatiques) |
+
+Avant Flipverse (version 0.8), ce dossier s'appelait `apps_data/flippywood/`. Au premier
+lancement, les apps recopient ses fichiers dans `apps_data/flipverse/`, sans rien écraser ;
+l'ancien dossier peut ensuite être supprimé.
+
+## Commandes
+
+| Écran | Touches |
+| --- | --- |
+| Partout | **Retour** : revenir au menu (quitter depuis le menu principal) |
+| Hacker terminal | **OK** : auto / manuel. Auto : **Haut / Bas** = vitesse. Manuel : chaque appui sur une flèche tape du texte, l'acteur peut marteler les touches |
+| Access granted / denied, Download bar | **OK** : rejouer |
+| Countdown | Réglage : **Haut / Bas** = 10 s, **Gauche / Droite** = 1 min, **OK** = lancer. Ensuite **OK** = pause, puis retour au réglage à la fin |
+| Boot simulator | **OK** : rejouer la séquence |
+| Starfield, Fire, Tunnel, Plasma | **Haut / Bas** : vitesse ou hauteur des flammes |
+| Game of life | **Haut** : lâcher un planeur. **OK** : nouvelle population |
+| Autres écrans de veille | **OK** : relancer |
+| Binary clock | **Gauche / Droite** : changer de ville. **OK** : vue une ville / vue monde |
+| Stopwatch | **OK** : marche / arrêt. **Bas** : tour (en marche) ou remise à zéro (à l'arrêt) |
+| Pomodoro | Avant de lancer : **Haut / Bas** = durée de concentration (par 5 min). **OK** : lancer / pause. **Droite** : phase suivante. **Bas** : tout remettre à zéro |
+| Calendar | **Gauche / Droite** : mois. **Haut / Bas** : année. **OK** : aujourd'hui |
+| Moon phase | **Gauche / Droite** : jour. **Haut / Bas** : semaine. **OK** : aujourd'hui |
+| Sun & golden hour | **Gauche / Droite** : jour. **Haut / Bas** : ville. **OK** : aujourd'hui, ville d'origine |
+| ISS tracker | **Gauche / Droite** : satellite. **Haut / Bas** : carte → données → passages → ciel → globe. **OK** : zoom ×2 (carte), passage suivant (passages, ciel), centrer sur la Home zone ou sur le satellite (globe) |
+| Planets | **Haut / Bas** : système solaire / ciel de ce soir. **Gauche / Droite** : avancer ou reculer dans le temps (maintenir pour défiler). **OK** : planètes intérieures / extérieures, ou retour à aujourd'hui |
+| Voyager | **Gauche / Droite / OK** : Voyager 1 ou 2 |
+| Rocket launch, Docking | **OK** : recommencer |
+| Hyperspace | **OK** : sauter tout de suite |
+| Starship | **Flèches** : faire tourner le vaisseau. **OK** : facettes / fil de fer |
+| Shortwave radio | **Gauche / Droite** : station précédente / suivante. **OK** : couper / remettre le son. **Bas** : récepteur → décodeur → horaires → fiche ; dans les horaires et la fiche, **Haut / Bas** font défiler le texte, puis passent à la vue voisine |
+
+## Flippywood
+
+`flippywood.fap` : le cinéma. Des écrans qui passent bien en plan serré, des démarrages de
+vieilles machines, et les outils du plateau.
+
+### Movie props
+
+Des écrans qui passent bien en plan serré : terminal de piratage qui tape tout seul (ou au
+rythme où l'acteur martèle les touches), ACCESS GRANTED, ACCESS DENIED, compte à rebours et
+barre de téléchargement. Les textes sont en anglais, par convention de cinéma.
+
+**Texte du terminal personnalisé.** Pour coller au scénario d'un film, crée le fichier
+`SD Card/apps_data/flipverse/terminal.txt` : une ligne de texte par ligne, 21 caractères
+maximum, 32 lignes maximum, sans accents. Le terminal les tape dans l'ordre, en boucle.
+Exemple : [data/terminal_example.txt](data/terminal_example.txt).
+
+### Boot simulator
+
+Le démarrage de machines imaginaires : PC BIOS avec test mémoire, invite DOS, ordinateur
+8 bits en BASIC, console Unix, puis un bureau des années 90. **OK** rejoue la séquence.
+
+### On set
+
+Sauf mention contraire, dans ces outils : **Haut / Bas** choisit le champ, **Gauche / Droite** change la valeur (maintenir pour défiler). Les choix sont mémorisés sur la carte SD, dans `tools.bin`.
+
+- **Slate** : un clap numérique. En haut, la bobine (ROLL), la séquence (SCENE), la prise
+  (TAKE) et la cadence ; au centre, le timecode à l'heure du jour, en 23,976, 24, 25,
+  29,97 drop frame ou 30 images par seconde. **Gauche / Droite** : champ. **Haut / Bas** :
+  valeur (une nouvelle séquence repart à la prise 1). **OK** : clap, avec un bip de 1 kHz,
+  l'écran allumé pendant trois images et la LED verte, puis le timecode du clap affiché
+  2 secondes. **OK long** : prise suivante.
+  Le timecode vient de l'horloge du Flipper, à une ou deux images près : il ne se cale pas
+  sur un enregistreur. Pour synchroniser l'image et le son, on se sert du bip et de l'éclair
+  comme d'un clap classique ; avec **Sound** coupé, il reste l'éclair.
+- **Timelapse** : pour la durée de l'événement (1 min à 24 h), la durée du clip (5 s à
+  2 min) et la cadence (24, 25 ou 30 i/s), l'intervalle entre deux photos et leur nombre ;
+  l'accélération est en haut à droite. **OK** lance un minuteur qui bipe et allume la LED à
+  chaque photo, avec la progression. Il s'arrête si on quitte l'écran.
+- **ND filter** : le temps de pose avec un filtre gris neutre (ND2 à ND64000, soit 1 à 16
+  diaphragmes), à partir de la vitesse mesurée sans filtre. **OK** lance le compte à rebours
+  de la pose (à partir d'une seconde) : LED rouge pendant la pose, un bip à chacune des
+  trois dernières secondes, puis un bip long et le vibreur.
+- **Depth of field** : zone de netteté, profondeur de champ et distance hyperfocale, selon
+  le capteur (plein format, APS-C, Super 35, Micro 4/3, 1 pouce), la focale (8 à 600 mm),
+  l'ouverture (f/1.2 à f/22) et la distance de mise au point (30 cm à 100 m). L'échelle du bas
+  montre la zone nette de 25 cm à l'infini. Cercles de confusion : 30, 20, 25, 15 et 11 µm.
+- **Sun & golden hour** : lever et coucher du soleil, golden hour et heure bleue, le même
+  écran que dans [Chronoflip](#horloges-et-outils).
+
+## Skywave
+
+`skywave.fap` : la radio. Une petite encyclopédie des signaux radio célèbres, présentée comme un récepteur de
+radioamateur. **Le Flipper ne capte pas ces fréquences** (son module radio couvre
+300 à 928 MHz) : les sons et le décodeur sont des simulations, fidèles au format de chaque
+station. Pour les écouter pour de vrai, un WebSDR comme `websdr.ewi.utwente.nl` couvre
+0 à 29 MHz depuis un navigateur.
+
+Quatre vues par station :
+
+- **Récepteur** : fréquence (VFO), bande et longueur d'onde, mode (USB, AM, CW, FM…),
+  S-mètre et waterfall animés au rythme du signal simulé. L'étiquette en haut à droite donne
+  l'état en direct : `TX NOW` (émission en cours selon la grille), `IN 2H13` (prochaine
+  émission dans moins de 24 h), `NEXT TUE`, `IRREG` (actif sans horaire fixe), `ON AIR`
+  (en continu), `ARCHIVE`, `DORMANT` ou `EVENTS`.
+- **Décodeur** : l'enveloppe du signal et ce qui « se dit » (groupes de chiffres, Morse
+  décodé, bulletin météo d'exemple…). Mention SIM : tout est simulé.
+- **Horaires** : la prochaine émission (ou celle en cours) en UTC et à l'heure de ta
+  **Home zone**, le compte à rebours, la fréquence, puis la grille complète : jours, heure
+  UTC, heure locale (`+1` = le lendemain), fréquence. Pour les stations sans grille fixe,
+  les créneaux et fréquences relevés récemment.
+- **Fiche** : fréquences, mode, origine, période d'activité et description.
+
+| Catégorie | Stations |
+| --- | --- |
+| Russian markers | UVB-76 « The Buzzer », The Pip, The Squeaky Wheel |
+| Numbers stations | Lincolnshire Poacher, Cherry Ripe, Swedish Rhapsody, E06 English Man, E07 English Man 000, V07 Spanish Lady, S06 Russian Man, E11 Oblique, S11a Cherta, M12, M14, M01 (Morse), V13 New Star (Taïwan), V28 The Parrot (Corée du Nord), V32 (persan, 2026), HM01 et V02a Atencion (Cuba), E10 NATO Alphabet (Israël) |
+| Time signals | DCF77, WWV, CHU (Canada) |
+| Ham & utility | Balises NCDXF/IARU, ISS (ARISS), Shannon VOLMET, HFGCS (US Air Force) |
+| Cold War legends | Russian Woodpecker (radar Duga), SAQ Grimeton |
+
+### Horaires des stations
+
+Les grilles viennent des relevés d'octobre 2026 publiés dans la lettre *Numbers & Oddities*
+n° 349 (d'après Priyom et les écouteurs). Les jours et les heures sont assez stables, mais
+les stations russes changent de fréquence chaque mois ou presque : la fréquence affichée
+est la dernière relevée. Un créneau russe comprend souvent trois émissions identiques à
+20 minutes d'intervalle, chacune sur sa propre fréquence ; le récepteur change de fréquence
+tout seul entre deux émissions.
+
+Pour mettre une grille à jour, modifie les tableaux `sched_…` en haut de `src/radio.c` : chaque
+ligne donne les jours (`MON | THU`, `WEEKDAYS`, `DAILY`…), l'heure UTC de la première
+émission (`HM(15, 0)`) et jusqu'à trois fréquences en kHz.
+
+Quatre stations tournent **en temps réel** à partir de l'horloge du Flipper (mention LIVE SIM) :
+
+- **DCF77** : le vrai code horaire de la minute en cours (heure légale allemande de la minute
+  suivante, bits de parité compris), bit par bit, avec la seconde en cours.
+- **WWV** : les tops de chaque seconde, la tonalité de minute (et d'heure), l'annonce de l'heure UTC.
+- **CHU** : impulsions de 300 ms, silences des secondes 29 et 51 à 59, top de minute (0,5 s)
+  et d'heure (1 s, puis 9 s de silence), code FSK des secondes 31 à 39, annonce bilingue.
+- **Balises NCDXF** : la balise réellement en émission sur 14,100 MHz à cet instant
+  (cycle de 3 minutes), son indicatif en Morse puis les quatre traits de 100 W à 0,1 W.
+
+Les mélodies d'indicatif (Lincolnshire Poacher, Cherry Ripe) sont des airs du domaine public ;
+le carillon de New Star est un air original. Les messages simulés (groupes, EAM, Skyking)
+sont inventés.
+Les sons des marqueurs russes sont des évocations : rythme fidèle, timbre approximatif.
+
+## Space Shuttle
+
+`space_shuttle.fap` : l'espace. Tout est calculé sur le Flipper, sans internet, à partir de
+l'horloge et de la **Home zone**.
+
+### ISS tracker
+
+Position en direct de l'ISS, de la station chinoise Tiangong et du télescope Hubble, calculée
+avec SGP4, le modèle utilisé par le NORAD et les sites de suivi. Vérifié contre la
+bibliothèque de référence : écart de quelques mètres sur la position, et ±1 s sur les heures
+de passage.
+
+- **Carte** : la trace au sol (pointillés fins : l'orbite passée ; trait plein : l'orbite à
+  venir au soleil ; tirets : dans l'ombre de la Terre), la zone d'où le satellite est
+  au-dessus de l'horizon, le terminateur jour / nuit, ta ville. Le symbole en bas à droite
+  dit si le satellite est éclairé par le Soleil. **OK** zoome ×2 autour du satellite.
+- **Données** : latitude, longitude, altitude, vitesse, ce qu'il survole (ville proche ou
+  océan), numéro d'orbite, période, élévation et azimut vus de ta ville, âge des éléments.
+- **Passages** : les 8 prochains passages au-dessus de ta ville (sur 3 jours), à l'heure
+  locale : jour, heure de lever, élévation maximale, direction d'arrivée et de départ, durée.
+  `*` = visible à l'œil nu : satellite éclairé, ciel noir (Soleil sous −6°), à plus de 10°
+  de hauteur. Un bip, une vibration et la LED verte préviennent une minute avant un passage visible
+  si l'écran est ouvert.
+- **Ciel** : le passage choisi sur une carte du ciel (horizon en cercle, nord en haut, zénith
+  au centre), heures de lever, maximum et coucher, compte à rebours, puis la position en
+  direct pendant le passage.
+- **Globe** : la Terre vue de l'espace, centrée sur le satellite ou sur ta ville, avec le
+  jour et la nuit réels.
+
+Les éléments orbitaux (TLE) intégrés datent du **30 novembre 2026**. La précision baisse avec
+le temps (quelques kilomètres par jour, davantage après une manœuvre de l'ISS) : l'écran
+Données affiche leur âge et « UPDATE » après deux semaines. Pour les mettre à jour, ou suivre
+d'autres satellites, crée le fichier `SD Card/apps_data/flipverse/tle.txt` et colle-y des
+TLE au format CelesTrak (nom sur une ligne, puis les lignes 1 et 2), par exemple depuis
+`celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=TLE` pour l'ISS. Jusqu'à 5
+satellites ; un TLE plus récent qu'un satellite intégré le remplace. Seules les orbites de
+moins de 225 minutes sont gérées (pas les satellites géostationnaires ni GPS).
+
+### Planets
+
+- **Système solaire** vu de dessus, positions du jour (planètes intérieures ou extérieures),
+  avec la distance de chaque planète à la Terre et le temps que met la lumière. Les flèches
+  font avancer ou reculer le temps.
+- **Ce soir** : Mercure, Vénus, Mars, Jupiter et Saturne, leur hauteur et direction
+  maintenant, et le meilleur moment pour les voir pendant la nuit qui vient.
+
+Éléments orbitaux du JPL (Standish), précision de quelques minutes d'arc.
+
+### Mars clock
+
+L'heure martienne (MTC, comme l'horloge Mars24 de la NASA), le numéro de sol, l'année
+martienne et la saison (Ls), le sol de mission et l'heure locale des rovers Curiosity et
+Perseverance, et le délai d'une liaison radio Terre-Mars. Vérifié sur les sols publiés par
+la NASA.
+
+### Voyager
+
+La distance de Voyager 1 ou 2 à la Terre, qui défile en direct au kilomètre, le temps que met
+leur signal à nous parvenir (Voyager 1 a passé un jour-lumière le 18 novembre 2026), la
+distance au Soleil, et l'heure d'arrivée d'une commande envoyée maintenant. Modèle calé sur
+les distances publiées par la NASA, à environ 0,1 % près.
+
+### Moon phase et Earth globe
+
+La phase de lune, comme dans [Chronoflip](#horloges-et-outils). La Terre tourne, éclairée comme en ce moment, avec la position réelle de l'ISS et son orbite.
+
+### Docking game
+
+Menu **Docking game** de Space Shuttle. Amarre ta capsule au port d'une station
+spatiale, sur six axes. La physique est newtonienne : chaque appui tire une impulsion qui
+ajoute un peu de vitesse, et rien ne freine tout seul. Il faut arriver à 0 m centré, droit
+et lentement.
+
+**OK** change le groupe de commandes des flèches (affiché en haut à droite) :
+
+| Groupe | Gauche / Droite | Haut / Bas |
+| --- | --- | --- |
+| **MOVE** | glisser à gauche / à droite | monter / descendre |
+| **TURN** | lacet (tourner le nez) | tangage (lever / baisser le nez) |
+| **FWD** | roulis | avancer / freiner |
+
+Maintenir une flèche tire des impulsions en rafale. **Retour** : menu.
+
+À l'écran : le réticule fixe est ta caméra, la croix est fixée sur le port. Le bandeau donne
+la distance et la vitesse (négative = tu te rapproches). Les six voyants sous le bandeau
+passent au plein quand un axe est dans la tolérance : approche, Y, Z, roulis, tangage, lacet.
+La ligne du bas détaille le groupe en cours, avec les vitesses. Un rond clignotant au bord
+indique où est le port s'il sort du champ.
+
+| Niveau | Départ | Tolérances au contact |
+| --- | --- | --- |
+| **Easy** | 50 m, décalé, déjà droit | 0,35 m, 0,30 m/s |
+| **Normal** | 80 m, décalé et tourné sur les trois axes | 0,25 m, 2°, 0,25 m/s |
+| **Hard** | 120 m, en dérive et en rotation, 500 impulsions de carburant | 0,20 m, 1°, 0,20 m/s |
+
+Le score récompense la vitesse, l'économie d'impulsions et la précision ; le meilleur score
+est gardé jusqu'à la fermeture de l'app.
+
+## Marlin
+
+`marlin.fap`. Tout est calculé sur le Flipper, sans internet.
+
+**À lire avant de s'en servir.** Ce sont des prédictions astronomiques : le vent et la pression
+peuvent décaler le niveau réel de plusieurs décimètres, et une surcote de tempête de beaucoup
+plus. Le calcul de profondeur part de la sonde que tu lis sur ta carte : il ne connaît ni
+l'envasement, ni la houle, ni l'enfoncement du bateau en route. Le cap est une ligne droite
+qui ignore les bancs de sable, les chenaux, le trafic et les courants. L'outil ne remplace ni
+les tables officielles ni les cartes marines.
+
+### Ports
+
+| Ports | Ce qui est calculé | Écart avec les tables officielles |
+| --- | --- | --- |
+| Nieuwpoort, Oostende, Zeebrugge | Heures et hauteurs, courbe complète (49 composantes harmoniques) | ≈ 4 min et 4-5 cm d'écart type ; au pire 18 min et 13 cm (janvier et juin 2025) |
+| Blankenberge | Idem, interpolé entre Oostende et Zeebrugge | non comparé |
+| Vlissingen, Prosperpolder, Antwerpen | Heures et hauteurs déduites de Zeebrugge (ports rattachés), courbe en demi-sinusoïdes | ≈ 5-7 min et 5 cm d'écart type ; au pire 28 min et 13 cm (janvier 2025, le mois qui a servi au réglage) |
+| Terneuzen, Hansweert, Dunkerque, Gravelines, Calais, Boulogne | **Heure de la pleine mer seulement**, par l'écart moyen officiel avec Antwerpen ou Oostende | approximatif : l'écart réel varie de quelques dizaines de minutes |
+
+Pour les ports rattachés, le réglage ne repose que sur janvier 2025 ; un contrôle sur trois
+jours de juin à Antwerpen donne jusqu'à 17 minutes et 15 cm d'écart. Pour la dernière ligne,
+il n'y a ni hauteur, ni courbe, ni calcul de profondeur : je n'ai pas trouvé de constantes
+de marée librement utilisables pour la Zélande intérieure et la côte française.
+
+### Écrans
+
+- **Tide table** : pleines et basses mers du jour, heure locale, et le niveau actuel avec le
+  sens de la marée. **Gauche / Droite** : port. **Haut / Bas** : jour. **OK** : aujourd'hui.
+- **Tide curve** : la courbe sur 24 h. **Gauche / Droite** déplace le curseur par 10 minutes
+  pour lire la hauteur à une heure donnée (il passe au jour voisin en bout de courbe).
+  **Haut / Bas** : port. **OK** : revenir à maintenant.
+- **Depth & draft** : calcul de profondeur. Tu saisis le **tirant d'eau** (Draft), la **sonde
+  de la carte** à l'endroit visé (Chart, en mètres sous le zéro des cartes ; négative pour
+  une zone qui découvre) et le **pied de pilote** voulu (Margin). L'écran donne la hauteur
+  d'eau et l'eau sous la quille maintenant, la hauteur de marée nécessaire
+  (tirant d'eau + pied de pilote − sonde), le verdict (`OK UNTIL 22:36`, `TOO SHALLOW NOW`,
+  `AGROUND NOW`…) et les créneaux du jour où il y a assez d'eau.
+  **Haut / Bas** (ou OK) : champ. **Gauche / Droite** : valeur, par 10 cm (maintenir pour
+  défiler), ou port. Les valeurs sont mémorisées sur la carte SD (`marine.bin`).
+- **Springs & neaps** : le marnage de chacun des 16 prochains jours, avec la date de la
+  prochaine vive-eau (S) et de la prochaine morte-eau (N).
+- **Course & distance** : cap vrai et magnétique, distance en milles, durée à la vitesse
+  choisie et cap retour entre Nieuwpoort, Oostende, Blankenberge, Zeebrugge, Vlissingen,
+  Breskens, Dunkerque, Gravelines, Calais, Boulogne et Ramsgate (entrées des ports, saisies
+  à la minute d'arc près : à vérifier sur la carte). Pas de route vers Anvers ou Terneuzen :
+  une ligne droite n'a pas de sens sur l'Escaut.
+  **Haut / Bas** : départ. **Gauche / Droite** : arrivée. **OK** : vitesse (4 à 25 nœuds).
+  **OK long** : déclinaison magnétique, 2° E par défaut, à régler d'après ta carte.
+- **Moon phase** et **Sun & golden hour** : les mêmes écrans que dans Chronoflip.
+
+Dans les écrans de marée, **OK long** change le niveau de référence : **LAT** (zéro des cartes
+marines, par défaut ; renommé ALAT en 2026) ou **TAW** (comme les tables grand public). Le
+calcul de profondeur travaille toujours par rapport au zéro des cartes.
+
+### Méthode
+
+Nieuwpoort, Oostende, Zeebrugge : prédiction harmonique à 49 composantes, avec les constantes
+publiées pour ces marégraphes (« Harmonic tidal predictions », Infrastructuur in het
+Leefmilieu 1/99, analyses 1978-1996), puis calées sur les tables officielles de janvier et
+juin 2025 : niveau moyen ajusté, onde annuelle réduite de moitié, deux petites ondes
+retournées, une onde très incertaine écartée. Vlissingen, Prosperpolder, Antwerpen : pour la
+pleine mer et la basse mer, décalage en temps et hauteur calculés à partir de la marée de
+Zeebrugge (relations linéaires ajustées sur les Getijtafels 2025). Les autres ports : écarts
+moyens de pleine mer publiés dans les Getijtafels de la Vlaamse Hydrografie.
+
+## Afterglow
+
+`afterglow.fap` : les écrans de veille. Tous tournent tout seuls ; **OK** relance
+l'animation.
+
+### Retro
+
+- **Starfield** : voyage dans les étoiles, **Haut / Bas** règle la vitesse.
+- **Code rain** : pluie de caractères façon film de hackers.
+- **Pipes** : des tuyaux qui se construisent jusqu'à remplir l'écran.
+- **3D maze** : promenade dans un labyrinthe en fil de fer.
+- **Flying floppies** : des disquettes qui traversent l'écran.
+
+### Demoscene
+
+- **Bouncing logo** : le logo FLIPVERSE rebondit et change de style à chaque bord. Quand il
+  touche pile un coin, l'écran fête ça (« CORNER! », bip, LED verte) et compte les coins.
+- **Game of life** : l'automate de Conway sur un tore de 64 × 32 cellules. Il repart tout seul
+  quand la population s'éteint ou se fige.
+- **Fire**, **Tunnel**, **Plasma** : effets calculés pixel par pixel, tramés en 1 bit pour
+  simuler des niveaux de gris.
+- **Lissajous** : figures d'oscilloscope sur graticule, qui tournent et changent toutes les
+  15 secondes.
+
+### Space
+
+- **Rocket launch** : compte à rebours, allumage, décollage, max-Q, largage des boosters et
+  du premier étage, mise en orbite, avec la télémétrie (temps de vol accéléré).
+- **Hyperspace** : croisière, chargement de l'hyperpropulseur, saut, tunnel, puis sortie près
+  d'une planète.
+- **Starship** : un vaisseau 3D à facettes ombrées, à faire tourner avec les flèches.
+- **Docking** : approche d'une station jusqu'à l'amarrage, vue de la caméra d'alignement, avec
+  distance, vitesse et écarts.
+
+Les vaisseaux, la fusée et la station sont des dessins originaux.
+
+## Chronoflip
+
+`chronoflip.fap` : les horloges de geek et les outils du temps.
+
+### Horloge binaire et fuseaux horaires
+
+L'horloge du Flipper donne l'heure locale, sans notion de fuseau. Règle donc **Home zone**
+dans le menu de l'app sur la ville dont ton Flipper affiche l'heure (Brussels par défaut) :
+l'heure des autres villes s'en déduit, heure d'été et heure d'hiver comprises.
+
+- **Vue une ville** : heures, minutes et secondes en binaire, avec le nom de la ville, son
+  décalage UTC du moment et `+1d` / `-1d` quand elle est déjà au lendemain ou encore à la veille.
+- **Vue monde** : quatre villes à la fois, heures (5 bits) et minutes (6 bits). Un `+` ou un `-`
+  après le code de la ville signale le lendemain ou la veille.
+
+Villes : Los Angeles, New York, São Paulo, UTC, London, Brussels, Dubai, Delhi, Bangkok,
+Hong Kong, Tokyo, Sydney. Pour en ajouter une, ajoute une ligne au tableau `zones` de
+`src/zones.c` (avec ses coordonnées, utilisées par l'écran du soleil) et augmente `ZONE_COUNT`
+dans `src/app.h`.
+
+Les règles de changement d'heure (Europe, États-Unis, Australie) sont codées en dur : si un
+pays les modifie un jour, il faudra mettre `src/zones.c` à jour.
+
+### Horloges et outils
+
+- **Flip clock** : horloge à palettes, les volets basculent à chaque changement de minute.
+- **Analog clock** : cadran à aiguilles, avec l'heure, la date et la ville.
+- **Stopwatch** : chronomètre au centième, avec les deux derniers tours.
+- **Pomodoro** : 4 sessions de concentration (25 min par défaut), pauses de 5 min, puis une
+  pause longue de 15 min. Chaque fin de phase bipe, vibre et allume la LED, même si un autre
+  écran de l'app est affiché.
+- **Calendar** : le mois avec les numéros de semaine ISO et le jour en surbrillance.
+- **Moon phase** : aspect de la lune, phase, pourcentage éclairé, âge et prochaine pleine ou
+  nouvelle lune. L'image est inversée si la ville d'origine est dans l'hémisphère sud.
+- **Sun & golden hour** : lever et coucher du soleil, golden hour (soleil entre −4° et +6°)
+  et heure bleue (entre −6° et −4°), le matin et le soir, pour les 12 villes. La ligne du bas
+  dit en direct si on est en golden hour ou en heure bleue, et combien de temps il reste, ou
+  dans combien de temps commence la prochaine golden hour.
+
+Le chronomètre et le Pomodoro continuent de tourner quand on revient au menu ou qu'on passe
+sur un autre écran ; ils s'arrêtent quand on quitte l'app.
+
+Précision : les heures du soleil sont à 3 minutes près, la phase de lune à quelques dixièmes
+de pour cent d'éclairage près, et les dates des phases à environ une demi-heure près.
+
+## Ohm Sweet Ohm
+
+`ohm_sweet_ohm.fap` : l'électronique de l'établi. Sauf mention contraire, dans ces outils : **Haut / Bas** choisit le champ, **Gauche / Droite** change la valeur (maintenir pour défiler). Les choix sont mémorisés sur la carte SD, dans `tools.bin`.
+
+- **Resistor colors** : le code couleur des résistances à 4 ou 5 bagues. **Gauche /
+  Droite** : bague. **Haut / Bas** : couleur (seules les couleurs permises pour cette bague
+  défilent). **OK** : 4 ou 5 bagues, en gardant la valeur. Affiche la valeur, la tolérance
+  et la série normalisée qui la contient (E12, E24 ou E96). L'écran du Flipper n'a pas de
+  couleurs : les bagues sont nommées en dessous du dessin (BLK, BRN, RED, ORG, YEL, GRN, BLU,
+  VIO, GRY, WHT, GLD, SLV).
+- **LED resistor** : la résistance série pour 1 à 6 LED (rouge, jaune, orange, verte,
+  verte 3 V, bleue, blanche, UV, infrarouge, avec leur tension directe typique), selon
+  l'alimentation (3 à 24 V) et le courant (1 à 50 mA). Donne la valeur exacte, la valeur E24
+  juste au-dessus, le courant obtenu, la puissance dissipée et la puissance de résistance à
+  choisir (au moins le double).
+- **Voltage divider** : pour une tension d'entrée et une tension de sortie voulue (par pas
+  de 0,1 V), la meilleure paire de résistances E24, la tension obtenue avec son écart, et le
+  courant du pont. Pratique pour ramener une tension vers une entrée analogique.
+- **555 timer** : le NE555 en astable. Pour R1, R2 (100 Ω à 1 MΩ) et C (1 nF à 68 µF) :
+  fréquence, temps haut et bas, rapport cyclique, et le signal dessiné. **OK** fait entendre
+  la fréquence sur le haut-parleur (de 20 Hz à 8 kHz), ou clignoter la LED au rythme de la
+  sortie quand elle est plus lente.
+- **Number bases** : un nombre de 8 ou 16 bits en décimal, signé, hexadécimal, octal et
+  binaire, avec son caractère ASCII ou le nom du caractère de contrôle. **Haut / Bas** : ±1.
+  **Gauche / Droite** : bit sous le curseur. **OK** : inverser ce bit. **OK long** : 8 ou
+  16 bits.
+
+Les calculs suivent les formules usuelles : hyperfocale H = f² / (N × c) + f ; NE555 :
+temps haut 0,693 × (R1 + R2) × C, temps bas 0,693 × R2 × C. Les résultats sont indicatifs :
+vérifie la fiche technique des composants.
+
+## Développement
+
+### Organisation du dépôt
+
+```text
+flipverse/
+├── application.fam         les apps : sources, icône, catégorie, version de chacune
+├── VERSION                 version du projet (MAJEUR.MINEUR.CORRECTIF)
+├── CHANGELOG.md            historique des versions
+├── LICENSE                 licence MIT
+├── AUTHORS.md              auteur, part écrite par Claude, contributions
+├── THIRD_PARTY_NOTICES.md  code, polices et données d'autres auteurs
+├── CONTRIBUTING.md         comment contribuer
+├── src/                    code C des apps (voir le tableau ci-dessous)
+├── icons/                  icônes 10 × 10 des apps (icon_<appid>.png)
+├── data/                   fichiers pour la carte SD : tle.txt, exemple de terminal.txt
+├── docs/                   fiche des apps et captures d'écran
+├── emulator/               émulateur web et natif, tests
+├── tools/                  update_tle.py (TLE), version.py (versions)
+└── .github/workflows/      build.yml, release.yml, update-data.yml
+```
+
+### Organisation du code
+
+Chaque fichier de `src/` commence par un en-tête : son rôle et les apps qui le compilent.
+
+| Fichier | Rôle | Apps |
+| --- | --- | --- |
+| `app.h` | En-tête unique : modes, état de chaque écran, menus, modules, prototypes | toutes |
+| `main.c` | Glue Flipper : écran, timer, son, LED, vibreur, carte SD, réglages, reprise de l'ancien dossier | toutes |
+| `core.c` | Moteur de menu et aiguillage des modes | toutes |
+| `gfx.c` | Thème, rectangles rognés, gros texte, sprites, tramage, framebuffer, mini terminal | toutes |
+| `zones.c` | Fuseaux horaires, heure d'été, calendrier, coordonnées des villes | toutes |
+| `app_flippywood.c` | Point d'entrée, menus et modules de Flippywood | Flippywood |
+| `app_skywave.c` | Point d'entrée et menu de Skywave | Skywave |
+| `app_space_shuttle.c` | Point d'entrée, menus et modules de Space Shuttle | Space Shuttle |
+| `app_marlin.c` | Point d'entrée et menu de Marlin | Marlin |
+| `app_afterglow.c` | Point d'entrée, menus et modules d'Afterglow | Afterglow |
+| `app_chronoflip.c` | Point d'entrée et menu de Chronoflip | Chronoflip |
+| `app_ohm_sweet_ohm.c` | Point d'entrée et menu d'Ohm Sweet Ohm | Ohm Sweet Ohm |
+| `props.c` | Accessoires de film | Flippywood |
+| `boot.c` | Simulateur de boot (moteur de script + bureau) | Flippywood |
+| `onset.c` | Clap, timelapse, filtre ND, profondeur de champ | Flippywood |
+| `tools.c` | Outils : bandeau, champs, formats, séries E, réglages `tools.bin` | Flippywood, Ohm Sweet Ohm |
+| `bench.c` | Code couleur, résistance de LED, pont diviseur, NE555, bases | Ohm Sweet Ohm |
+| `radio.c` | Stations ondes courtes : données, grilles horaires, sons simulés, récepteur, décodeur, fiches | Skywave |
+| `sat.c` | Calculs orbitaux : TLE, SGP4, repères, Soleil, recherche des passages | Space Shuttle |
+| `space.c` | Traceur de satellites (carte, données, passages, ciel, globe) | Space Shuttle |
+| `astro.c` | Planètes, heure de Mars, Voyager | Space Shuttle |
+| `worldmap.c` | Masques terre / mer de la carte et du globe | Space Shuttle |
+| `tle_builtin.inc` | TLE intégrés, générés par `tools/update_tle.py` | Space Shuttle |
+| `docking.c` | Jeu d'amarrage | Space Shuttle |
+| `marine.c` | Marées, profondeur, cap et distance | Marlin |
+| `tide_table.inc` | Constantes harmoniques des marées | Marlin |
+| `savers.c` | Écrans de veille rétro (étoiles, pluie de code, tuyaux, labyrinthe, disquettes) | Afterglow |
+| `demo.c` | Écrans de veille démoscène (logo, vie, feu, tunnel, plasma, Lissajous) | Afterglow |
+| `ships.c` | Écrans de veille spatiaux (fusée, hyperespace, vaisseau, amarrage) | Afterglow |
+| `clocks.c` | Horloges, chronomètre, Pomodoro, calendrier | Chronoflip |
+| `sky.c` | Lune et soleil (phase, lever, coucher, golden hour) | Flippywood, Space Shuttle, Marlin, Chronoflip |
+
+Chaque écran est un **module** (`enter`, `tick`, `draw`, `input`) déclaré dans `app.h` et
+branché dans le `app_*.c` de son app. Le timer appelle `tick` 20 fois par seconde
+(`HH_TICK_MS` = 50 ms).
+
+Quelques recettes :
+
+- **Ajouter une machine au simulateur de boot** : un tableau `BootStep` dans `src/boot.c` et
+  une ligne de menu dans `src/app_flippywood.c`.
+- **Ajouter une app à l'écosystème** : un `src/app_<appid>.c` (menus et modules), une icône
+  `icons/icon_<appid>.png` et un bloc `App(...)` dans `application.fam` avec
+  `fap_category="Flipverse"`. L'émulateur, les tests et les releases la prennent
+  automatiquement.
+- **Ajouter une ville** : une ligne au tableau `zones` de `src/zones.c` (avec ses
+  coordonnées) et `ZONE_COUNT` dans `src/app.h`.
+- **Mettre à jour une grille radio** : les tableaux `sched_…` en haut de `src/radio.c`.
+- **Suivre d'autres satellites** : la liste `SATELLITES` de `tools/update_tle.py`.
+
+Les fonctions du firmware marquées `-` dans `api_symbols.csv` (comme `atof` ou `abs`) ne
+sont pas disponibles pour une app : les utiliser donne l'erreur « Missing Imports » au
+lancement, même si la compilation réussit.
+
+### Compiler
+
+Avec [ufbt](https://pypi.org/project/ufbt/), pour le firmware Momentum :
+
+```sh
+pip install ufbt
+ufbt update --index-url=https://up.momentum-fw.dev/firmware/directory.json
+ufbt                                  # les sept .fap arrivent dans dist/
+ufbt launch APPID=space_shuttle       # compile, envoie et lance une app (Flipper en USB)
+```
+
+Pour le firmware officiel, lance simplement `ufbt update` à la place de la deuxième ligne.
+
+Sans rien installer : le workflow `build.yml` compile les `.fap` à chaque push. Ils se
+téléchargent dans l'onglet **Actions** du dépôt, section *Artifacts*.
+
+### Émulateur
+
+`emulator/` fait tourner toutes les apps hors du Flipper, à partir du **vrai code de `src/`** :
+la liste des fichiers vient de `application.fam`, et `src/main.c` est réutilisé tel quel
+(réglages, carte SD, son). Seule la couche Flipper est remplacée : l'écran est dessiné avec
+u8g2 et les cinq polices du firmware, au pixel près.
+
+**Dans un navigateur** : une page HTML autonome, avec l'écran, la croix directionnelle et
+Retour (clavier : flèches, Entrée, Échap), l'appui long et la répétition comme sur le
+Flipper, le son, la LED, le vibreur, une horloge réglable (heure choisie, accélérée jusqu'à
+× 3600) et une carte SD éditable (`terminal.txt`, `tle.txt`…).
+
+```sh
+sudo apt install clang lld wasi-libc libclang-rt-18-dev-wasm32 gcc-multilib   # une fois
+python3 emulator/build.py        # crée emulator/dist/flipverse-emulator.html
+```
+
+Sans rien installer : chaque push produit la page dans l'onglet **Actions** (artifact
+`flipverse-emulator`), et chaque release la joint à ses fichiers.
+
+**En natif, pour tester** : chaque app compilée avec AddressSanitizer et UBSan, pilotée par
+un script de touches, qui enregistre des captures PNG.
+
+```sh
+python3 emulator/build.py --test     # compilation stricte comme ufbt, puis test de fumée de chaque app
+emulator/build/native/space_shuttle --time "2026-12-24 21:00:00" ok ok wait:40 shot:iss.png
+```
+
+`python3 emulator/screens.py` régénère ensuite les captures de `docs/screens/`.
+
+Étapes du script : `up`, `down`, `left`, `right`, `ok`, `back` (appui court), `long:ok`,
+`hold:right:2000`, `wait:20` (ticks de 50 ms), `shot:fichier.png`, `fuzz:500`, `restart`.
+Le détail est en tête de `emulator/native/run.c` ; l'architecture dans
+[emulator/README.md](emulator/README.md).
+
+### Versions et releases
+
+Le projet suit le [versionnage sémantique](https://semver.org/lang/fr/) :
+`MAJEUR.MINEUR.CORRECTIF`. On augmente MAJEUR quand un changement casse quelque chose
+(format des réglages, fichiers de la carte SD), MINEUR pour une nouveauté (un écran, une
+app, une station), CORRECTIF pour une correction.
+
+- **Une seule version pour toutes les apps**, dans le fichier `VERSION`. `fap_version`, dans
+  `application.fam`, en reprend `MAJEUR.MINEUR` (le firmware n'accepte que deux nombres).
+- Chaque changement visible est noté dans la section **[Non publié]** de
+  [CHANGELOG.md](CHANGELOG.md), au fil de l'eau.
+- `python3 tools/version.py check` vérifie que tout concorde. La CI le lance à chaque push.
+
+Branches : **`dev`** pour le développement, **`main`** pour le code publié. Les versions
+sont des tags `vX.Y.Z` posés sur `main`.
+
+Publier une version :
+
+```sh
+python3 tools/version.py release minor     # ou major, patch, ou un numéro : 0.9.0
+git commit -am "release: v0.10.0"
+# fusionner dev dans main (pull request), puis sur main :
+git tag -a v0.10.0 -m "Flipverse 0.10.0"
+git push origin v0.10.0
+```
+
+`tools/version.py release` met à jour `VERSION` et `application.fam`, puis transforme la
+section [Non publié] du CHANGELOG en section datée. Le tag déclenche `release.yml`, qui
+vérifie la version, compile les `.fap` et l'émulateur, et crée la release GitHub avec les
+notes du CHANGELOG.
+
+### Mises à jour automatiques
+
+Le Flipper n'a pas d'accès à internet : l'automatisation se fait sur GitHub, et il reste à
+copier les fichiers sur la carte SD.
+
+| Workflow | Quand | Ce qu'il fait |
+| --- | --- | --- |
+| `build.yml` | Chaque push et pull request | Vérifie la version, compile les `.fap`, teste les apps dans l'émulateur, publie l'émulateur en artifact |
+| `release.yml` | Tag `vX.Y.Z` | Publie la release : pack pour la carte SD, `.fap`, `tle.txt`, émulateur, notes du CHANGELOG |
+| `update-data.yml` | Chaque lundi, ou **Actions** > *Weekly data update* > *Run workflow* | Télécharge les TLE à jour sur CelesTrak (`tools/update_tle.py`), les enregistre dans `data/tle.txt` et `src/tle_builtin.inc`, recompile et remet à jour la release `data` |
+
+Liens stables vers les données de la semaine, à garder en favori sur le téléphone :
+[`…/releases/download/data/tle.txt`](https://github.com/dafreshtouch/flipverse/releases/download/data/tle.txt) et
+[`…/releases/download/data/space_shuttle.fap`](https://github.com/dafreshtouch/flipverse/releases/download/data/space_shuttle.fap).
+`tle.txt` va dans `SD Card/apps_data/flipverse/`, les `.fap` dans `SD Card/apps/Flipverse/`.
+
+Les marées, les planètes, Mars et Voyager n'ont pas besoin de mise à jour. Les grilles radio
+se mettent à jour à la main, par une modification du dépôt ; la compilation suit
+automatiquement.
+
+## Dépannage
+
+Si le Flipper affiche « Not enough RAM » au lancement, redémarre-le puis relance l'app : la
+mémoire libre se fragmente à l'usage.
+
+Si le « Dark Mode » global de Momentum est activé, les couleurs sont inversées par le
+firmware : règle alors **Theme** sur l'autre valeur.
+
+## Licence et crédits
+
+Flipverse est un logiciel libre, sous [licence MIT](LICENSE) : tu peux l'utiliser, le
+modifier et le redistribuer, y compris dans un projet commercial, en gardant la mention de
+copyright. Chaque fichier source porte son identifiant de licence
+(`SPDX-License-Identifier: MIT`).
+
+- **Auteur** : dafreshtouch, titulaire des droits.
+- **Écrit avec Claude** (Anthropic), sous la direction de l'auteur : code, outils et
+  documentation. Le détail est dans [AUTHORS.md](AUTHORS.md).
+- **Travaux d'autres auteurs** : u8g2 (BSD 2 clauses) et les cinq polices du Flipper dans
+  l'émulateur, le masque terre / mer de global-land-mask (MIT), et les sources des calculs
+  (SGP4, marées, planètes, horaires radio). Licences et mentions dans
+  [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **Contribuer** : [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Flipper Zero est une marque de Flipper Devices Inc. Flipverse est un projet indépendant,
+sans lien avec Flipper Devices.

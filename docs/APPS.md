@@ -214,7 +214,7 @@ Ce sont des propositions de départ, à réécrire avec ta voix.
 
 ## 12. Informations pratiques
 
-- Dépôt : `github.com/dafreshtouch/flippywood`
+- Dépôt : `github.com/dafreshtouch/flipverse`
 - Compatibilité : Flipper Zero, firmware Momentum (testé dans l'émulateur du dépôt, compilé
   pour Momentum).
 - Installation : le pack `flipverse-X.Y.Z-sd-card.zip` de chaque release, à décompresser à

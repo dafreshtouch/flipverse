@@ -20,8 +20,8 @@ python3 emulator/build.py --test   # les cinq apps tournent sans erreur mémoire
 ```
 
 Pour voir le résultat sans Flipper : `python3 emulator/build.py`, puis ouvre
-`emulator/dist/flipverse-emulator.html`. Les dépendances et le reste sont dans le README,
-section *Développement*.
+`emulator/dist/flipverse-emulator.html`. Les dépendances et le reste sont dans le
+[README](README.fr.md#développement), section *Développement*.
 
 ## Dans la pull request
 

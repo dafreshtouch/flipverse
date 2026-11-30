@@ -3,8 +3,8 @@ name: Weekly data update
 # Chaque lundi : telecharge les elements orbitaux (TLE) a jour, les enregistre dans le depot,
 # recompile les apps et remet a jour la release "data" (pre-release, distincte des versions
 # vX.Y.Z) avec les .fap et le fichier tle.txt. Liens stables :
-#   https://github.com/dafreshtouch/flippywood/releases/download/data/tle.txt
-#   https://github.com/dafreshtouch/flippywood/releases/download/data/space_shuttle.fap
+#   https://github.com/dafreshtouch/flipverse/releases/download/data/tle.txt
+#   https://github.com/dafreshtouch/flipverse/releases/download/data/space_shuttle.fap
 
 on:
   schedule:

@@ -7,7 +7,7 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 [versionnage sémantique](https://semver.org/lang/fr/) : `MAJEUR.MINEUR.CORRECTIF`. Toutes
 les apps partagent une seule version, celle du fichier `VERSION` ; `fap_version` dans
 `application.fam` en reprend `MAJEUR.MINEUR`. La marche à suivre pour publier une version est
-dans le README, section *Versions et releases*.
+dans le [README](README.fr.md#versions-et-releases), section *Versions et releases*.
 
 ## [Non publié]
 
@@ -65,8 +65,11 @@ FW Marine, en `fap_version` 0.8 ou 0.9).
 - Dépôt réorganisé : le code dans `src/`, les icônes dans `icons/`, les fichiers de la carte
   SD (`tle.txt`, exemple de `terminal.txt`) dans `data/`. Chaque fichier source commence par
   un en-tête uniforme : nom, apps qui l'utilisent, rôle, licence.
-- README réécrit pour l'écosystème, avec une partie développement.
+- README réécrit pour l'écosystème, avec une partie développement, en anglais
+  (`README.md`) et en français (`README.fr.md`).
+- Le dépôt GitHub s'appelle désormais `dafreshtouch/flipverse` (les anciens liens
+  `flippywood` redirigent).
 - Mise à jour hebdomadaire des TLE : une seule release `data` remise à jour chaque lundi, au
   lieu d'une nouvelle release par semaine.
 
-[Non publié]: https://github.com/dafreshtouch/flippywood/commits/dev
+[Non publié]: https://github.com/dafreshtouch/flipverse/commits/dev

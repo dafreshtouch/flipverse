@@ -53,7 +53,7 @@ def main():
     else:
         found = {}
         for catnr, _ in SATELLITES:
-            request = urllib.request.Request(URL.format(catnr), headers={"User-Agent": "flippywood-tle-updater"})
+            request = urllib.request.Request(URL.format(catnr), headers={"User-Agent": "flipverse-tle-updater"})
             with urllib.request.urlopen(request, timeout=30) as response:
                 found.update(parse(response.read().decode("ascii", "replace")))
 
