@@ -1,6 +1,6 @@
 /*
  * Flippywood - src/zones.c
- * Utilise par : les cinq apps (moteur commun)
+ * Utilise par : toutes les apps (moteur commun)
  *
  * Fuseaux horaires et calendrier.
  *

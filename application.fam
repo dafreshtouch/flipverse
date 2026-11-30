@@ -1,4 +1,4 @@
-# Flippywood : cinq apps Flipper Zero qui partagent le moteur (src/main.c, core.c, gfx.c,
+# Flippywood : six apps Flipper Zero qui partagent le moteur (src/main.c, core.c, gfx.c,
 # zones.c) et les reglages (apps_data/flippywood/settings.bin : son, theme, ville).
 # Chacune reste legere en memoire.
 #
@@ -89,4 +89,19 @@ App(
     fap_version="0.9",
     fap_author="dafreshtouch",
     fap_description="Sailor's tools for the Belgian coast and Scheldt: tides, depth vs draft, springs and neaps, course and distance, moon and sun",
+)
+
+App(
+    appid="flippywood_toolbox",
+    name="FW Toolbox",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="flippywood_toolbox_app",
+    sources=["src/main.c", "src/core.c", "src/gfx.c", "src/zones.c", "src/app_toolbox.c", "src/tools.c", "src/onset.c", "src/bench.c"],
+    requires=["gui", "notification", "storage"],
+    stack_size=4 * 1024,
+    fap_category="Tools",
+    fap_icon="icons/icon_toolbox.png",
+    fap_version="0.9",
+    fap_author="dafreshtouch",
+    fap_description="On-set and electronics tools: slate with timecode, timelapse, ND filter, depth of field, resistor colors, LED resistor, divider, 555, number bases",
 )

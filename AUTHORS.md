@@ -14,7 +14,7 @@ développement, publication. Titulaire des droits sur Flippywood, distribué sou
 outils et la documentation de ce dépôt, sous la direction de dafreshtouch, dans des sessions
 [Claude Code](https://claude.com/claude-code) :
 
-- les cinq apps (`src/`), leurs calculs et leurs écrans ;
+- les apps (`src/`), leurs calculs et leurs écrans ;
 - l'émulateur (`emulator/`), les outils (`tools/`) et les workflows (`.github/workflows/`) ;
 - le README, le CHANGELOG, la fiche des apps (`docs/`) et les captures d'écran.
 

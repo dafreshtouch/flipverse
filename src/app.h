@@ -9,7 +9,7 @@
 
 /*
  * Flippywood - src/app.h
- * Utilise par : les cinq apps (moteur commun)
+ * Utilise par : toutes les apps (moteur commun)
  *
  * En-tete unique du projet : modes, etat de chaque ecran (union App.s), menus,
  * modules et prototypes de tous les fichiers.
@@ -19,7 +19,7 @@
  *   core.c      moteur de menu et aiguillage des modes
  *   gfx.c       helpers de dessin (theme, gros texte, sprites, tramage, mini terminal)
  *   zones.c     fuseaux horaires, calendrier, villes
- *   app_*.c     point d'entree, menus et modules de chacune des cinq apps
+ *   app_*.c     point d'entree, menus et modules de chacune des apps
  *   props.c     accessoires de film (terminal, access, compte a rebours, download)
  *   boot.c      simulateur de demarrage de vieilles machines
  *   radio.c     stations ondes courtes (recepteur simule, decodeur, horaires, fiches)
@@ -33,6 +33,9 @@
  *   worldmap.c  masques terre / mer
  *   docking.c   jeu d'amarrage (FW Docking)
  *   marine.c    marees, profondeur, cap et distance (FW Marine)
+ *   tools.c     boite a outils : formulaires, formats, series E, reglages (FW Toolbox)
+ *   onset.c     clap, timelapse, filtre ND, profondeur de champ (FW Toolbox)
+ *   bench.c     resistances, LED, pont diviseur, NE555, bases (FW Toolbox)
  */
 
 #include <furi.h>
@@ -108,6 +111,17 @@ typedef enum {
     ModeTideSprings,
     ModeCourse,
     ModeDepth,
+    // Boite a outils : tournage et photo (onset.c)
+    ModeSlate,
+    ModeTimelapse,
+    ModeNdFilter,
+    ModeDof,
+    // Boite a outils : electronique (bench.c)
+    ModeResistor,
+    ModeLedResistor,
+    ModeDivider,
+    Mode555,
+    ModeBases,
 } Mode;
 
 typedef enum {
@@ -528,6 +542,40 @@ typedef struct {
 
 #define HH_CUSTOM_MAX 32
 
+/* ---------- Boite a outils (tools.c, onset.c, bench.c) ---------- */
+
+// Etat d'un ecran d'outil, remis a zero a chaque entree
+typedef struct {
+    uint8_t field; // champ selectionne
+    uint8_t last_second; // clap : seconde de l'horloge au tick precedent
+    uint32_t second_tick; // clap : tick ou cette seconde a commence
+    uint8_t clap; // clap : ticks restants d'affichage du clap
+    char clap_tc[16]; // clap : timecode fige au moment du clap
+    bool running; // minuteur (timelapse, pose longue) ou ecoute (NE555)
+    uint32_t start; // tick de depart du minuteur
+    uint16_t shots; // timelapse : photos deja signalees
+    uint8_t flash; // ticks restants d'un eclair (LED, ecran)
+    uint8_t beeped; // pose longue : dernier bip de compte a rebours
+} ToolState;
+
+// Choix des outils, gardes d'un lancement a l'autre (toolbox.bin)
+typedef struct {
+    uint16_t roll, scene, take; // clap
+    uint8_t fps; // clap : index dans la liste des cadences
+    uint8_t tl_event, tl_clip, tl_fps; // timelapse
+    uint8_t nd_shutter, nd_stops; // filtre ND
+    uint8_t dof_sensor, dof_focal, dof_aperture, dof_distance; // profondeur de champ
+    uint8_t res_band[5]; // code couleur : couleur de chaque bague
+    uint8_t res_five; // 1 = 5 bagues
+    uint8_t led_supply, led_color, led_current, led_count; // resistance de LED
+    uint8_t div_vin; // pont diviseur : tension d'entree (index)
+    uint16_t div_vout; // pont diviseur : tension de sortie voulue (dixiemes de V)
+    uint8_t t555_r1, t555_r2, t555_c; // NE555 astable
+    uint16_t base_value; // bases
+    uint8_t base_wide; // 1 = 16 bits
+    uint8_t base_bit; // bit sous le curseur
+} ToolboxSettings;
+
 typedef struct App {
     Mode mode;
     bool sound;
@@ -584,6 +632,7 @@ typedef struct App {
         ShipsState ships;
         DockGame dock;
         TideState tide;
+        ToolState tool;
     } s;
     // Outils marins : choix gardes d'un ecran a l'autre
     uint8_t tide_port;
@@ -595,6 +644,10 @@ typedef struct App {
     bool marine_loaded;
     uint8_t marine_dirty; // ticks avant l'enregistrement des reglages marins
     uint16_t dock_best[3]; // meilleurs scores de la session
+    // Boite a outils : choix memorises sur la carte SD
+    ToolboxSettings tb;
+    bool tb_loaded;
+    uint8_t tb_dirty; // ticks avant l'enregistrement de toolbox.bin
 
     // Lignes perso du terminal, chargees depuis la carte SD (optionnel)
     char custom[HH_CUSTOM_MAX][TERM_COLS + 1];
@@ -773,6 +826,31 @@ void docking_enter(App* app);
 void docking_tick(App* app);
 void docking_draw(Canvas* canvas, App* app);
 void docking_input(App* app, InputKey key, InputType type);
+
+/* tools.c */
+void tools_load(App* app);
+void tools_touch(App* app); // un choix a change : toolbox.bin sera enregistre
+void tools_background(App* app); // appele a chaque tick par FW Toolbox
+void tools_header(Canvas* canvas, App* app, const char* title, const char* right);
+void tools_field(Canvas* canvas, App* app, int32_t x, int32_t y, int32_t w, const char* label, const char* value, bool selected);
+void tools_hint(Canvas* canvas, App* app, const char* text);
+void tools_fixed(char* out, size_t size, float value, uint8_t decimals); // nombre a virgule fixe
+void tools_si(char* out, size_t size, float value, const char* unit); // 3 chiffres + prefixe SI
+void tools_duration(char* out, size_t size, float seconds); // 1/250 s, 2.5 s, 4 min 16 s
+void tools_distance(char* out, size_t size, float mm); // 45 cm, 2.35 m, 120 m
+float tools_e_series(float value, uint8_t series, int8_t direction); // 0 = proche, 1 = au-dessus
+const char* tools_e_label(uint16_t significant, uint8_t digits); // "E12", "E24", "E96" ou NULL
+uint8_t tools_step(uint8_t index, uint8_t count, int32_t delta); // index borne dans [0, count[
+
+void onset_enter(App* app);
+void onset_tick(App* app);
+void onset_draw(Canvas* canvas, App* app);
+void onset_input(App* app, InputKey key, InputType type);
+
+void bench_enter(App* app);
+void bench_tick(App* app);
+void bench_draw(Canvas* canvas, App* app);
+void bench_input(App* app, InputKey key, InputType type);
 
 void radio_enter(App* app);
 void radio_tick(App* app);

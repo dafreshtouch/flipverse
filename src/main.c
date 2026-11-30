@@ -1,6 +1,6 @@
 /*
  * Flippywood - src/main.c
- * Utilise par : les cinq apps (moteur commun)
+ * Utilise par : toutes les apps (moteur commun)
  *
  * Glue Flipper : fenetre plein ecran, timer d'animation, son, LED, vibreur,
  * et lecture optionnelle des lignes perso du terminal sur la carte SD.

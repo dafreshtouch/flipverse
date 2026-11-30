@@ -1,8 +1,8 @@
 /*
  * Flippywood - src/core.c
- * Utilise par : les cinq apps (moteur commun)
+ * Utilise par : toutes les apps (moteur commun)
  *
- * Moteur de menu et aiguillage vers les modes, communs aux cinq apps.
+ * Moteur de menu et aiguillage vers les modes, communs a toutes les apps.
  * Les menus et les modules de chaque app sont dans les fichiers app_*.c.
  * Retour : revient au menu depuis un mode, quitte l'app depuis le menu principal.
  *

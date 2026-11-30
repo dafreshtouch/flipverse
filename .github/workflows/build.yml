@@ -1,7 +1,7 @@
 name: Build
 
 # A chaque push et pull request : verifie la version, compile les .fap avec ufbt,
-# teste les cinq apps dans l'emulateur (AddressSanitizer + UBSan) et publie
+# teste toutes les apps dans l'emulateur (AddressSanitizer + UBSan) et publie
 # l'emulateur web en artifact (onglet Actions > ce run > Artifacts).
 
 on:

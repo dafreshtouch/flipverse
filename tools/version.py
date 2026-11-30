@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: MIT
 """Version unique de Flippywood : fichier VERSION, application.fam, CHANGELOG.md et badge du README.
 
-Le projet suit le versionnage semantique MAJEUR.MINEUR.CORRECTIF. Les cinq apps partagent
+Le projet suit le versionnage semantique MAJEUR.MINEUR.CORRECTIF. Toutes les apps partagent
 la meme version ; fap_version (application.fam) reprend MAJEUR.MINEUR, car le firmware
 n'accepte que deux nombres.
 
