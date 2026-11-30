@@ -5,6 +5,7 @@
  * Moteur de menu et aiguillage vers les modes, communs a toutes les apps.
  * Les menus et les modules de chaque app sont dans les fichiers app_*.c.
  * Retour : revient au menu depuis un mode, quitte l'app depuis le menu principal.
+ * Maintenir OK sur une entree du menu : son aide, si l'app en a une (help.c).
  *
  * SPDX-FileCopyrightText: 2026 dafreshtouch
  * SPDX-License-Identifier: MIT
@@ -16,7 +17,7 @@
 
 /* ---------- Changement de mode ---------- */
 
-static void hh_enter(App* app, Mode mode) {
+void hh_enter(App* app, Mode mode) {
     hh_beep_stop(app);
     hh_led(app, HhLedOff);
     memset(&app->s, 0, sizeof(app->s));
@@ -49,6 +50,14 @@ void hh_init(App* app) {
 
 /* ---------- Menu ---------- */
 
+/* L'aide d'une entree du menu : celle de son ecran ou de sa page */
+static const HelpTopic* menu_item_help(const MenuItem* item) {
+    if(item->action == ActMode) return help_find(HelpMode, item->value);
+    if(item->action == ActPage) return help_find(HelpPage, item->value);
+    if(item->action == ActHelp) return help_find(HelpGuide, 0);
+    return NULL;
+}
+
 static void menu_draw(Canvas* canvas, App* app) {
     const MenuPage* page = &menu_pages[app->menu_page];
     uint8_t pos = app->menu_pos[app->menu_page];
@@ -60,6 +69,13 @@ static void menu_draw(Canvas* canvas, App* app) {
     hh_bg(canvas, app);
     canvas_set_font(canvas, FontPrimary);
     canvas_draw_str(canvas, 3, 10, page->title);
+    // L'entree choisie a une aide : on le signale dans le bandeau
+    if(menu_item_help(&page->items[pos])) {
+        uint16_t title_w = canvas_string_width(canvas, page->title);
+        canvas_set_font(canvas, FontBatteryPercent);
+        const char* hint = title_w + 58 < HH_W ? "hold OK: ?" : "?";
+        canvas_draw_str_aligned(canvas, HH_W - 3, 9, AlignRight, AlignBottom, hint);
+    }
 
     canvas_set_font(canvas, FontSecondary);
     for(uint8_t i = 0; i < MENU_VISIBLE && top + i < page->count; i++) {
@@ -97,6 +113,10 @@ static bool menu_input(App* app, InputKey key, InputType type) {
     uint8_t* pos = &app->menu_pos[app->menu_page];
     uint8_t* top = &app->menu_top[app->menu_page];
 
+    if(key == InputKeyOk && type == InputTypeLong) {
+        help_open(app, menu_item_help(&page->items[*pos]));
+        return true;
+    }
     if(type != InputTypeShort && type != InputTypeRepeat) return true;
 
     switch(key) {
@@ -120,6 +140,8 @@ static bool menu_input(App* app, InputKey key, InputType type) {
             app->dark = !app->dark;
         } else if(item->action == ActZone) {
             app->zone_home = (app->zone_home + 1) % ZONE_COUNT;
+        } else if(item->action == ActHelp && type == InputTypeShort) {
+            help_open(app, help_find(HelpGuide, 0));
         }
         return true;
     }
@@ -161,7 +183,9 @@ void hh_draw(Canvas* canvas, App* app) {
     }
 
     const Module* module = module_of(app->mode);
-    if(module) {
+    if(app->mode == ModeHelp) {
+        help_draw(canvas, app);
+    } else if(module) {
         module->draw(canvas, app);
     } else {
         menu_draw(canvas, app);
@@ -173,6 +197,10 @@ bool hh_input(App* app, InputKey key, InputType type) {
 
     if(key == InputKeyBack) {
         if(type == InputTypeShort || type == InputTypeLong) hh_enter(app, ModeMenu);
+        return true;
+    }
+    if(app->mode == ModeHelp) {
+        help_input(app, key, type);
         return true;
     }
     const Module* module = module_of(app->mode);

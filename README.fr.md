@@ -100,6 +100,7 @@ l'ancien dossier peut ensuite être supprimé.
 | Écran | Touches |
 | --- | --- |
 | Partout | **Retour** : revenir au menu (quitter depuis le menu principal) |
+| Menu de Marlin et de Space Shuttle | **Maintenir OK** sur une entrée : son guide, ce que montre l'écran et comment s'en servir (**Haut / Bas** défilement, **Gauche / Droite** page, **OK** ouvre l'écran). L'entrée **Guide** explique l'app |
 | Hacker terminal | **OK** : auto / manuel. Auto : **Haut / Bas** = vitesse. Manuel : chaque appui sur une flèche tape du texte, l'acteur peut marteler les touches |
 | Access granted / denied, Download bar | **OK** : rejouer |
 | Countdown | Réglage : **Haut / Bas** = 10 s, **Gauche / Droite** = 1 min, **OK** = lancer. Ensuite **OK** = pause, puis retour au réglage à la fin |
@@ -235,7 +236,8 @@ Les sons des marqueurs russes sont des évocations : rythme fidèle, timbre appr
 ## Space Shuttle
 
 `space_shuttle.fap` : l'espace. Tout est calculé sur le Flipper, sans internet, à partir de
-l'horloge et de la **Home zone**.
+l'horloge et de la **Home zone**. Chaque écran s'explique sur le Flipper : maintenir **OK** sur
+son entrée du menu, ou ouvrir **Guide** (textes en anglais, comme l'interface).
 
 ### ISS tracker
 
@@ -332,7 +334,9 @@ est gardé jusqu'à la fermeture de l'app.
 
 ## Marlin
 
-`marlin.fap`. Tout est calculé sur le Flipper, sans internet.
+`marlin.fap`. Tout est calculé sur le Flipper, sans internet. Chaque écran s'explique sur le
+Flipper (champs, touches, lecture du résultat, limites) : maintenir **OK** sur son entrée du
+menu, ou ouvrir **Guide** (textes en anglais, comme l'interface).
 
 **À lire avant de s'en servir.** Ce sont des prédictions astronomiques : le vent et la pression
 peuvent décaler le niveau réel de plusieurs décimètres, et une surcote de tempête de beaucoup
@@ -612,6 +616,8 @@ Chaque fichier de `src/` commence par un en-tête : son rôle et les apps qui le
 | `app.h` | En-tête unique : modes, état de chaque écran, menus, modules, prototypes | toutes |
 | `main.c` | Glue Flipper : écran, timer, son, LED, vibreur, carte SD, réglages, reprise de l'ancien dossier | toutes |
 | `core.c` | Moteur de menu et aiguillage des modes | toutes |
+| `help.c` | Écrans d'aide : texte replié et défilant, ouvert depuis le menu (maintenir OK) | toutes |
+| `help_marlin.c`, `help_space_shuttle.c` | Textes d'aide de Marlin et de Space Shuttle (`help_none.c` : les apps qui n'en ont pas encore) | Marlin, Space Shuttle |
 | `gfx.c` | Thème, rectangles rognés, gros texte, sprites, tramage, framebuffer, mini terminal | toutes |
 | `zones.c` | Fuseaux horaires, heure d'été, calendrier, coordonnées des villes | toutes |
 | `app_flippywood.c` | Point d'entrée, menus et modules de Flippywood | Flippywood |

@@ -97,6 +97,7 @@ folder can then be deleted.
 | Screen | Keys |
 | --- | --- |
 | Everywhere | **Back**: return to the menu (exit from the main menu) |
+| Menu of Marlin and Space Shuttle | **Hold OK** on an entry: its guide, what the screen shows and how to use it (**Up / Down** scroll, **Left / Right** page, **OK** opens the screen). The **Guide** entry explains the app |
 | Hacker terminal | **OK**: auto / manual. Auto: **Up / Down** = speed. Manual: each arrow press types some text, so the actor can mash the keys |
 | Access granted / denied, Download bar | **OK**: replay |
 | Countdown | Setup: **Up / Down** = 10 s, **Left / Right** = 1 min, **OK** = start. Then **OK** = pause, and back to setup at the end |
@@ -231,7 +232,8 @@ The Russian marker sounds are evocations: faithful rhythm, approximate timbre.
 ## Space Shuttle
 
 `space_shuttle.fap`: space. Everything is computed on the Flipper, offline, from the clock
-and the **Home zone**.
+and the **Home zone**. Every screen explains itself on the Flipper: hold **OK** on its menu
+entry, or open **Guide**.
 
 ### ISS tracker
 
@@ -324,7 +326,9 @@ closes.
 
 ## Marlin
 
-`marlin.fap`: the sea. Everything is computed on the Flipper, offline.
+`marlin.fap`: the sea. Everything is computed on the Flipper, offline. Every screen explains
+itself on the Flipper (fields, keys, how to read the result, limits): hold **OK** on its menu
+entry, or open **Guide**.
 
 **Read before use.** These are astronomical predictions: wind and air pressure can shift the
 actual level by several decimeters, and a storm surge by much more. The depth calculation
@@ -604,6 +608,8 @@ comments are in French.
 | `app.h` | Single header: modes, per-screen state, menus, modules, prototypes | all |
 | `main.c` | Flipper glue: screen, timer, sound, LED, vibration, SD card, settings, old folder migration | all |
 | `core.c` | Menu engine and mode dispatch | all |
+| `help.c` | Help screens: wrapped, scrolling text opened from the menu (hold OK) | all |
+| `help_marlin.c`, `help_space_shuttle.c` | Help texts of Marlin and Space Shuttle (`help_none.c`: the apps without help yet) | Marlin, Space Shuttle |
 | `gfx.c` | Theme, clipped boxes, big text, sprites, dithering, framebuffer, mini terminal | all |
 | `zones.c` | Time zones, daylight saving time, calendar, city coordinates | all |
 | `app_flippywood.c` | Entry point, menus and modules of Flippywood | Flippywood |

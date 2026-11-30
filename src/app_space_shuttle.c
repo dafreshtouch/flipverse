@@ -19,6 +19,7 @@ static const MenuItem menu_main[] = {
     {"Moon phase", ActMode, ModeMoon},
     {"Earth globe", ActMode, ModeGlobe},
     {"Docking game", ActPage, 1},
+    {"Guide", ActHelp, 0},
     {"Sound", ActSound, 0},
     {"Theme", ActTheme, 0},
     {"Home zone", ActZone, 0},

@@ -40,6 +40,8 @@
  *   celestial.c positions du ciel : temps sideral, precession, Soleil, corrections (Sextant)
  *   sextant.c   etoiles, meridienne, horloge astro, etoiles filantes (Sextant)
  *   nav.c       cap a suivre, vitesse-temps-distance, feux, mouillage, Beaufort (Marlin)
+ *   help.c      ecrans d'aide : texte replie et defilant, ouvert depuis le menu
+ *   help_*.c    textes d'aide de chaque app (help_none.c pour les apps qui n'en ont pas)
  */
 
 #include <furi.h>
@@ -137,6 +139,8 @@ typedef enum {
     ModeLights,
     ModeAnchor,
     ModeBeaufort,
+    // Aide (help.c)
+    ModeHelp,
 } Mode;
 
 typedef enum {
@@ -157,6 +161,32 @@ typedef struct {
 } Term;
 
 /* ---------- Etat de chaque mode ---------- */
+
+/* Aide : un sujet par ecran, par page de menu, plus le guide de l'app (help_*.c) */
+typedef enum {
+    HelpMode, // explique le mode `value`
+    HelpPage, // explique la page de menu `value`
+    HelpGuide, // guide general de l'app
+} HelpKind;
+
+typedef struct {
+    uint8_t kind;
+    uint8_t value;
+    const char* title;
+    const char* text; // '\n' : nouvelle ligne ; ligne qui commence par '#' : intertitre
+} HelpTopic;
+
+#define HELP_MAX_LINES 120
+
+typedef struct {
+    const HelpTopic* topic;
+    uint16_t start[HELP_MAX_LINES];
+    uint8_t len[HELP_MAX_LINES];
+    uint8_t heading[HELP_MAX_LINES / 8];
+    uint8_t lines;
+    uint8_t top;
+    bool wrapped;
+} HelpState;
 
 typedef struct {
     const char* text;
@@ -673,6 +703,7 @@ typedef struct App {
         DockGame dock;
         TideState tide;
         ToolState tool;
+        HelpState help;
     } s;
     // Outils marins : choix gardes d'un ecran a l'autre
     uint8_t tide_port;
@@ -714,6 +745,7 @@ typedef enum {
     ActSound,
     ActTheme,
     ActZone, // ville ou se trouve le Flipper
+    ActHelp, // ouvre le guide de l'app
 } MenuAction;
 
 typedef struct {
@@ -736,13 +768,23 @@ typedef struct {
 } Module;
 
 extern const MenuPage menu_pages[]; // page 0 = menu principal
+extern const HelpTopic help_topics[]; // aide de l'app (help_*.c)
+extern const uint8_t help_topic_count;
 const Module* module_of(Mode mode);
 void app_background(App* app); // appele a chaque tick, quel que soit l'ecran
 int32_t hh_main(void); // boucle principale (main.c), appelee par le point d'entree de chaque app
 
+/* ---------- help.c ---------- */
+
+const HelpTopic* help_find(HelpKind kind, uint8_t value);
+void help_open(App* app, const HelpTopic* topic);
+void help_draw(Canvas* canvas, App* app);
+void help_input(App* app, InputKey key, InputType type);
+
 /* ---------- core.c ---------- */
 
 void hh_init(App* app);
+void hh_enter(App* app, Mode mode); // change d'ecran (remet son etat a zero)
 void hh_tick(App* app);
 void hh_draw(Canvas* canvas, App* app);
 bool hh_input(App* app, InputKey key, InputType type); // false = quitter l'app

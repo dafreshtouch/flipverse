@@ -13,6 +13,8 @@ App(
     sources=[
         "src/main.c",
         "src/core.c",
+        "src/help.c",
+        "src/help_none.c",
         "src/gfx.c",
         "src/zones.c",
         "src/app_flippywood.c",
@@ -39,6 +41,8 @@ App(
     sources=[
         "src/main.c",
         "src/core.c",
+        "src/help.c",
+        "src/help_none.c",
         "src/gfx.c",
         "src/zones.c",
         "src/app_skywave.c",
@@ -61,6 +65,8 @@ App(
     sources=[
         "src/main.c",
         "src/core.c",
+        "src/help.c",
+        "src/help_space_shuttle.c",
         "src/gfx.c",
         "src/zones.c",
         "src/app_space_shuttle.c",
@@ -88,6 +94,8 @@ App(
     sources=[
         "src/main.c",
         "src/core.c",
+        "src/help.c",
+        "src/help_marlin.c",
         "src/gfx.c",
         "src/zones.c",
         "src/app_marlin.c",
@@ -113,6 +121,8 @@ App(
     sources=[
         "src/main.c",
         "src/core.c",
+        "src/help.c",
+        "src/help_none.c",
         "src/gfx.c",
         "src/zones.c",
         "src/app_sextant.c",
@@ -138,6 +148,8 @@ App(
     sources=[
         "src/main.c",
         "src/core.c",
+        "src/help.c",
+        "src/help_none.c",
         "src/gfx.c",
         "src/zones.c",
         "src/app_afterglow.c",
@@ -162,6 +174,8 @@ App(
     sources=[
         "src/main.c",
         "src/core.c",
+        "src/help.c",
+        "src/help_none.c",
         "src/gfx.c",
         "src/zones.c",
         "src/app_chronoflip.c",
@@ -185,6 +199,8 @@ App(
     sources=[
         "src/main.c",
         "src/core.c",
+        "src/help.c",
+        "src/help_none.c",
         "src/gfx.c",
         "src/zones.c",
         "src/app_ohm_sweet_ohm.c",

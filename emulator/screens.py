@@ -49,15 +49,15 @@ APPS = {
         ("Passes over Brussels", ["ok", "down", "down", "wait:100"]),
         ("Planets", ["down", "ok", "wait:10"]),
         ("Voyager", ["down", "down", "down", "ok", "wait:10"]),
-        ("Docking game", ["up", "up", "up", "up", "ok", "ok", "wait:40"]),
+        ("Docking game", ["up", "up", "up", "up", "up", "ok", "ok", "wait:40"]),
     ]),
     "marlin": ("Marlin", "sea", [
         ("Menu", []),
         ("Tide curve", ["down", "ok", "wait:10"]),
         ("Depth & draft", ["down", "down", "ok", "wait:10"]),
         ("Course & distance", ["down", "down", "down", "down", "ok", "wait:5"]),
-        ("Course to steer", ["up", "up", "up", "up", "ok", "ok"]),
-        ("Anchoring", ["up", "up", "up", "up", "ok", "down", "down", "down", "ok"]),
+        ("Course to steer", ["up", "up", "up", "up", "up", "ok", "ok"]),
+        ("Anchoring", ["up", "up", "up", "up", "up", "ok", "down", "down", "down", "ok"]),
     ]),
     "sextant": ("Sextant", "night sky and celestial navigation", [
         ("Menu", []),

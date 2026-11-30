@@ -46,6 +46,10 @@ FW Marine, en `fap_version` 0.8 ou 0.9).
 - **Ohm Sweet Ohm** (électronique, nouvelle) : code couleur des résistances à 4 ou 5 bagues
   avec la série E, résistance de LED, meilleure paire E24 pour un pont diviseur, NE555 en
   astable (avec écoute sur le haut-parleur), bases numériques sur 8 ou 16 bits.
+- Aide sur le Flipper pour Marlin et Space Shuttle : maintenir OK sur une entrée du menu
+  explique l'écran (ce qu'il montre, les touches, comment lire le résultat, les limites et la
+  précision), puis OK l'ouvre ; une entrée **Guide** présente l'app. Moteur commun
+  (`src/help.c`), textes dans `src/help_marlin.c` et `src/help_space_shuttle.c`.
 - Réglages partagés par toutes les apps sur la carte SD : son, thème, Home zone (12 villes,
   heure d'été comprise).
 - Émulateur (`emulator/`) : le vrai code C des apps compilé en WebAssembly sur un runtime
