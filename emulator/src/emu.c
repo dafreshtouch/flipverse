@@ -25,6 +25,7 @@ EMU_EXPORT(emu_start) void emu_start(void) {
     memset(p, 0, sizeof(Platform));
     hh_init(&p->app);
     srand(furi_hal_random_get());
+    migrate_old_data();
     settings_load(&p->app);
     load_custom_lines(&p->app);
     p->notifications = furi_record_open(RECORD_NOTIFICATION);

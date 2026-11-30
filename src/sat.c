@@ -1,6 +1,6 @@
 /*
  * Flippywood - src/sat.c
- * Utilise par : FW Space & Clock
+ * Utilise par : Space Shuttle
  *
  * Calculs orbitaux, sans affichage :
  * - lecture des TLE (elements orbitaux a deux lignes) ;

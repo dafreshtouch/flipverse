@@ -1,7 +1,7 @@
-<!-- Flippywood - emulator/web/index.html
+<!-- Flipverse - emulator/web/index.html
      SPDX-FileCopyrightText: 2026 dafreshtouch
      SPDX-License-Identifier: MIT -->
-<title>Flippywood Emulator</title>
+<title>Flipverse Emulator</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Pixelify+Sans:wght@500;700&display=swap">
@@ -100,7 +100,7 @@ textarea{width:100%;min-height:150px;font:13px/1.45 ui-monospace,Menlo,monospace
 <header class="band">
   <div class="wrap head">
     <div>
-      <h1>Flippywood Emulator</h1>
+      <h1>Flipverse Emulator</h1>
       <p class="build" id="build">Le vrai code C des apps, compilé en WebAssembly</p>
     </div>
     <div class="tabs" role="tablist" id="tabs"></div>
@@ -115,7 +115,7 @@ textarea{width:100%;min-height:150px;font:13px/1.45 ui-monospace,Menlo,monospace
           <canvas class="lcd" id="lcd" width="128" height="64" aria-label="Écran 128 × 64 de l'app"></canvas>
           <div class="overlay" id="overlay" hidden></div>
         </div>
-        <div class="marks"><span><i class="led" id="led"></i>FLIPPYWOOD</span><span id="appmark">128×64</span></div>
+        <div class="marks"><span><i class="led" id="led"></i>FLIPVERSE</span><span id="appmark">128×64</span></div>
       </div>
       <div class="pad">
         <div class="dpad">
@@ -166,7 +166,7 @@ textarea{width:100%;min-height:150px;font:13px/1.45 ui-monospace,Menlo,monospace
     </div>
     <div class="panel">
       <h3>Carte SD</h3>
-      <p>Dossier <code>apps_data/flippywood/</code>, partagé par toutes les apps comme sur le Flipper. Gardé dans ce navigateur.</p>
+      <p>Dossier <code>apps_data/flipverse/</code>, partagé par toutes les apps comme sur le Flipper. Gardé dans ce navigateur.</p>
       <ul class="files" id="files"></ul>
       <textarea id="editor" spellcheck="false" aria-label="Contenu du fichier" placeholder="Choisis un fichier texte"></textarea>
       <div class="row">
@@ -182,7 +182,7 @@ textarea{width:100%;min-height:150px;font:13px/1.45 ui-monospace,Menlo,monospace
 
 <footer class="band foot">
   <div class="wrap">
-    <p>Flippywood, © 2026 dafreshtouch, <a href="https://github.com/dafreshtouch/flippywood/blob/dev/LICENSE">licence MIT</a>, écrit avec Claude (Anthropic). Émulateur : u8g2 d'Oliver Kraus (BSD 2 clauses) ; polices du Flipper : Helvetica Bold 8 (Adobe, DEC, licence X11), HaxrCorp 4089 de sahwar (CC BY-SA 3.0), ProFont de Carl Osterwald, Stephen C. Gilardi et Andrew Welch (MIT), 5x7 (domaine public). <a href="https://github.com/dafreshtouch/flippywood/blob/dev/THIRD_PARTY_NOTICES.md">Détails des licences</a>. Flipper Zero est une marque de Flipper Devices Inc.</p>
+    <p>Flipverse, © 2026 dafreshtouch, <a href="https://github.com/dafreshtouch/flippywood/blob/dev/LICENSE">licence MIT</a>, écrit avec Claude (Anthropic). Émulateur : u8g2 d'Oliver Kraus (BSD 2 clauses) ; polices du Flipper : Helvetica Bold 8 (Adobe, DEC, licence X11), HaxrCorp 4089 de sahwar (CC BY-SA 3.0), ProFont de Carl Osterwald, Stephen C. Gilardi et Andrew Welch (MIT), 5x7 (domaine public). <a href="https://github.com/dafreshtouch/flippywood/blob/dev/THIRD_PARTY_NOTICES.md">Détails des licences</a>. Flipper Zero est une marque de Flipper Devices Inc.</p>
   </div>
 </footer>
 
@@ -191,7 +191,7 @@ textarea{width:100%;min-height:150px;font:13px/1.45 ui-monospace,Menlo,monospace
 {
 const DATA = JSON.parse(document.getElementById('emu-data').textContent);
 const $ = id => document.getElementById(id);
-const SD_KEY = 'flippywood-emu-sd', DIR = '/ext/apps_data/flippywood/';
+const SD_KEY = 'flippywood-emu-sd', DIR = '/ext/apps_data/flipverse/';
 const KEYNAMES = ['Up', 'Down', 'Right', 'Left', 'OK', 'Back'];
 const TYPES = {press: 0, release: 1, short: 2, long: 3, repeat: 4};
 const TERMINAL_EXAMPLE = 'Connecting to mainframe...\nBypassing firewall\nAccess level: ROOT\n';
@@ -232,7 +232,7 @@ function wallClock() {
 function pad2(n) { return String(n).padStart(2, '0'); }
 
 /* ---------- Apps (one WebAssembly instance each) ---------- */
-const apps = DATA.apps.map(a => ({ ...a, short: a.id.replace(/^flippywood_?/, '') || 'flippywood', inst: null }));
+const apps = DATA.apps.map(a => ({ ...a, short: a.id.replace(/_/g, '-'), inst: null }));
 let cur = null, tickMs = 0, ticks = 0, paused = false, dirty = true, led = 0;
 
 async function instantiate(app) {
@@ -273,7 +273,7 @@ async function select(app, push) {
   $('appmeta').innerHTML = [app.id + '.fap', 'v' + app.version, app.category].filter(Boolean).map(t => `<span class="chip">${esc(t)}</span>`).join('');
   $('appmark').textContent = 'v' + app.version;
   if (push) history.replaceState(null, '', '#' + app.short);
-  try { localStorage.setItem('flippywood-emu-app', app.short); } catch (e) {}
+  try { localStorage.setItem('flipverse-emu-app', app.short); } catch (e) {}
 }
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
 
@@ -416,7 +416,7 @@ sdLoad(); renderFiles();
 function fromHash() { const h = location.hash.slice(1); return apps.find(a => a.short === h); }
 addEventListener('hashchange', () => { const a = fromHash(); if (a && a !== cur) select(a, false); });
 let first = fromHash();
-if (!first) { try { const s = localStorage.getItem('flippywood-emu-app'); first = apps.find(a => a.short === s); } catch (e) {} }
+if (!first) { try { const s = localStorage.getItem('flipverse-emu-app'); first = apps.find(a => a.short === s); } catch (e) {} }
 select(first || apps[0], false).then(() => requestAnimationFrame(frame)).catch(e => { $('status').textContent = 'Erreur : ' + e.message; });
 }
 </script>

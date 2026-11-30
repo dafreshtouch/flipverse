@@ -1,6 +1,6 @@
 /*
  * Flippywood - src/demo.c
- * Utilise par : FW Screensavers
+ * Utilise par : Afterglow
  *
  * Ecrans de veille facon demoscene.
  * OK relance l'animation ; Haut / Bas regle la vitesse ou l'intensite.
@@ -22,8 +22,8 @@
  * Il change de style a chaque rebond ; un coin parfait declenche la fete.
  * ===================================================================== */
 
-#define LOGO_TEXT  "FLIPPYWOOD"
-#define LOGO_W     65 // 59 px de texte + marges
+#define LOGO_TEXT  "FLIPVERSE"
+#define LOGO_W     59 // 53 px de texte (9 lettres de 6 px, moins 1) + marges
 #define LOGO_H     13
 #define LOGO_MAX_X (HH_W - LOGO_W)
 #define LOGO_MAX_Y (HH_H - LOGO_H)

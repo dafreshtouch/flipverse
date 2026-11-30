@@ -1,6 +1,6 @@
 /*
  * Flippywood - src/savers.c
- * Utilise par : FW Screensavers
+ * Utilise par : Afterglow
  *
  * Ecrans de veille retro. Tous tournent tout seuls ;
  * OK relance l'animation, Haut / Bas regle la vitesse des etoiles.

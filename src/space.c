@@ -1,6 +1,6 @@
 /*
  * Flippywood - src/space.c
- * Utilise par : FW Space & Clock
+ * Utilise par : Space Shuttle
  *
  * Traceur de satellites (ISS, Tiangong, Hubble + fichier tle.txt) et globe terrestre.
  * Tout est calcule sur le Flipper a partir des elements orbitaux (TLE) : pas besoin d'internet.

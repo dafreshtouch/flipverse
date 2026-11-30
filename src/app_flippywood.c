@@ -3,7 +3,7 @@
  * Utilise par : Flippywood
  *
  * Point d'entree de l'app, ses pages de menu et ses modules.
- * Contenu : accessoires de film, simulateur de boot, radio ondes courtes.
+ * Contenu : le cinema : faux ecrans, demarrages retro, outils de plateau.
  *
  * SPDX-FileCopyrightText: 2026 dafreshtouch
  * SPDX-License-Identifier: MIT
@@ -14,7 +14,7 @@
 static const MenuItem menu_main[] = {
     {"Movie props", ActPage, 1},
     {"Boot simulator", ActPage, 2},
-    {"Shortwave radio", ActPage, 3},
+    {"On set", ActPage, 3},
     {"Sound", ActSound, 0},
     {"Theme", ActTheme, 0},
     {"Home zone", ActZone, 0},
@@ -36,35 +36,36 @@ static const MenuItem menu_boot[] = {
     {"Desktop 1990", ActMode, ModeBootDesktop},
 };
 
-static const MenuItem menu_radio[] = {
-    {"All stations", ActMode, ModeRadioAll},
-    {"Russian markers", ActMode, ModeRadioMarkers},
-    {"Numbers stations", ActMode, ModeRadioNumbers},
-    {"Time signals", ActMode, ModeRadioTime},
-    {"Ham & utility", ActMode, ModeRadioUtility},
-    {"Cold War legends", ActMode, ModeRadioLegends},
+static const MenuItem menu_onset[] = {
+    {"Slate", ActMode, ModeSlate},
+    {"Timelapse", ActMode, ModeTimelapse},
+    {"ND filter", ActMode, ModeNdFilter},
+    {"Depth of field", ActMode, ModeDof},
+    {"Sun & golden hour", ActMode, ModeSun},
 };
 
 const MenuPage menu_pages[] = {
     {"FLIPPYWOOD", menu_main, COUNT_OF(menu_main)},
     {"MOVIE PROPS", menu_props, COUNT_OF(menu_props)},
     {"BOOT SIMULATOR", menu_boot, COUNT_OF(menu_boot)},
-    {"SHORTWAVE RADIO", menu_radio, COUNT_OF(menu_radio)},
+    {"ON SET", menu_onset, COUNT_OF(menu_onset)},
 };
 
 static const Module module_props = {props_enter, props_tick, props_draw, props_input};
 static const Module module_boot = {boot_enter, boot_tick, boot_draw, boot_input};
-static const Module module_radio = {radio_enter, radio_tick, radio_draw, radio_input};
+static const Module module_onset = {onset_enter, onset_tick, onset_draw, onset_input};
+static const Module module_sky = {sky_enter, sky_tick, sky_draw, sky_input};
 
 const Module* module_of(Mode mode) {
     if(mode >= ModeTerminal && mode <= ModeDownload) return &module_props;
     if(mode >= ModeBootBios && mode <= ModeBootDesktop) return &module_boot;
-    if(mode >= ModeRadioAll && mode <= ModeRadioLegends) return &module_radio;
+    if(mode >= ModeSlate && mode <= ModeDof) return &module_onset;
+    if(mode == ModeSun) return &module_sky;
     return NULL;
 }
 
 void app_background(App* app) {
-    UNUSED(app);
+    tools_background(app);
 }
 
 int32_t flippywood_app(void* arg) {

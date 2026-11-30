@@ -2,7 +2,7 @@ name: Release
 
 # Publie une version quand un tag vX.Y.Z est pousse (voir README, section Versions et releases) :
 # verifie que le tag correspond a VERSION et au CHANGELOG, compile les .fap et l'emulateur,
-# puis cree la release GitHub avec les notes du CHANGELOG.
+# prepare le pack pour la carte SD, puis cree la release GitHub avec les notes du CHANGELOG.
 
 on:
   push:
@@ -34,14 +34,23 @@ jobs:
           python3 emulator/build.py --test
           python3 emulator/build.py
 
+      - name: SD card pack
+        run: |
+          # A decompresser a la racine de la carte SD : apps/Flipverse/ et apps_data/flipverse/
+          version="${GITHUB_REF_NAME#v}"
+          mkdir -p pack/apps/Flipverse pack/apps_data/flipverse
+          cp dist/*.fap pack/apps/Flipverse/
+          cp data/tle.txt pack/apps_data/flipverse/
+          (cd pack && zip -r "../flipverse-$version-sd-card.zip" .)
+
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           version="${GITHUB_REF_NAME#v}"
           python3 tools/version.py notes "$version" > notes.md
-          gh release create "$GITHUB_REF_NAME" dist/*.fap data/tle.txt emulator/dist/flippywood-emulator.html \
-            --title "Flippywood $version" \
+          gh release create "$GITHUB_REF_NAME" "flipverse-$version-sd-card.zip" dist/*.fap data/tle.txt emulator/dist/flipverse-emulator.html \
+            --title "Flipverse $version" \
             --notes-file notes.md \
             --verify-tag \
             --latest

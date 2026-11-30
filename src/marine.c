@@ -1,6 +1,6 @@
 /*
  * Flippywood - src/marine.c
- * Utilise par : FW Marine
+ * Utilise par : Marlin
  *
  * Outils marins pour la cote belge, l'Escaut et les ports voisins :
  * - marees : heures et hauteurs des pleines et basses mers, courbe du jour, vives-eaux et

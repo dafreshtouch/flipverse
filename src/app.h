@@ -19,23 +19,24 @@
  *   core.c      moteur de menu et aiguillage des modes
  *   gfx.c       helpers de dessin (theme, gros texte, sprites, tramage, mini terminal)
  *   zones.c     fuseaux horaires, calendrier, villes
- *   app_*.c     point d'entree, menus et modules de chacune des apps
+ *   app_*.c     point d'entree, menus et modules de chacune des sept apps
  *   props.c     accessoires de film (terminal, access, compte a rebours, download)
  *   boot.c      simulateur de demarrage de vieilles machines
  *   radio.c     stations ondes courtes (recepteur simule, decodeur, horaires, fiches)
  *   savers.c    ecrans de veille retro (etoiles, pluie, tuyaux, labyrinthe, disquettes)
  *   demo.c      ecrans de veille demoscene (logo, vie, feu, tunnel, plasma, Lissajous)
  *   ships.c     ecrans de veille spatiaux (fusee, hyperespace, vaisseau, amarrage)
- *   clocks.c    horloges et outils (binaire, Nixie, palettes, chrono, Pomodoro, lune, soleil...)
+ *   clocks.c    horloges et outils (binaire, Nixie, palettes, chrono, Pomodoro, calendrier)
+ *   sky.c       lune et soleil (phase de lune, lever, coucher, golden hour)
  *   sat.c       calculs orbitaux (TLE, SGP4, passages)
  *   space.c     traceur de satellites et globe
  *   astro.c     planetes, heure de Mars, Voyager
  *   worldmap.c  masques terre / mer
- *   docking.c   jeu d'amarrage (FW Docking)
- *   marine.c    marees, profondeur, cap et distance (FW Marine)
- *   tools.c     boite a outils : formulaires, formats, series E, reglages (FW Toolbox)
- *   onset.c     clap, timelapse, filtre ND, profondeur de champ (FW Toolbox)
- *   bench.c     resistances, LED, pont diviseur, NE555, bases (FW Toolbox)
+ *   docking.c   jeu d'amarrage (Space Shuttle)
+ *   marine.c    marees, profondeur, cap et distance (Marlin)
+ *   tools.c     outils : formulaires, formats, series E, reglages tools.bin
+ *   onset.c     clap, timelapse, filtre ND, profondeur de champ (Flippywood)
+ *   bench.c     resistances, LED, pont diviseur, NE555, bases (Ohm Sweet Ohm)
  */
 
 #include <furi.h>
@@ -542,7 +543,7 @@ typedef struct {
 
 #define HH_CUSTOM_MAX 32
 
-/* ---------- Boite a outils (tools.c, onset.c, bench.c) ---------- */
+/* ---------- Outils (tools.c, onset.c, bench.c) ---------- */
 
 // Etat d'un ecran d'outil, remis a zero a chaque entree
 typedef struct {
@@ -558,7 +559,7 @@ typedef struct {
     uint8_t beeped; // pose longue : dernier bip de compte a rebours
 } ToolState;
 
-// Choix des outils, gardes d'un lancement a l'autre (toolbox.bin)
+// Choix des outils, gardes d'un lancement a l'autre (tools.bin)
 typedef struct {
     uint16_t roll, scene, take; // clap
     uint8_t fps; // clap : index dans la liste des cadences
@@ -644,10 +645,10 @@ typedef struct App {
     bool marine_loaded;
     uint8_t marine_dirty; // ticks avant l'enregistrement des reglages marins
     uint16_t dock_best[3]; // meilleurs scores de la session
-    // Boite a outils : choix memorises sur la carte SD
+    // Outils de Flippywood et d'Ohm Sweet Ohm : choix memorises sur la carte SD
     ToolboxSettings tb;
     bool tb_loaded;
-    uint8_t tb_dirty; // ticks avant l'enregistrement de toolbox.bin
+    uint8_t tb_dirty; // ticks avant l'enregistrement de tools.bin
 
     // Lignes perso du terminal, chargees depuis la carte SD (optionnel)
     char custom[HH_CUSTOM_MAX][TERM_COLS + 1];
@@ -782,6 +783,11 @@ void clocks_draw(Canvas* canvas, App* app);
 void clocks_input(App* app, InputKey key, InputType type);
 void clocks_background(App* app); // appele a chaque tick, quel que soit l'ecran
 
+void sky_enter(App* app);
+void sky_tick(App* app);
+void sky_draw(Canvas* canvas, App* app);
+void sky_input(App* app, InputKey key, InputType type);
+
 /* sat.c */
 double sat_dfloor(double x);
 double sat_dmod(double x, double m); // reste dans [0, m[
@@ -829,8 +835,8 @@ void docking_input(App* app, InputKey key, InputType type);
 
 /* tools.c */
 void tools_load(App* app);
-void tools_touch(App* app); // un choix a change : toolbox.bin sera enregistre
-void tools_background(App* app); // appele a chaque tick par FW Toolbox
+void tools_touch(App* app); // un choix a change : tools.bin sera enregistre
+void tools_background(App* app); // appele a chaque tick par les apps qui ont des outils
 void tools_header(Canvas* canvas, App* app, const char* title, const char* right);
 void tools_field(Canvas* canvas, App* app, int32_t x, int32_t y, int32_t w, const char* label, const char* value, bool selected);
 void tools_hint(Canvas* canvas, App* app, const char* text);

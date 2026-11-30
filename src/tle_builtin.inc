@@ -1,6 +1,6 @@
 /*
  * Flippywood - src/tle_builtin.inc
- * Utilise par : FW Space & Clock (inclus par src/space.c)
+ * Utilise par : Space Shuttle (inclus par src/space.c)
  *
  * Elements orbitaux integres a l'app, utilises s'il n'y a pas de tle.txt sur la carte SD.
  * Genere par tools/update_tle.py : ne pas modifier a la main.

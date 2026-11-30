@@ -55,11 +55,11 @@ jobs:
       - name: Upload emulator
         uses: actions/upload-artifact@v4
         with:
-          name: flippywood-emulator
-          path: emulator/dist/flippywood-emulator.html
+          name: flipverse-emulator
+          path: emulator/dist/flipverse-emulator.html
 
       - name: Upload screenshots
         uses: actions/upload-artifact@v4
         with:
-          name: flippywood-screenshots
+          name: flipverse-screenshots
           path: emulator/build/shots/

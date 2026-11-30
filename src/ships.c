@@ -1,6 +1,6 @@
 /*
  * Flippywood - src/ships.c
- * Utilise par : FW Screensavers
+ * Utilise par : Afterglow
  *
  * Ecrans de veille spatiaux (designs originaux) :
  * - Rocket launch : compte a rebours, decollage, separation des etages, mise en orbite ;

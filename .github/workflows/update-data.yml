@@ -4,7 +4,7 @@ name: Weekly data update
 # recompile les apps et remet a jour la release "data" (pre-release, distincte des versions
 # vX.Y.Z) avec les .fap et le fichier tle.txt. Liens stables :
 #   https://github.com/dafreshtouch/flippywood/releases/download/data/tle.txt
-#   https://github.com/dafreshtouch/flippywood/releases/download/data/flippywood_space.fap
+#   https://github.com/dafreshtouch/flippywood/releases/download/data/space_shuttle.fap
 
 on:
   schedule:
@@ -52,6 +52,6 @@ jobs:
           gh release delete data --yes --cleanup-tag 2>/dev/null || true
           gh release create data dist/*.fap data/tle.txt \
             --title "Weekly data $(date -u +%Y-%m-%d)" \
-            --notes "Fresh satellite data (TLE) and apps rebuilt with it, every Monday. Copy tle.txt to SD Card/apps_data/flippywood/, or the .fap files to SD Card/apps/. Versioned releases are the vX.Y.Z ones." \
+            --notes "Fresh satellite data (TLE) and apps rebuilt with it, every Monday. Copy tle.txt to SD Card/apps_data/flipverse/, or the .fap files to SD Card/apps/Flipverse/. Versioned releases are the vX.Y.Z ones." \
             --prerelease \
             --latest=false

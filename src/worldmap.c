@@ -1,6 +1,6 @@
 /*
  * Flippywood - src/worldmap.c
- * Utilise par : FW Space & Clock
+ * Utilise par : Space Shuttle
  *
  * Masques terre / mer generes depuis global-land-mask (donnees GLOBE, NOAA). 1 = terre.
  *
