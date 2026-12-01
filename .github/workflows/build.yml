@@ -32,6 +32,8 @@ jobs:
             dir: emulator/examples/hello_flipper
           - name: example-widgets-tour
             dir: emulator/examples/widgets_tour
+          - name: example-hardware-tour
+            dir: emulator/examples/hardware_tour
     steps:
       - uses: actions/checkout@v4
 

@@ -58,6 +58,19 @@ static FuriThread* last_run;
 static uint32_t slice_id = 1;
 static uint32_t preempt_calls;
 static uint32_t clock_tick;
+static int32_t isr_depth; // > 0 : un callback d'interruption tourne (hw.c)
+
+void emu_isr_enter(void) {
+    isr_depth++;
+}
+
+void emu_isr_leave(void) {
+    isr_depth--;
+}
+
+bool emu_in_isr(void) {
+    return isr_depth > 0;
+}
 
 /* ---------- Kernel ---------- */
 
@@ -106,7 +119,7 @@ FuriStatus furi_delay_until_tick(uint32_t tick) {
 }
 
 bool furi_kernel_is_irq_or_masked(void) {
-    return false;
+    return isr_depth > 0;
 }
 
 int32_t furi_kernel_lock(void) {
@@ -126,6 +139,8 @@ bool emu_in_thread(void) {
 EmuWaitResult emu_block(const void* object, uint32_t timeout) {
     FuriThread* t = current;
     if(!t) return EmuWaitImpossible;
+    // Sur le Flipper, attendre dans une interruption declenche furi_check : on fait pareil
+    if(isr_depth > 0) furi_crash("blocking call in an interrupt callback (crashes on a Flipper)");
     t->wait_object = object;
     t->woken = false;
     t->wait_forever = timeout == FuriWaitForever;
@@ -147,7 +162,7 @@ void emu_wake(const void* object) {
 }
 
 void emu_preempt_point(void) {
-    if(!current) return;
+    if(!current || isr_depth > 0) return;
     if(++preempt_calls < PREEMPT_CALLS) return;
     // Boucle d'attente active : on laisse passer le temps et les autres threads
     emu_block(NULL, 1);

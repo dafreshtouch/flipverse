@@ -18,6 +18,7 @@
  *   dump:FILE                    save the frame buffer (1024 bytes, u8g2 layout)
  *   fuzz:N                       N random key presses with pauses in between
  *   restart                      start the app again if it has exited
+ *   sim:KEY=VALUE                simulated hardware (emulator/runtime/sim.c), e.g. sim:cpm=500
  *
  * SPDX-FileCopyrightText: 2026 dafreshtouch
  * SPDX-License-Identifier: MIT
@@ -35,6 +36,10 @@
 #include <unistd.h>
 
 #include "host.h"
+
+/* Simulated hardware (runtime/sim.c) */
+int32_t sim_find(const char* key);
+void emu_sim_set(int32_t id, float value);
 
 #if defined(__SANITIZE_ADDRESS__)
 #define FIBER_ASAN 1
@@ -491,6 +496,14 @@ int main(int argc, char** argv) {
                 press(k, held ? 300 + (uint32_t)((host_random() >> 8) % 600) : 20);
                 advance((uint32_t)((host_random() >> 8) % 12) * 50);
             }
+        } else if(strncmp(step, "sim:", 4) == 0) {
+            char key[32] = {0};
+            float value = 0;
+            if(sscanf(step + 4, "%31[a-z0-9_]=%f", key, &value) != 2 || sim_find(key) < 0) {
+                fprintf(stderr, "unknown sim parameter: %s\n", step + 4);
+                return 2;
+            }
+            emu_sim_set(sim_find(key), value);
         } else if(strcmp(step, "restart") == 0) {
             if(!emu_app_running()) {
                 emu_boot();

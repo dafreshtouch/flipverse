@@ -103,6 +103,7 @@ void furi_mutex_free(FuriMutex* m) {
 }
 
 FuriStatus furi_mutex_acquire(FuriMutex* m, uint32_t timeout) {
+    if(emu_in_isr()) furi_crash("furi_mutex_acquire in an interrupt callback (crashes on a Flipper)");
     furi_check(m);
     FuriThreadId me = furi_thread_get_current_id();
     if(m->depth > 0 && m->owner == me) {
@@ -262,6 +263,98 @@ void furi_pubsub_publish(FuriPubSub* p, void* message) {
         s->callback(message, s->context);
         s = next;
     }
+}
+
+/* ---------- Stream buffer ---------- */
+
+struct FuriStreamBuffer {
+    uint8_t* data;
+    size_t capacity;
+    size_t head;
+    size_t count;
+    size_t trigger;
+};
+
+FuriStreamBuffer* furi_stream_buffer_alloc(size_t size, size_t trigger_level) {
+    furi_check(size > 0);
+    FuriStreamBuffer* b = calloc(1, sizeof(FuriStreamBuffer));
+    b->data = malloc(size);
+    b->capacity = size;
+    b->trigger = trigger_level ? trigger_level : 1;
+    return b;
+}
+
+void furi_stream_buffer_free(FuriStreamBuffer* b) {
+    if(!b) return;
+    free(b->data);
+    free(b);
+}
+
+bool furi_stream_set_trigger_level(FuriStreamBuffer* b, size_t trigger_level) {
+    if(trigger_level > b->capacity) return false;
+    b->trigger = trigger_level ? trigger_level : 1;
+    return true;
+}
+
+size_t furi_stream_buffer_send(FuriStreamBuffer* b, const void* data, size_t length, uint32_t timeout) {
+    furi_check(b && (data || !length));
+    // Depuis une interruption, le firmware n'attend jamais
+    if(emu_in_isr()) timeout = 0;
+    if(timeout == 0) emu_preempt_point();
+    size_t sent = 0;
+    const uint8_t* p = data;
+    while(sent < length) {
+        if(b->count == b->capacity) {
+            EMU_WAIT_UNTIL(b->count < b->capacity, b, timeout, goto done);
+        }
+        while(sent < length && b->count < b->capacity) {
+            b->data[(b->head + b->count) % b->capacity] = p[sent++];
+            b->count++;
+        }
+        emu_wake(b);
+    }
+done:
+    return sent;
+}
+
+size_t furi_stream_buffer_receive(FuriStreamBuffer* b, void* data, size_t length, uint32_t timeout) {
+    furi_check(b && (data || !length));
+    if(timeout == 0) emu_preempt_point();
+    size_t want = length < b->trigger ? length : b->trigger;
+    EMU_WAIT_UNTIL(b->count >= want, b, timeout, break);
+    size_t n = b->count < length ? b->count : length;
+    uint8_t* p = data;
+    for(size_t i = 0; i < n; i++) {
+        p[i] = b->data[b->head];
+        b->head = (b->head + 1) % b->capacity;
+    }
+    b->count -= n;
+    if(n) emu_wake(b);
+    return n;
+}
+
+size_t furi_stream_buffer_bytes_available(FuriStreamBuffer* b) {
+    emu_preempt_point();
+    return b->count;
+}
+
+size_t furi_stream_buffer_spaces_available(FuriStreamBuffer* b) {
+    return b->capacity - b->count;
+}
+
+bool furi_stream_buffer_is_full(FuriStreamBuffer* b) {
+    return b->count == b->capacity;
+}
+
+bool furi_stream_buffer_is_empty(FuriStreamBuffer* b) {
+    return b->count == 0;
+}
+
+FuriStatus furi_stream_buffer_reset(FuriStreamBuffer* b) {
+    b->head = 0;
+    b->count = 0;
+    emu_wake(b);
+    return FuriStatusOk;
 }
 
 /* ---------- Records ---------- */

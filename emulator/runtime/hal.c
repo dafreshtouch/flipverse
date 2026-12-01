@@ -31,7 +31,13 @@ static void log_line(FuriLogLevel level, const char* tag, const char* format, va
     host_log(level, line);
 }
 
+static void isr_log_check(void) {
+    // Le log du firmware prend un mutex : interdit dans une interruption
+    if(emu_in_isr()) furi_crash("FURI_LOG in an interrupt callback (crashes on a Flipper)");
+}
+
 void furi_log_print_format(FuriLogLevel level, const char* tag, const char* format, ...) {
+    isr_log_check();
     if(level > log_level) return;
     va_list args;
     va_start(args, format);
@@ -40,6 +46,7 @@ void furi_log_print_format(FuriLogLevel level, const char* tag, const char* form
 }
 
 void furi_log_print_raw_format(FuriLogLevel level, const char* format, ...) {
+    isr_log_check();
     if(level > log_level) return;
     va_list args;
     va_start(args, format);

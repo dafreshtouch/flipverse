@@ -31,6 +31,10 @@ void emu_wake(const void* object);
 /* Called by polling functions: yields now and then so that a busy loop cannot freeze the emulator */
 void emu_preempt_point(void);
 bool emu_in_thread(void);
+/* Interrupt callbacks (GPIO, radio capture) run between these: a blocking call crashes, as on a Flipper */
+void emu_isr_enter(void);
+void emu_isr_leave(void);
+bool emu_in_isr(void);
 FuriThread* emu_thread_spawn(const char* name, uint32_t stack_size, FuriThreadCallback callback, void* context);
 const char* emu_thread_name(FuriThread* thread);
 
@@ -71,6 +75,8 @@ void* emu_notification_record(void);
 void* emu_storage_record(void);
 void* emu_dialogs_record(void);
 uint32_t emu_rtc_timestamp(void);
+void emu_hw_boot(void);       // power record (hw.c)
+void emu_hw_app_exited(void); // the app returned: warns about hardware left on, and switches it off
 
 /* Canvas (canvas.c), used by the GUI service */
 Canvas* emu_canvas_alloc(void);

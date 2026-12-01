@@ -22,6 +22,7 @@ static bool app_running;
 static int32_t app_main(void* context) {
     UNUSED(context);
     int32_t code = emu_app_main(NULL);
+    emu_hw_app_exited();
     app_running = false;
     host_exit(code);
     return code;
@@ -44,6 +45,7 @@ EMU_EXPORT(emu_boot) void emu_boot(void) {
     booted = true;
     furi_record_create(RECORD_STORAGE, emu_storage_record());
     furi_record_create(RECORD_DIALOGS, emu_dialogs_record());
+    emu_hw_boot();
     emu_timer_service_start();
     emu_input_service_start();
     emu_gui_service_start();

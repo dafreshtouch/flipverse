@@ -1,10 +1,11 @@
 /*
  * Flipverse - emulator/sdk/furi_hal.h
  *
- * The parts of the Flipper Zero HAL that make sense outside the device: clock and
- * calendar, random numbers, speaker, vibration motor, LED, battery level, version.
- * Hardware buses (GPIO, SPI, I2C, radio, NFC, infrared...) are not emulated: apps that
- * include their headers will not build for the emulator.
+ * The parts of the Flipper Zero HAL the emulator does: clock and calendar, random numbers,
+ * speaker, vibration motor, LED, battery level, the 5 V output (OTG), version, and the GPIO
+ * and I2C buses with simulated devices (emulator/runtime/hw.c). Other buses (SPI, NFC,
+ * infrared...) are not emulated: apps that include their headers will not build for the
+ * emulator.
  *
  * SPDX-FileCopyrightText: 2026 dafreshtouch
  * SPDX-License-Identifier: MIT
@@ -14,6 +15,9 @@
 
 #include <furi.h>
 #include <datetime/datetime.h>
+#include <furi_hal_gpio.h>
+#include <furi_hal_i2c.h>
+#include <furi_hal_resources.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -52,6 +56,9 @@ void furi_hal_light_set(Light light, uint8_t value);
 uint8_t furi_hal_power_get_pct(void);
 bool furi_hal_power_is_charging(void);
 float furi_hal_power_get_battery_voltage(int ic);
+bool furi_hal_power_enable_otg(void); // 5 V on pin 1 of the GPIO header
+void furi_hal_power_disable_otg(void);
+bool furi_hal_power_is_otg_enabled(void);
 
 /* Version and identity */
 const char* furi_hal_version_get_name_ptr(void);

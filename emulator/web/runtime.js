@@ -430,6 +430,25 @@
       if (this.ex && !this.dead) this.guard(() => this.ex.emu_key(key, pressed ? 1 : 0));
     }
 
+    /* Simulated hardware (emulator/runtime/sim.c): parameters with their values, and what the app has used */
+    simParams() {
+      if (!this.ex || !this.ex.emu_sim_describe) return [];
+      if (!this.simDefs) this.simDefs = JSON.parse(this.str(this.ex.emu_sim_describe()));
+      return this.simDefs.map((d, i) => Object.assign({}, d, { step: d.step / 1e6, value: this.ex.emu_sim_get(i) }));
+    }
+
+    sim(key, value) {
+      const i = this.simParams().findIndex((d) => d.key === key);
+      if (i < 0 || this.dead) return false;
+      this.guard(() => this.ex.emu_sim_set(i, Number(value)));
+      return true;
+    }
+
+    /* Bits: 1 I2C, 2 GPIO interrupts, 4 5 V output, 8 Sub-GHz */
+    simUsed() {
+      return this.ex && this.ex.emu_sim_used ? this.ex.emu_sim_used() >>> 0 : 0;
+    }
+
     /* Starts the app again after it returned (the services keep running) */
     restart() {
       if (!this.ex || this.dead || this.running) return;

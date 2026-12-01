@@ -1,0 +1,17 @@
+# Hardware tour: the GPIO header of the Flipper, as an example for the Flipverse emulator.
+# Scans the external I2C bus, switches the 5 V output and counts pulses on pin A7 with an
+# interrupt. Builds with ufbt like any app, and runs in the emulator with simulated devices:
+#   python3 emulator/flipemu.py serve emulator/examples/hardware_tour
+App(
+    appid="hardware_tour",
+    name="Hardware Tour",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="hardware_tour_app",
+    requires=["gui", "power"],
+    stack_size=2 * 1024,
+    fap_category="Examples",
+    fap_version="1.0",
+    fap_icon="hardware_tour.png",
+    fap_description="I2C scanner, 5 V output and a pulse counter on pin A7, with interrupts",
+    fap_author="dafreshtouch",
+)

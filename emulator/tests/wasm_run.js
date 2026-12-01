@@ -8,7 +8,8 @@
  *
  *   node emulator/tests/wasm_run.js APP.wasm [--seed N] [--time "YYYY-MM-DD HH:MM:SS"] [--sd DIR] STEP...
  *
- * Steps: up down left right ok back, long:KEY, hold:KEY:MS, wait:TICKS, dump:FILE, fuzz:N, restart.
+ * Steps: up down left right ok back, long:KEY, hold:KEY:MS, wait:TICKS, dump:FILE, fuzz:N, restart,
+ * sim:KEY=VALUE (simulated hardware, see emulator/runtime/sim.c).
  * Exits with 1 if the app crashes.
  *
  * SPDX-FileCopyrightText: 2026 dafreshtouch
@@ -109,6 +110,12 @@ let crashed = false;
         const held = (random() >>> 8) % 8 === 0;
         press(k, held ? 300 + ((random() >>> 8) % 600) : 20);
         advance(((random() >>> 8) % 12) * 50);
+      }
+    } else if (step.startsWith("sim:")) {
+      const [key, value] = step.slice(4).split("=");
+      if (!app.sim(key, value)) {
+        process.stderr.write(`unknown sim parameter: ${key}\n`);
+        process.exit(2);
       }
     } else if (step === "restart") {
       if (!app.running) reboot();
