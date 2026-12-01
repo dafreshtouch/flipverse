@@ -198,6 +198,12 @@ typedef enum {
     ModeUplinkLive,
     ModeUplinkPasses,
     ModeUplinkFreqs,
+    // Sonde Hunter : ballons-sondes RS41 (sonde.c)
+    ModeSondeRx,
+    ModeSondeTrack,
+    ModeSondeData,
+    ModeSondeLanding,
+    ModeSondeSetup,
     // Aide (help.c)
     ModeHelp,
 } Mode;
@@ -977,6 +983,15 @@ typedef struct {
 } ThermalPrefs;
 
 typedef struct {
+    uint32_t freq_khz; // frequence d'ecoute
+    uint8_t manual; // 1 : position saisie, 0 : la Home zone
+    int32_t lat1000, lon1000; // position saisie, millidegres
+    uint8_t burst_km; // altitude d'eclatement prevue
+    uint8_t descent10; // vitesse de descente au sol sous parachute, dixiemes de m/s
+    uint8_t hunt; // 1 : bips selon le signal
+} SondePrefs;
+
+typedef struct {
     uint8_t sel; // entree choisie dans la table des frequences
     uint8_t exact; // 1 : frequences au hertz, 0 : canal FM le plus proche (pas de 5 kHz)
 } UplinkPrefs;
@@ -1103,6 +1118,7 @@ typedef struct App {
         RichterPrefs richter;
         GeigerPrefs geiger;
         UplinkPrefs uplink;
+        SondePrefs sonde;
     } cfg;
 } App;
 
@@ -1566,6 +1582,41 @@ void thermal_draw(Canvas* canvas, App* app);
 void thermal_input(App* app, InputKey key, InputType type);
 void thermal_background(App* app);
 void thermal_exit(App* app);
+
+/* rs41.c : decodeur des trames des radiosondes Vaisala RS41 */
+#define RS41_FRAME_LEN 320
+
+typedef struct {
+    float bit_us; // duree d'un bit (4800 bauds)
+    uint32_t win_hi, win_lo; // les 64 derniers bits recus, le plus recent en bas
+    bool synced, inverted;
+    uint16_t nbits;
+    uint8_t frame[RS41_FRAME_LEN];
+} Rs41;
+
+typedef struct {
+    uint16_t frame_nb;
+    char serial[9];
+    bool time_ok, pos_ok;
+    uint32_t unix_s; // temps GPS, en UTC
+    float lat, lon, alt; // degres, m
+    float ve, vn, vu; // m/s
+    uint8_t sats;
+} Rs41Frame;
+
+void rs41_init(Rs41* r);
+// Une suite de bits egaux (niveau, duree en us) ; renvoie true quand une trame est complete
+bool rs41_feed(Rs41* r, bool level, uint32_t duration_us);
+// Trame recue (brouillee) -> donnees ; false si l'en-tete du bloc 0x79 ou son CRC ne vont pas
+bool rs41_parse(const uint8_t raw[RS41_FRAME_LEN], Rs41Frame* out);
+
+void sonde_prefs_init(App* app);
+void sonde_enter(App* app);
+void sonde_tick(App* app);
+void sonde_draw(Canvas* canvas, App* app);
+void sonde_input(App* app, InputKey key, InputType type);
+void sonde_background(App* app);
+void sonde_exit(App* app);
 
 void uplink_prefs_init(App* app);
 void uplink_enter(App* app);

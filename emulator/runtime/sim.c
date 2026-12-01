@@ -39,9 +39,14 @@ static SimDef defs[SimCount] = {
     [SimTiltY] = {"tilt_y", "Sensor tilt, Y", "deg", "i2c", -45, 45, 1, -2, false},
     [SimGeiger] = {"geiger", "Geiger counter on A7, powered by 5 V", "", "gpio", 0, 1, 1, 1, false},
     [SimCpm] = {"cpm", "Radiation", "counts/min", "gpio", 0, 20000, 5, 25, false},
+    [SimSonde] = {"sonde", "RS41 radiosonde in flight", "", "subghz", 0, 1, 1, 1, false},
+    [SimSondeMhz] = {"sonde_mhz", "Its frequency", "MHz", "subghz", 400, 406, 0.01, 404.1, false},
     [SimOtg] = {"otg", "5 V output (OTG)", "", "gpio", 0, 1, 1, 0, true},
     [SimAlt] = {"alt", "Altitude of the glider", "m", "i2c", 0, 10000, 1, 500, true},
     [SimPulses] = {"pulses", "Geiger pulses", "", "gpio", 0, 1e9, 1, 0, true},
+    [SimSondeAlt] = {"sonde_alt", "Altitude of the sonde", "m", "subghz", 0, 40000, 1, 0, true},
+    [SimSondeKm] = {"sonde_km", "Distance from Brussels", "km", "subghz", 0, 1000, 0.1, 0, true},
+    [SimRssi] = {"rssi", "Signal at the Flipper", "dBm", "subghz", -130, 0, 1, -130, true},
 };
 
 static uint32_t used;

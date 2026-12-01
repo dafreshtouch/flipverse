@@ -149,6 +149,14 @@ APPS = {
         ("Pass track", ["down", "down", "ok", "left", "left", "left", "left", "left", "left", "wait:400"]),
         ("Frequencies", ["down", "down", "down", "ok"]),
     ]),
+    "sonde_hunter": ("Sonde Hunter", "weather balloons, RS41 (experimental)", [
+        ("Receiver: frames decoded", ["ok", "wait:200"]),
+        ("Band scan", ["ok", "ok", "wait:700"]),
+        ("Track", ["ok", "wait:300", "back", "down", "ok", "wait:10"]),
+        ("Data", ["ok", "wait:300", "back", "down", "down", "ok", "wait:10"]),
+        ("Landing prediction", ["ok", "wait:600", "back", "down", "down", "down", "ok", "wait:10"]),
+        ("Setup", ["down", "down", "down", "down", "ok"]),
+    ]),
     "ohm_sweet_ohm": ("Ohm Sweet Ohm", "electronics", [
         ("Menu", []),
         ("Resistor colors", ["ok"]),

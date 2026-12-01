@@ -33,9 +33,14 @@ typedef enum {
     SimTiltY,
     SimGeiger,
     SimCpm,
+    SimSonde,
+    SimSondeMhz,
     SimOtg, // lecture seule
     SimAlt,
     SimPulses,
+    SimSondeAlt,
+    SimSondeKm,
+    SimRssi,
     SimCount,
 } SimParam;
 
@@ -91,6 +96,16 @@ int32_t sim_bmp280_temp(int32_t adc_t, int32_t* t_fine); // centiemes de degre
 uint32_t sim_bmp280_press(int32_t adc_p, int32_t t_fine); // Pa x 256
 int32_t sim_bmp280_adc_t(double celsius);
 int32_t sim_bmp280_adc_p(double pascal, int32_t t_fine);
+
+/* RS41 radiosonde: a flight launched from Uccle 35 minutes before the emulator started */
+#define RS41_FRAME 320
+#define RS41_BAUD  4800
+void sim_rs41_encode(uint16_t frame_nb, const char serial[8], uint16_t gps_week, uint32_t tow_ms, const int32_t ecef_cm[3],
+                     const int16_t vel_cms[3], uint8_t sats, uint8_t out[RS41_FRAME]); // trame sur l'air (brouillee)
+void sim_rs41_state(double unix_s, double* lat, double* lon, double* alt, double* ve, double* vn, double* vu);
+void sim_rs41_frame(uint32_t unix_s, uint8_t out[RS41_FRAME]);
+double sim_rs41_rssi(uint32_t unix_s); // dBm a la reception, sur la bonne frequence
+uint16_t sim_crc16(const uint8_t* data, size_t len); // CRC-16/CCITT, depart 0xFFFF
 
 /* Geiger tube on pin A7: time of the next pulse (ms of the virtual clock), 0 = none */
 uint32_t sim_geiger_next(uint32_t now_ms, bool powered);

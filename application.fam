@@ -457,3 +457,29 @@ App(
     fap_author="dafreshtouch",
     fap_description="Amateur radio satellites: next passes, antenna pointing and Doppler corrected uplink and downlink frequencies, pass tracks in the sky",
 )
+
+App(
+    appid="sonde_hunter",
+    name="Sonde Hunter",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="sonde_hunter_app",
+    sources=[
+        "src/main.c",
+        "src/core.c",
+        "src/help.c",
+        "src/help_sonde_hunter.c",
+        "src/gfx.c",
+        "src/zones.c",
+        "src/app_sonde_hunter.c",
+        "src/tools.c",
+        "src/rs41.c",
+        "src/sonde.c",
+    ],
+    requires=["gui", "notification", "storage"],
+    stack_size=4 * 1024,
+    fap_category="Flipverse",
+    fap_icon="icons/icon_sonde_hunter.png",
+    fap_version="0.9",
+    fap_author="dafreshtouch",
+    fap_description="Weather balloon hunting (experimental): decodes RS41 radiosondes on 400-406 MHz, distance and bearing, wind profile and landing prediction",
+)

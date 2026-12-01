@@ -3,7 +3,7 @@
  *
  * The parts of the Flipper Zero HAL the emulator does: clock and calendar, random numbers,
  * speaker, vibration motor, LED, battery level, the 5 V output (OTG), version, and the GPIO
- * and I2C buses with simulated devices (emulator/runtime/hw.c). Other buses (SPI, NFC,
+ * and I2C buses and the Sub-GHz receiver with simulated devices (emulator/runtime/hw.c). Other buses (SPI, NFC,
  * infrared...) are not emulated: apps that include their headers will not build for the
  * emulator.
  *
@@ -18,6 +18,7 @@
 #include <furi_hal_gpio.h>
 #include <furi_hal_i2c.h>
 #include <furi_hal_resources.h>
+#include <furi_hal_subghz.h>
 
 #ifdef __cplusplus
 extern "C" {

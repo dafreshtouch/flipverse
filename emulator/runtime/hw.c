@@ -6,7 +6,9 @@
  *   As in the firmware the bus must be acquired, and addresses are 7-bit << 1;
  * - GPIO: pin modes, reads, writes, and interrupt callbacks. A Geiger tube on A7 pulses it
  *   when the 5 V output is on;
- * - power: the 5 V output (OTG), from furi_hal_power or the power service.
+ * - power: the 5 V output (OTG), from furi_hal_power or the power service;
+ * - Sub-GHz: the CC1101 receiver with its asynchronous capture; an RS41 radiosonde
+ *   (sim_rs41.c) transmits on its frequency, elsewhere the demodulator gives noise.
  * Interrupt callbacks run in the HwSim thread in "interrupt mode": a blocking call, a mutex
  * or a log there crash the app, as they would on a Flipper. The thread starts only when an
  * app registers a callback, so apps without hardware keep exactly the same threads.
@@ -15,6 +17,7 @@
  * SPDX-License-Identifier: MIT
  */
 
+#include <lib/subghz/devices/cc1101_configs.h>
 #include <power/power_service/power.h>
 
 #include "runtime.h"
@@ -238,7 +241,7 @@ void furi_hal_gpio_init_simple(const GpioPin* gpio, const GpioMode mode) {
     furi_hal_gpio_init(gpio, mode, GpioPullNo, GpioSpeedLow);
 }
 
-static int32_t hw_thread(void* context);
+static void hw_thread_start(void);
 
 void furi_hal_gpio_add_int_callback(const GpioPin* gpio, GpioExtiCallback cb, void* ctx) {
     PinState* p = pin_of(gpio);
@@ -248,11 +251,7 @@ void furi_hal_gpio_add_int_callback(const GpioPin* gpio, GpioExtiCallback cb, vo
     p->context = ctx;
     p->enabled = true;
     sim_mark_used(SIM_USED_GPIO);
-    static bool started;
-    if(!started) {
-        started = true;
-        emu_thread_spawn("HwSim", 1024, hw_thread, NULL);
-    }
+    hw_thread_start();
     emu_wake(&hw_wake);
 }
 
@@ -338,6 +337,184 @@ static void geiger_pulse(void) {
     sim_geiger_fired();
 }
 
+/* ---------- Radio Sub-GHz ---------- */
+
+// Presets du firmware (registre, valeur, ..., 0, 0, table PA)
+const uint8_t subghz_device_cc1101_preset_2fsk_dev2_38khz_async_regs[] = {
+    0x02, 0x0D, 0x0B, 0x06, 0x08, 0x32, 0x07, 0x04, 0x14, 0x00, 0x13, 0x02, 0x12, 0x04, 0x11, 0x83, 0x10, 0x67, 0x15, 0x04,
+    0x18, 0x18, 0x19, 0x16, 0x1D, 0x91, 0x1C, 0x00, 0x1B, 0x07, 0x20, 0xFB, 0x22, 0x10, 0x21, 0x56, 0x00, 0x00, 0xC0, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+};
+const uint8_t subghz_device_cc1101_preset_ook_650khz_async_regs[] = {
+    0x02, 0x0D, 0x03, 0x07, 0x08, 0x32, 0x0B, 0x06, 0x14, 0x00, 0x13, 0x00, 0x12, 0x30, 0x11, 0x32, 0x10, 0x17, 0x18, 0x18,
+    0x19, 0x18, 0x1D, 0x91, 0x1C, 0x00, 0x1B, 0x07, 0x20, 0xFB, 0x22, 0x11, 0x21, 0xB6, 0x00, 0x00, 0x00, 0xC0, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00,
+};
+
+static struct {
+    bool rx;
+    uint32_t freq;
+    double bw_hz; // bande passante du filtre de reception (MDMCFG4)
+    FuriHalSubGhzCaptureCallback callback;
+    void* context;
+    uint32_t boot_unix; // instant du tick 0
+    uint64_t bit; // prochain bit du signal (4800 par seconde depuis le tick 0)
+    uint64_t cursor_us; // fin de ce qui a deja ete livre
+    uint32_t noise_n;
+    bool noise_level;
+    uint64_t cached_sec;
+    uint8_t frame[RS41_FRAME];
+    double p_err;
+} radio = {.bw_hz = 270833.0, .cached_sec = UINT64_MAX};
+
+void furi_hal_subghz_reset(void) {
+    radio.rx = false;
+}
+
+void furi_hal_subghz_idle(void) {
+    radio.rx = false;
+}
+
+void furi_hal_subghz_sleep(void) {
+    radio.rx = false;
+}
+
+void furi_hal_subghz_rx(void) {
+    radio.rx = true;
+    sim_mark_used(SIM_USED_SUBGHZ);
+}
+
+void furi_hal_subghz_flush_rx(void) {
+}
+
+void furi_hal_subghz_load_custom_preset(const uint8_t* preset) {
+    furi_check(preset);
+    for(size_t i = 0; i < 128 && (preset[i] || preset[i + 1]); i += 2) {
+        if(preset[i] == 0x10) {
+            // Bande passante : 26 MHz / (8 (4 + CHANBW_M) 2^CHANBW_E)
+            uint8_t e = preset[i + 1] >> 6, m = (preset[i + 1] >> 4) & 3;
+            radio.bw_hz = 26e6 / (8.0 * (4 + m) * (double)(1 << e));
+        }
+    }
+}
+
+bool furi_hal_subghz_is_frequency_valid(uint32_t value) {
+    return (value >= 300000000 && value <= 348000000) || (value >= 387000000 && value <= 464000000) ||
+           (value >= 779000000 && value <= 928000000);
+}
+
+uint32_t furi_hal_subghz_set_frequency(uint32_t value) {
+    radio.freq = value;
+    return value;
+}
+
+uint32_t furi_hal_subghz_set_frequency_and_path(uint32_t value) {
+    return furi_hal_subghz_set_frequency(value);
+}
+
+void furi_hal_subghz_set_path(FuriHalSubGhzPath path) {
+    UNUSED(path);
+}
+
+static uint32_t now_unix_s(void) {
+    if(!radio.boot_unix) radio.boot_unix = emu_rtc_timestamp() - furi_get_tick() / 1000;
+    return radio.boot_unix + furi_get_tick() / 1000;
+}
+
+// Ecart entre la radio et la sonde (Hz), et le niveau recu
+static double sonde_offset(void) {
+    double f = sim_get(SimSondeMhz) * 1e6;
+    return radio.freq > f ? radio.freq - f : f - radio.freq;
+}
+
+float furi_hal_subghz_get_rssi(void) {
+    double rssi = -118.0 + 2.0 * sim_noise(0x5155u, furi_get_tick() / 50);
+    if(radio.rx && sim_connected(SimSonde) && sonde_offset() < radio.bw_hz / 2.0) {
+        // Le niveau baisse vers les bords du filtre : le pic est sur la frequence de la sonde
+        double k = sonde_offset() / (radio.bw_hz / 2.0);
+        double s = sim_rs41_rssi(now_unix_s()) - 20.0 * k * k;
+        if(s > rssi) rssi = s;
+    }
+    sim_set(SimRssi, rssi);
+    return (float)rssi;
+}
+
+uint8_t furi_hal_subghz_get_lqi(void) {
+    return 0;
+}
+
+static int32_t hw_thread(void* context);
+static void hw_thread_start(void);
+
+void furi_hal_subghz_start_async_rx(FuriHalSubGhzCaptureCallback callback, void* context) {
+    radio.callback = callback;
+    radio.context = context;
+    radio.rx = true;
+    radio.cursor_us = (uint64_t)furi_get_tick() * 1000;
+    radio.bit = radio.cursor_us * 3 / 625 + 1;
+    sim_mark_used(SIM_USED_SUBGHZ);
+    hw_thread_start();
+    emu_wake(&hw_wake);
+}
+
+void furi_hal_subghz_stop_async_rx(void) {
+    radio.callback = NULL;
+}
+
+static uint64_t bit_time_us(uint64_t n) {
+    return n * 625 / 3; // 4800 bits par seconde
+}
+
+static int bit_at(uint64_t n) {
+    uint64_t sec = n / RS41_BAUD;
+    uint32_t i = (uint32_t)(n % RS41_BAUD);
+    if(sec != radio.cached_sec) {
+        radio.cached_sec = sec;
+        uint32_t unix_s = radio.boot_unix + (uint32_t)sec;
+        sim_rs41_frame(unix_s, radio.frame);
+        // Taux d'erreur selon le niveau recu : presque nul au-dessus de -108 dBm, la moitie vers -118
+        double rssi = sim_rs41_rssi(unix_s);
+        radio.p_err = 0.5 / (1.0 + sim_exp((rssi + 116.0) / 1.2));
+    }
+    // La trame occupe le debut de chaque seconde, puis des bits alternes
+    int b = i < RS41_FRAME * 8 ? (radio.frame[i / 8] >> (i % 8)) & 1 : (int)(i & 1);
+    if(sim_uniform(0x4141u, (uint32_t)n) < radio.p_err) b ^= 1;
+    return b;
+}
+
+static void deliver(bool level, uint32_t duration) {
+    emu_isr_enter();
+    radio.callback(level, duration, radio.context);
+    emu_isr_leave();
+}
+
+// Livre au callback tout ce que le demodulateur a sorti jusqu'a maintenant
+static void radio_run(void) {
+    uint64_t now_us = (uint64_t)furi_get_tick() * 1000;
+    now_unix_s();
+    bool signal = radio.rx && sim_connected(SimSonde) && sonde_offset() < radio.bw_hz / 4.0;
+    while(radio.callback && radio.cursor_us < now_us) {
+        if(signal) {
+            if(bit_time_us(radio.bit) < radio.cursor_us) radio.bit = radio.cursor_us * 3 / 625 + 1;
+            int level = bit_at(radio.bit);
+            uint64_t end = radio.bit + 1;
+            while(end - radio.bit < 64 && bit_at(end) == level) end++;
+            if(bit_time_us(end) > now_us) break; // la suite n'est pas encore arrivee
+            uint64_t start = radio.cursor_us > bit_time_us(radio.bit) ? radio.cursor_us : bit_time_us(radio.bit);
+            deliver(level != 0, (uint32_t)(bit_time_us(end) - start));
+            radio.bit = end;
+            radio.cursor_us = bit_time_us(end);
+        } else {
+            // Rien a recevoir : le demodulateur bascule au hasard
+            uint32_t d = 40 + (uint32_t)(460.0 * sim_uniform(0x9015u, radio.noise_n++));
+            if(radio.cursor_us + d > now_us) break;
+            radio.noise_level = !radio.noise_level;
+            deliver(radio.noise_level, d);
+            radio.cursor_us += d;
+        }
+    }
+}
+
 /* ---------- Thread du materiel ---------- */
 
 static int32_t hw_thread(void* context) {
@@ -349,9 +526,22 @@ static int32_t hw_thread(void* context) {
             geiger_pulse();
             continue;
         }
-        emu_block(&hw_wake, next ? next - now : FuriWaitForever);
+        uint32_t wait = next ? next - now : FuriWaitForever;
+        if(radio.callback) {
+            radio_run();
+            if(wait > 5) wait = 5; // le recepteur livre toutes les 5 ms
+        }
+        emu_block(&hw_wake, wait);
     }
     return 0;
+}
+
+static void hw_thread_start(void) {
+    static bool started;
+    if(!started) {
+        started = true;
+        emu_thread_spawn("HwSim", 1024, hw_thread, NULL);
+    }
 }
 
 /* ---------- Demarrage et fin de l'app ---------- */
@@ -377,4 +567,9 @@ void emu_hw_app_exited(void) {
         emu_logf(FuriLogLevelWarn, "the 5 V output (OTG) is still on after the app exit");
         otg_set(false);
     }
+    if(radio.callback) {
+        emu_logf(FuriLogLevelError, "Sub-GHz async reception still running after the app exit (crashes on a Flipper)");
+        radio.callback = NULL;
+    }
+    radio.rx = false;
 }
