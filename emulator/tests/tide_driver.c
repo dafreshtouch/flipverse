@@ -131,6 +131,9 @@ void canvas_draw_str_aligned(Canvas* c, int32_t x, int32_t y, Align h, Align v, 
 void canvas_set_font(Canvas* c, Font f) {
     UNUSED(c), UNUSED(f);
 }
+void hh_font_small(Canvas* c) {
+    UNUSED(c);
+}
 uint16_t canvas_string_width(Canvas* c, const char* s) {
     UNUSED(c);
     return (uint16_t)(strlen(s) * 6);
