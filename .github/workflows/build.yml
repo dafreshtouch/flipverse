@@ -16,7 +16,7 @@ jobs:
   version:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check VERSION, application.fam and CHANGELOG.md
         run: python3 tools/version.py check
 
@@ -46,7 +46,7 @@ jobs:
             index-url: https://up.momentum-fw.dev/firmware/directory.json
     name: fap (${{ matrix.app.name }}, ${{ matrix.firmware.name }})
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Build with ufbt (${{ matrix.firmware.name }} SDK)
         uses: flipperdevices/flipperzero-ufbt-action@v0.1
@@ -69,7 +69,7 @@ jobs:
     # version (Ubuntu 26.04 : clang 21, wasi-libc 2025) font basculer un chiffre d'Uplink
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install clang for WebAssembly, Binaryen
         run: |

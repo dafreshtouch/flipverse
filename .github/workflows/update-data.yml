@@ -22,7 +22,7 @@ jobs:
       sha: ${{ steps.commit.outputs.sha }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Fetch fresh TLE
         run: python3 tools/update_tle.py
@@ -53,7 +53,7 @@ jobs:
     needs: [update, fap]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.update.outputs.sha }}
 

@@ -34,7 +34,7 @@ jobs:
       tag: ${{ steps.version.outputs.tag }}
       publish: ${{ steps.version.outputs.publish }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Version to publish
         id: version
@@ -69,7 +69,7 @@ jobs:
     # Meme Ubuntu que le developpement et que build.yml (voir le job emulator de build.yml)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Download .fap files
         uses: actions/download-artifact@v4
