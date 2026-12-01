@@ -214,10 +214,11 @@ def main():
             ok = True
             if args.test:
                 ok &= strict_check(everything)
-                # Calculs du ciel contre PyEphem (ignore si PyEphem n'est pas installe)
-                ok &= subprocess.run([sys.executable, str(EMU / "tests" / "celestial_test.py")]).returncode == 0
-                # Lune, Soleil et eclipses de Space Shuttle contre PyEphem et le catalogue
-                ok &= subprocess.run([sys.executable, str(EMU / "tests" / "moon_test.py")]).returncode == 0
+                # Calculs des apps contre des references (PyEphem, catalogues, formules publiees) :
+                # chaque tests/*_test.py compile son pilote C et s'ignore lui-meme s'il lui manque
+                # une dependance
+                for test in sorted((EMU / "tests").glob("*_test.py")):
+                    ok &= subprocess.run([sys.executable, str(test)]).returncode == 0
                 out = build_page(specs, examples)
                 print(f"html    {out.relative_to(ROOT)} ({out.stat().st_size // 1024} KB)")
             node = shutil.which("node")

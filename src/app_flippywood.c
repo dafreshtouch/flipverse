@@ -50,6 +50,7 @@ const MenuPage menu_pages[] = {
     {"BOOT SIMULATOR", menu_boot, COUNT_OF(menu_boot)},
     {"ON SET", menu_onset, COUNT_OF(menu_onset)},
 };
+_Static_assert(COUNT_OF(menu_pages) <= HH_MENU_PAGES, "too many menu pages");
 
 static const Module module_props = {props_enter, props_tick, props_draw, props_input};
 static const Module module_boot = {boot_enter, boot_tick, boot_draw, boot_input};
@@ -64,8 +65,16 @@ const Module* module_of(Mode mode) {
     return NULL;
 }
 
+void app_init(App* app) {
+    UNUSED(app);
+}
+
 void app_background(App* app) {
     tools_background(app);
+}
+
+void app_exit(App* app) {
+    tools_flush(app);
 }
 
 int32_t flippywood_app(void* arg) {

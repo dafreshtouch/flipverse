@@ -168,6 +168,11 @@ static bool menu_input(App* app, InputKey key, InputType type) {
 
 /* ---------- Points d'entree appeles par main.c ---------- */
 
+void hh_exit(App* app) {
+    hh_beep_stop(app);
+    app_exit(app);
+}
+
 void hh_tick(App* app) {
     app->ticks++;
     app_background(app);

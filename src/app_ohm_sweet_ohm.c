@@ -24,6 +24,7 @@ static const MenuItem menu_main[] = {
 const MenuPage menu_pages[] = {
     {"OHM SWEET OHM", menu_main, COUNT_OF(menu_main)},
 };
+_Static_assert(COUNT_OF(menu_pages) <= HH_MENU_PAGES, "too many menu pages");
 
 static const Module module_bench = {bench_enter, bench_tick, bench_draw, bench_input};
 
@@ -32,8 +33,16 @@ const Module* module_of(Mode mode) {
     return NULL;
 }
 
+void app_init(App* app) {
+    UNUSED(app);
+}
+
 void app_background(App* app) {
     tools_background(app);
+}
+
+void app_exit(App* app) {
+    tools_flush(app);
 }
 
 int32_t ohm_sweet_ohm_app(void* arg) {

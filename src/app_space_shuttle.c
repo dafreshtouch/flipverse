@@ -46,6 +46,7 @@ const MenuPage menu_pages[] = {
     {"DOCKING GAME", menu_docking, COUNT_OF(menu_docking)},
     {"ORBIT LAB", menu_orbit, COUNT_OF(menu_orbit)},
 };
+_Static_assert(COUNT_OF(menu_pages) <= HH_MENU_PAGES, "too many menu pages");
 
 static const Module module_space = {space_enter, space_tick, space_draw, space_input};
 static const Module module_astro = {astro_enter, astro_tick, astro_draw, astro_input};
@@ -64,8 +65,16 @@ const Module* module_of(Mode mode) {
     return NULL;
 }
 
+void app_init(App* app) {
+    UNUSED(app);
+}
+
 void app_background(App* app) {
     tools_background(app); // enregistre les reglages d'Orbit lab
+}
+
+void app_exit(App* app) {
+    tools_flush(app);
 }
 
 int32_t space_shuttle_app(void* arg) {

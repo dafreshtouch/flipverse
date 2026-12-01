@@ -101,10 +101,67 @@ void tools_touch(App* app) {
     app->tb_dirty = TOOLBOX_SAVE_DELAY;
 }
 
-void tools_background(App* app) {
-    if(!app->tb_dirty || --app->tb_dirty) return;
+static void tools_save(App* app) {
+    app->tb_dirty = 0;
     ToolboxFile file = {TOOLBOX_MAGIC, app->tb};
     hh_write_data_file("tools.bin", &file, sizeof(file));
+}
+
+void tools_background(App* app) {
+    if(app->tb_dirty && --app->tb_dirty == 0) tools_save(app);
+}
+
+void tools_flush(App* app) {
+    if(app->tb_dirty) tools_save(app);
+}
+
+/* ---------- Reglages d'une app dans son propre fichier ---------- */
+
+typedef struct {
+    uint32_t magic;
+    uint16_t size; // octets de reglages qui suivent
+    uint16_t reserved;
+} PrefsHeader;
+
+void prefs_open(App* app, const char* file, uint32_t magic, size_t size) {
+    furi_check(size <= sizeof(app->cfg));
+    app->cfg_file = file;
+    app->cfg_magic = magic;
+    app->cfg_size = (uint16_t)size;
+    app->cfg_dirty = 0;
+
+    uint8_t buf[sizeof(PrefsHeader) + sizeof(app->cfg)];
+    size_t n = hh_read_data_file(file, (char*)buf, sizeof(buf));
+    PrefsHeader header;
+    if(n < sizeof(header)) return;
+    memcpy(&header, buf, sizeof(header));
+    if(header.magic != magic) return;
+    size_t len = n - sizeof(header);
+    if(len > header.size) len = header.size;
+    if(len > size) len = size;
+    memcpy(&app->cfg, buf + sizeof(header), len);
+}
+
+static void prefs_save(App* app) {
+    app->cfg_dirty = 0;
+    if(!app->cfg_file) return;
+    uint8_t buf[sizeof(PrefsHeader) + sizeof(app->cfg)];
+    PrefsHeader header = {app->cfg_magic, app->cfg_size, 0};
+    memcpy(buf, &header, sizeof(header));
+    memcpy(buf + sizeof(header), &app->cfg, app->cfg_size);
+    hh_write_data_file(app->cfg_file, buf, sizeof(header) + app->cfg_size);
+}
+
+void prefs_touch(App* app) {
+    app->cfg_dirty = TOOLBOX_SAVE_DELAY;
+}
+
+void prefs_background(App* app) {
+    if(app->cfg_dirty && --app->cfg_dirty == 0) prefs_save(app);
+}
+
+void prefs_flush(App* app) {
+    if(app->cfg_dirty) prefs_save(app);
 }
 
 /* ---------- Dessin ---------- */

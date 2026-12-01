@@ -29,6 +29,7 @@ static const MenuItem menu_main[] = {
 const MenuPage menu_pages[] = {
     {"CHRONOFLIP", menu_main, COUNT_OF(menu_main)},
 };
+_Static_assert(COUNT_OF(menu_pages) <= HH_MENU_PAGES, "too many menu pages");
 
 static const Module module_clocks = {clocks_enter, clocks_tick, clocks_draw, clocks_input};
 static const Module module_sky = {sky_enter, sky_tick, sky_draw, sky_input};
@@ -39,8 +40,16 @@ const Module* module_of(Mode mode) {
     return NULL;
 }
 
+void app_init(App* app) {
+    UNUSED(app);
+}
+
 void app_background(App* app) {
     clocks_background(app); // le chronometre et le Pomodoro tournent quel que soit l'ecran
+}
+
+void app_exit(App* app) {
+    UNUSED(app);
 }
 
 int32_t chronoflip_app(void* arg) {

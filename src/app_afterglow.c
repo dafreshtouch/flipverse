@@ -49,6 +49,7 @@ const MenuPage menu_pages[] = {
     {"DEMOSCENE", menu_demo, COUNT_OF(menu_demo)},
     {"SPACE", menu_space, COUNT_OF(menu_space)},
 };
+_Static_assert(COUNT_OF(menu_pages) <= HH_MENU_PAGES, "too many menu pages");
 
 static const Module module_savers = {savers_enter, savers_tick, savers_draw, savers_input};
 static const Module module_demo = {demo_enter, demo_tick, demo_draw, demo_input};
@@ -61,7 +62,15 @@ const Module* module_of(Mode mode) {
     return NULL;
 }
 
+void app_init(App* app) {
+    UNUSED(app);
+}
+
 void app_background(App* app) {
+    UNUSED(app);
+}
+
+void app_exit(App* app) {
     UNUSED(app);
 }
 

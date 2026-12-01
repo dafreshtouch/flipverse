@@ -152,6 +152,11 @@ typedef enum {
     ModeHelp,
 } Mode;
 
+// MenuItem.value et HelpTopic.value tiennent sur un octet
+_Static_assert(ModeHelp < 256, "too many modes for MenuItem.value");
+
+#define HH_MENU_PAGES 7 // pages de menu par app, au plus
+
 typedef enum {
     HhLedOff,
     HhLedRed,
@@ -739,8 +744,8 @@ typedef struct App {
     uint32_t ticks; // ticks depuis l'entree dans le mode courant
 
     uint8_t menu_page;
-    uint8_t menu_pos[7];
-    uint8_t menu_top[7];
+    uint8_t menu_pos[HH_MENU_PAGES];
+    uint8_t menu_top[HH_MENU_PAGES];
 
     uint16_t countdown_set_s;
 
@@ -811,6 +816,15 @@ typedef struct App {
     // Lignes perso du terminal, chargees depuis la carte SD (optionnel)
     char custom[HH_CUSTOM_MAX][TERM_COLS + 1];
     uint8_t custom_count;
+
+    // Reglages des apps arrivees apres la 0.9 : un fichier par app (prefs_* dans tools.c)
+    const char* cfg_file;
+    uint32_t cfg_magic;
+    uint16_t cfg_size;
+    uint8_t cfg_dirty; // ticks avant l'enregistrement
+    union {
+        uint32_t none;
+    } cfg;
 } App;
 
 /* ---------- Services fournis par main.c ---------- */
@@ -824,6 +838,11 @@ void hh_clock(uint8_t* hour, uint8_t* minute, uint8_t* second, uint16_t* year, u
 // Lit un fichier de apps_data/flippywood/ ; renvoie le nombre d'octets lus (0 si absent)
 size_t hh_read_data_file(const char* name, char* buf, size_t size);
 bool hh_write_data_file(const char* name, const void* buf, size_t size);
+bool hh_append_data_file(const char* name, const void* buf, size_t size); // ajoute a la fin (journaux)
+// Appelle line() pour chaque ligne du fichier (95 caracteres au plus, sans fin de ligne) ;
+// line() renvoie false pour arreter. Renvoie false si le fichier n'existe pas.
+bool hh_read_data_lines(const char* name, bool (*line)(const char* text, void* ctx), void* ctx);
+void hh_click(App* app); // clic de 1 ms (compteur Geiger), sans toucher a un son en cours
 
 /* ---------- Menus et modules (decrits par app_flippywood.c, app_savers.c, app_space.c) ---------- */
 
@@ -859,7 +878,9 @@ extern const MenuPage menu_pages[]; // page 0 = menu principal
 extern const HelpTopic help_topics[]; // aide de l'app (help_*.c)
 extern const uint8_t help_topic_count;
 const Module* module_of(Mode mode);
+void app_init(App* app); // une fois au lancement, apres la lecture des reglages communs
 void app_background(App* app); // appele a chaque tick, quel que soit l'ecran
+void app_exit(App* app); // en quittant : coupe le materiel, enregistre ce qui attend
 int32_t hh_main(void); // boucle principale (main.c), appelee par le point d'entree de chaque app
 
 /* ---------- help.c ---------- */
@@ -876,6 +897,7 @@ void hh_enter(App* app, Mode mode); // change d'ecran (remet son etat a zero)
 void hh_tick(App* app);
 void hh_draw(Canvas* canvas, App* app);
 bool hh_input(App* app, InputKey key, InputType type); // false = quitter l'app
+void hh_exit(App* app); // appele par main.c en quittant, avant de tout liberer
 
 /* ---------- gfx.c ---------- */
 
@@ -1054,6 +1076,14 @@ bool moon_eclipse_at(int32_t t_syzygy, bool solar, float lat_deg, float lon_deg,
 void tools_load(App* app);
 void tools_touch(App* app); // un choix a change : tools.bin sera enregistre
 void tools_background(App* app); // appele a chaque tick par les apps qui ont des outils
+void tools_flush(App* app); // enregistre tout de suite un changement en attente
+// Reglages d'une app dans son propre fichier : app->cfg recoit d'abord ses valeurs par defaut,
+// prefs_open les remplace par celles du fichier (meme magic ; un fichier plus court ou plus long
+// d'une autre version donne ses premiers octets, les champs ne sont qu'ajoutes a la fin).
+void prefs_open(App* app, const char* file, uint32_t magic, size_t size);
+void prefs_touch(App* app); // enregistre 1 s apres le dernier changement
+void prefs_background(App* app);
+void prefs_flush(App* app);
 void tools_header(Canvas* canvas, App* app, const char* title, const char* right);
 void tools_field(Canvas* canvas, App* app, int32_t x, int32_t y, int32_t w, const char* label, const char* value, bool selected);
 void tools_hint(Canvas* canvas, App* app, const char* text);

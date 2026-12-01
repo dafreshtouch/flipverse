@@ -26,6 +26,7 @@ static const MenuItem menu_main[] = {
 const MenuPage menu_pages[] = {
     {"SEXTANT", menu_main, COUNT_OF(menu_main)},
 };
+_Static_assert(COUNT_OF(menu_pages) <= HH_MENU_PAGES, "too many menu pages");
 
 static const Module module_sextant = {sextant_enter, sextant_tick, sextant_draw, sextant_input};
 static const Module module_sky = {sky_enter, sky_tick, sky_draw, sky_input};
@@ -36,8 +37,16 @@ const Module* module_of(Mode mode) {
     return NULL;
 }
 
+void app_init(App* app) {
+    UNUSED(app);
+}
+
 void app_background(App* app) {
     tools_background(app);
+}
+
+void app_exit(App* app) {
+    tools_flush(app);
 }
 
 int32_t sextant_app(void* arg) {

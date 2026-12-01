@@ -85,6 +85,18 @@ void hh_tone(App* app, float freq, float volume) {
     p->beep_until = furi_get_tick() + furi_ms_to_ticks(150);
 }
 
+void hh_click(App* app) {
+    Platform* p = (Platform*)app;
+    if(!app->sound || p->tone_freq > 0.0f) return;
+    if(p->speaker && furi_get_tick() < p->beep_until) return; // un bip est en cours
+    if(!p->speaker) p->speaker = furi_hal_speaker_acquire(5);
+    if(!p->speaker) return;
+    furi_hal_speaker_start(3200.0f, 1.0f);
+    furi_delay_ms(1);
+    furi_hal_speaker_stop();
+    p->beep_until = 0; // le tick suivant rend le haut-parleur
+}
+
 void hh_led(App* app, HhLed led) {
     Platform* p = (Platform*)app;
     switch(led) {
@@ -147,6 +159,56 @@ bool hh_write_data_file(const char* name, const void* buf, size_t size) {
     storage_file_free(file);
     furi_record_close(RECORD_STORAGE);
     return ok;
+}
+
+bool hh_append_data_file(const char* name, const void* buf, size_t size) {
+    char path[96];
+    snprintf(path, sizeof(path), "%s/%s", HH_DATA_DIR, name);
+    Storage* storage = furi_record_open(RECORD_STORAGE);
+    File* file = storage_file_alloc(storage);
+    storage_simply_mkdir(storage, HH_DATA_DIR);
+    bool ok = storage_file_open(file, path, FSAM_WRITE, FSOM_OPEN_APPEND) &&
+              storage_file_write(file, buf, size) == size;
+    storage_file_close(file);
+    storage_file_free(file);
+    furi_record_close(RECORD_STORAGE);
+    return ok;
+}
+
+bool hh_read_data_lines(const char* name, bool (*line)(const char* text, void* ctx), void* ctx) {
+    char path[96];
+    snprintf(path, sizeof(path), "%s/%s", HH_DATA_DIR, name);
+    Storage* storage = furi_record_open(RECORD_STORAGE);
+    File* file = storage_file_alloc(storage);
+    bool found = storage_file_open(file, path, FSAM_READ, FSOM_OPEN_EXISTING);
+    if(found) {
+        char buf[64];
+        char text[96];
+        size_t len = 0, read;
+        bool more = true;
+        while(more && (read = storage_file_read(file, buf, sizeof(buf))) > 0) {
+            for(size_t i = 0; i < read && more; i++) {
+                char ch = buf[i];
+                if(ch == '\n' || ch == '\r') {
+                    if(len) {
+                        text[len] = '\0';
+                        more = line(text, ctx);
+                    }
+                    len = 0;
+                } else if(len < sizeof(text) - 1) {
+                    text[len++] = ch;
+                }
+            }
+        }
+        if(more && len) {
+            text[len] = '\0';
+            line(text, ctx);
+        }
+    }
+    storage_file_close(file);
+    storage_file_free(file);
+    furi_record_close(RECORD_STORAGE);
+    return found;
 }
 
 /* ---------- Ancien dossier de donnees ---------- */
@@ -303,6 +365,7 @@ int32_t hh_main(void) {
     migrate_old_data();
     settings_load(&p->app);
     load_custom_lines(&p->app);
+    app_init(&p->app);
 
     p->queue = furi_message_queue_alloc(16, sizeof(Event));
     p->mutex = furi_mutex_alloc(FuriMutexTypeNormal);
@@ -338,7 +401,10 @@ int32_t hh_main(void) {
 
     furi_timer_stop(p->timer);
     furi_timer_free(p->timer);
-    hh_beep_stop(&p->app);
+    // Le dessin peut encore tourner dans le thread de la GUI : on garde le verrou
+    furi_mutex_acquire(p->mutex, FuriWaitForever);
+    hh_exit(&p->app);
+    furi_mutex_release(p->mutex);
     settings_save(&p->app);
     notification_message(p->notifications, &sequence_reset_rgb);
     notification_message(p->notifications, &sequence_display_backlight_enforce_auto);

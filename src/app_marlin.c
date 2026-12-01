@@ -39,6 +39,7 @@ const MenuPage menu_pages[] = {
     {"MARLIN", menu_main, COUNT_OF(menu_main)},
     {"NAVIGATION", menu_nav, COUNT_OF(menu_nav)},
 };
+_Static_assert(COUNT_OF(menu_pages) <= HH_MENU_PAGES, "too many menu pages");
 
 static const Module module_marine = {marine_enter, marine_tick, marine_draw, marine_input};
 static const Module module_sky = {sky_enter, sky_tick, sky_draw, sky_input};
@@ -51,8 +52,16 @@ const Module* module_of(Mode mode) {
     return NULL;
 }
 
+void app_init(App* app) {
+    UNUSED(app);
+}
+
 void app_background(App* app) {
     tools_background(app);
+}
+
+void app_exit(App* app) {
+    tools_flush(app);
 }
 
 int32_t marlin_app(void* arg) {

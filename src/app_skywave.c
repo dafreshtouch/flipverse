@@ -26,6 +26,7 @@ static const MenuItem menu_main[] = {
 const MenuPage menu_pages[] = {
     {"SKYWAVE", menu_main, COUNT_OF(menu_main)},
 };
+_Static_assert(COUNT_OF(menu_pages) <= HH_MENU_PAGES, "too many menu pages");
 
 static const Module module_radio = {radio_enter, radio_tick, radio_draw, radio_input};
 
@@ -34,7 +35,15 @@ const Module* module_of(Mode mode) {
     return NULL;
 }
 
+void app_init(App* app) {
+    UNUSED(app);
+}
+
 void app_background(App* app) {
+    UNUSED(app);
+}
+
+void app_exit(App* app) {
     UNUSED(app);
 }
 
