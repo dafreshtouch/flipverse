@@ -20,8 +20,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Lecture seule par defaut ; seuls les jobs qui publient ont le droit d'ecrire
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release
@@ -34,7 +35,9 @@ jobs:
       tag: ${{ steps.version.outputs.tag }}
       publish: ${{ steps.version.outputs.publish }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Version to publish
         id: version
@@ -66,13 +69,17 @@ jobs:
 
   release:
     needs: [version, fap]
+    permissions:
+      contents: write   # cree le tag et la release
     # Meme Ubuntu que le developpement et que build.yml (voir le job emulator de build.yml)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Download .fap files
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           pattern: fap-*
           path: fap/
