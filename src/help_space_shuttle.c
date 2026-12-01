@@ -13,8 +13,8 @@
 #include "app.h"
 
 static const char guide[] =
-    "Space Shuttle follows satellites, planets and probes with no internet: everything is "
-    "computed on the Flipper.\n"
+    "Space Shuttle follows satellites, planets and probes, predicts eclipses and the Moon, "
+    "and works out orbits, with no internet: everything is computed on the Flipper.\n"
     "\n"
     "# Keys\n"
     "Hold OK on a menu entry to read what it does, then OK to open it.\n"
@@ -22,7 +22,8 @@ static const char guide[] =
     "\n"
     "# Where you are\n"
     "The Home zone (last entry of the menu) gives the time zone and the place you watch "
-    "from: passes over your head and tonight's sky are worked out for that city.\n"
+    "from: passes over your head, tonight's sky, moonrise and what you see of an eclipse "
+    "are worked out for that city.\n"
     "\n"
     "# Orbits\n"
     "Satellites move along orbital elements (TLE) built into the app and updated regularly "
@@ -125,6 +126,126 @@ static const char moon[] =
     "\n"
     "The best nights for faint satellites and stars are around new moon.";
 
+static const char eclipses[] =
+    "The next 16 eclipses of the Sun and the Moon, computed on the Flipper, and what you see "
+    "of them from the Home zone.\n"
+    "\n"
+    "# List\n"
+    "Date, type, and for you: the part of the Sun hidden (~ if the Sun rises or sets during "
+    "it), or for the Moon: seen, part (it rises or sets during it), or - (below the horizon).\n"
+    "\n"
+    "# Keys\n"
+    "Up/Down: eclipse. OK: its page, OK again: the list. On a page, Left/Right: previous, "
+    "next.\n"
+    "\n"
+    "# Solar eclipse page\n"
+    "The Sun and the Moon at the maximum, as you see them (north up, east left), the type "
+    "worldwide, your time of maximum, the part hidden, start and end, the Sun's height, and "
+    "where the eclipse is greatest (Peak).\n"
+    "\n"
+    "# Lunar eclipse page\n"
+    "The Earth's shadow: dotted penumbra, shaded umbra, and the Moon crossing it. The "
+    "magnitude says how deep the Moon goes into the shadow (over 1: total, a red Moon). "
+    "Times of the main phase, the Moon's height here, and the place where it is overhead: "
+    "the whole night side of the Earth sees it.\n"
+    "\n"
+    "# Types\n"
+    "Total: the Moon covers the Sun, or the Moon is fully in the umbra. Annular: a ring of "
+    "Sun around the Moon. Hybrid: total in places, annular in others. Partial. Penumbral: a "
+    "faint shading, hard to see below magnitude 0.6.\n"
+    "\n"
+    "# Safety\n"
+    "Never look at the Sun without eclipse glasses (ISO 12312-2), even when 90% is hidden: "
+    "the rest burns the eye. A lunar eclipse is safe to watch.\n"
+    "\n"
+    "Within about 2 minutes of the published times. Dates up to 2037: the Flipper's clock "
+    "stops in 2038.";
+
+static const char moontrack[] =
+    "The Moon from the Home zone: when it rises and sets, how high it climbs, how far it is.\n"
+    "\n"
+    "# Keys\n"
+    "Up/Down: view.\n"
+    "Left/Right: day.\n"
+    "OK: today.\n"
+    "\n"
+    "# Sky\n"
+    "The curve is the Moon's height over the day, from midnight to midnight, dotted below "
+    "the horizon; the vertical dots mark now. Rise and set, the time it is highest (due "
+    "south) and how high, then its height and direction now and the lit part of the disc.\n"
+    "The Moon rises about 50 minutes later each day, so some days have no rise or no set.\n"
+    "\n"
+    "# Distance\n"
+    "Its distance now and apparent size in minutes of arc, on a bar from perigee (closest, "
+    "about 356 000 km) to apogee (farthest, about 407 000 km), then the next perigee, "
+    "apogee and full moon. A full moon near perigee, a supermoon, looks about 14% bigger "
+    "and 30% brighter than one near apogee.\n"
+    "\n"
+    "Rise and set within about a minute.";
+
+static const char orbit_page[] =
+    "Three calculators of space flight, for the Earth, the Moon and Mars.\n"
+    "\n"
+    "Orbit: how fast and how long one turn takes at a given altitude.\n"
+    "Hohmann transfer: the two engine burns to go from one orbit to another.\n"
+    "Rocket equation: how much speed a rocket can gain.\n"
+    "\n"
+    "# Keys\n"
+    "Up/Down or OK: field. Left/Right: value, hold to go faster. The values stay for next "
+    "time.";
+
+static const char orbit[] =
+    "A circular orbit at a given altitude.\n"
+    "\n"
+    "# Fields\n"
+    "Body: Earth, Moon or Mars. Alt: altitude above the equator.\n"
+    "\n"
+    "# Result\n"
+    "Period: one turn. Speed = root of (GM / r). Escape speed, 1.41 times more, leaves for "
+    "good. Turns per day, and how far west the ground track moves each turn, as the planet "
+    "turns underneath.\n"
+    "\n"
+    "# Examples\n"
+    "ISS, 420 km: 93 minutes, 7.66 km/s.\n"
+    "GPS, 20 200 km: 12 hours.\n"
+    "Geostationary, 35 786 km: one turn per sidereal day (23h56m), so the satellite stays "
+    "over one spot.\n"
+    "\n"
+    "Lower orbits are faster: to catch up with a spacecraft ahead, you brake.";
+
+static const char hohmann[] =
+    "The cheapest way between two circular orbits in the same plane: two burns and half an "
+    "ellipse.\n"
+    "\n"
+    "# Fields\n"
+    "Around: Earth, Moon or Mars. From, To: altitudes.\n"
+    "\n"
+    "# Result\n"
+    "Burn 1 stretches the orbit until its far point reaches the target altitude. The craft "
+    "then coasts half an ellipse (Coast), and Burn 2 rounds the orbit off there. Total: the "
+    "delta-v the engines must give.\n"
+    "\n"
+    "Example: from 400 km to geostationary orbit, 2.40 + 1.46 = 3.85 km/s, 5 h 17 min. Real "
+    "flights also tilt the orbit to the equator, which costs more.";
+
+static const char rocket[] =
+    "Tsiolkovsky's rocket equation (1903): the speed a rocket can gain by burning its "
+    "propellant.\n"
+    "delta-v = Isp x g0 x ln(full mass / dry mass)\n"
+    "\n"
+    "# Fields\n"
+    "Engine Isp: specific impulse in seconds, how efficient the engine is. About 250 s for "
+    "a solid booster, 300 to 350 s for kerosene, 450 s for hydrogen, thousands for an ion "
+    "engine.\n"
+    "Full: mass with propellant. Dry: mass when empty.\n"
+    "\n"
+    "# Result\n"
+    "Delta-v, mass ratio and the share of propellant, exhaust speed (Isp x 9.81 m/s2), and "
+    "what that delta-v is enough for: about 9.4 km/s from the ground to low orbit with the "
+    "losses to gravity and air, 3.9 km/s from low orbit to geostationary.\n"
+    "\n"
+    "One stage rarely reaches orbit: rockets drop empty stages to start again lighter.";
+
 static const char globe[] =
     "A screensaver: the Earth turns among the stars, with the ISS where it really is and "
     "your home.\n"
@@ -166,7 +287,13 @@ const HelpTopic help_topics[] = {
     {HelpMode, ModeMars, "MARS CLOCK", mars},
     {HelpMode, ModeVoyager, "VOYAGER", voyager},
     {HelpMode, ModeMoon, "MOON PHASE", moon},
+    {HelpMode, ModeMoonTrack, "MOON TRACKER", moontrack},
+    {HelpMode, ModeEclipses, "ECLIPSES", eclipses},
     {HelpMode, ModeGlobe, "EARTH GLOBE", globe},
+    {HelpPage, 2, "ORBIT LAB", orbit_page},
+    {HelpMode, ModeOrbit, "ORBIT", orbit},
+    {HelpMode, ModeHohmann, "HOHMANN TRANSFER", hohmann},
+    {HelpMode, ModeRocket, "ROCKET EQUATION", rocket},
     {HelpPage, 1, "DOCKING GAME", docking},
     {HelpMode, ModeDockEasy, "DOCKING: EASY", docking},
     {HelpMode, ModeDockNormal, "DOCKING: NORMAL", docking},

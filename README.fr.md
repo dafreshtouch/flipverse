@@ -114,6 +114,9 @@ l'ancien dossier peut ensuite être supprimé.
 | Calendar | **Gauche / Droite** : mois. **Haut / Bas** : année. **OK** : aujourd'hui |
 | Moon phase | **Gauche / Droite** : jour. **Haut / Bas** : semaine. **OK** : aujourd'hui |
 | Sun & golden hour | **Gauche / Droite** : jour. **Haut / Bas** : ville. **OK** : aujourd'hui, ville d'origine |
+| Eclipses | **Haut / Bas** : éclipse. **OK** : sa fiche, puis retour à la liste. Sur une fiche, **Gauche / Droite** : précédente, suivante |
+| Moon tracker | **Haut / Bas** : ciel ou distance. **Gauche / Droite** : jour. **OK** : aujourd'hui |
+| Orbit, Hohmann transfer, Rocket equation | **Haut / Bas** ou **OK** : champ. **Gauche / Droite** : valeur, maintenir pour aller plus vite |
 | ISS tracker | **Gauche / Droite** : satellite. **Haut / Bas** : carte → données → passages → ciel → globe. **OK** : zoom ×2 (carte), passage suivant (passages, ciel), centrer sur la Home zone ou sur le satellite (globe) |
 | Planets | **Haut / Bas** : système solaire / ciel de ce soir. **Gauche / Droite** : avancer ou reculer dans le temps (maintenir pour défiler). **OK** : planètes intérieures / extérieures, ou retour à aujourd'hui |
 | Voyager | **Gauche / Droite / OK** : Voyager 1 ou 2 |
@@ -299,6 +302,44 @@ les distances publiées par la NASA, à environ 0,1 % près.
 ### Moon phase et Earth globe
 
 La phase de lune, comme dans [Chronoflip](#horloges-et-outils). La Terre tourne, éclairée comme en ce moment, avec la position réelle de l'ISS et son orbite.
+
+### Eclipses
+
+Les 16 prochaines éclipses de Soleil et de Lune, trouvées lunaison par lunaison sur le
+Flipper, avec ce qu'on en voit depuis la **Home zone** : la part du Soleil cachée, ou si la
+Lune est levée. **OK** ouvre la fiche d'une éclipse : pour une éclipse de Soleil, le Soleil
+et la Lune dessinés au maximum tels qu'on les voit, le type à l'échelle du globe (totale,
+annulaire, hybride, partielle), l'heure du maximum ici, la part cachée, le début et la fin,
+la hauteur du Soleil et le lieu où l'éclipse culmine ; pour une éclipse de Lune, la Lune qui
+traverse l'ombre de la Terre, sa grandeur, les heures de la phase principale, la hauteur de
+la Lune ici et le lieu où elle est au zénith.
+
+La Lune et le Soleil viennent d'une théorie lunaire (Meeus, chapitre 47) dont les quelque 200 termes
+sont ajustés sur PyEphem par `tools/gen_moon.py` : environ 3" pour la Lune et 2" pour le
+Soleil. Vérifié par `emulator/tests/moon_test.py` : toutes les éclipses de 2024 à 2030
+correspondent au catalogue de la NASA (type, grandeur à 0,025 près, heure à quelques minutes
+près), et ce que Bruxelles voit de chaque éclipse de Soleil correspond à PyEphem à 90 s et
+0,012 de grandeur près. Ne jamais regarder le Soleil sans lunettes d'éclipse (ISO 12312-2),
+même caché à 90 %.
+
+### Moon tracker
+
+Lever, coucher, heure où la Lune est la plus haute et sa hauteur, sur une courbe de sa
+hauteur au fil de la journée, vus de la **Home zone**, à environ une minute près. Une
+deuxième vue donne sa distance et sa taille apparente, sur une barre du périgée à l'apogée,
+puis le prochain périgée, le prochain apogée et la prochaine pleine lune, et signale une
+super lune.
+
+### Orbit lab
+
+Trois calculateurs de mécanique spatiale autour de la Terre, de la Lune ou de Mars, dont les
+valeurs restent sur la carte SD :
+
+| Calculateur | Donne |
+| --- | --- |
+| **Orbit** | Période, vitesse et vitesse de libération à une altitude, tours par jour, décalage de la trace au sol vers l'ouest ; signale une orbite stationnaire (35 786 km pour la Terre) |
+| **Hohmann transfer** | Les deux poussées entre deux orbites circulaires, leur total et la durée du trajet, avec un dessin (de 400 km à l'orbite géostationnaire : 2,40 + 1,46 = 3,85 km/s, 5 h 17 min) |
+| **Rocket equation** | Le delta-v de Tsiolkovski à partir de l'Isp du moteur et des masses pleine et à vide, le rapport de masse, la vitesse d'éjection, et ce que ce delta-v permet |
 
 ### Docking game
 
@@ -601,7 +642,7 @@ flipverse/
 ├── data/                   fichiers pour la carte SD : tle.txt, exemple de terminal.txt
 ├── docs/                   fiche des apps et captures d'écran
 ├── emulator/               émulateur : runtime Flipper, flipemu.py, page, exemples, tests
-├── tools/                  update_tle.py (TLE), gen_stars.py (étoiles), version.py (versions)
+├── tools/                  update_tle.py (TLE), gen_stars.py (étoiles), gen_moon.py (séries de la Lune), version.py (versions)
 ├── .editorconfig           réglages des éditeurs (UTF-8, LF, indentation)
 └── .github/                workflows (build, release, update-data), modèles d'issue et de PR,
                             Dependabot
@@ -636,6 +677,10 @@ Chaque fichier de `src/` commence par un en-tête : son rôle et les apps qui le
 | `sat.c` | Calculs orbitaux : TLE, SGP4, repères, Soleil, recherche des passages | Space Shuttle |
 | `space.c` | Traceur de satellites (carte, données, passages, ciel, globe) | Space Shuttle |
 | `astro.c` | Planètes, heure de Mars, Voyager | Space Shuttle |
+| `moon.c` | Lune et Soleil précis, parallaxe, nouvelles et pleines lunes, éclipses avec circonstances locales | Space Shuttle |
+| `moon_terms.inc` | Termes périodiques de la Lune et du Soleil, ajustés sur PyEphem par `tools/gen_moon.py` | Space Shuttle |
+| `eclipse.c` | Écrans Eclipses et Moon tracker | Space Shuttle |
+| `orbit.c` | Orbit lab : orbite, transfert de Hohmann, équation de la fusée | Space Shuttle |
 | `worldmap.c` | Masques terre / mer de la carte et du globe | Space Shuttle |
 | `tle_builtin.inc` | TLE intégrés, générés par `tools/update_tle.py` | Space Shuttle |
 | `docking.c` | Jeu d'amarrage | Space Shuttle |

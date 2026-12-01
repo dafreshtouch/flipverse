@@ -243,7 +243,7 @@ static const char* ocean_name(float lat, float lon) {
     return "Pacific Ocean";
 }
 
-static void describe_place(char* out, size_t size, float lat, float lon) {
+void space_describe_place(char* out, size_t size, float lat, float lon) {
     float best = 1e9f;
     const City* city = &cities[0];
     for(size_t i = 0; i < COUNT_OF(cities); i++) {
@@ -673,7 +673,7 @@ static void draw_data(Canvas* canvas, App* app) {
         (unsigned long)(t->now.speed * 3600.0f + 0.5f));
     canvas_draw_str(canvas, 1, 28, buf);
 
-    describe_place(buf, sizeof(buf), t->now.lat, t->now.lon);
+    space_describe_place(buf, sizeof(buf), t->now.lat, t->now.lon);
     canvas_draw_str(canvas, 1, 37, buf);
 
     // Orbite : le compteur augmente a chaque passage au noeud ascendant

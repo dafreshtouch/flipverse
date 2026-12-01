@@ -27,7 +27,13 @@ FW Marine, en `fap_version` 0.8 ou 0.9).
   simulé, horaires et fiches ; DCF77, WWV, CHU et les balises NCDXF en temps réel.
 - **Space Shuttle** (espace) : traceur ISS, Tiangong et Hubble par SGP4 (carte, données,
   passages, ciel, globe), planètes, heure de Mars, Voyager, phase de lune, et le jeu
-  d'amarrage (six axes, physique newtonienne, trois niveaux).
+  d'amarrage (six axes, physique newtonienne, trois niveaux). Nouveaux : **Eclipses** (les
+  16 prochaines éclipses de Soleil et de Lune, ce qu'on en voit depuis la Home zone, fiche
+  dessinée de chacune), **Moon tracker** (lever, coucher et hauteur de la Lune, distance,
+  périgée, apogée, super lune) et **Orbit lab** (orbite, transfert de Hohmann, équation de
+  la fusée, pour la Terre, la Lune et Mars). Lune et Soleil à quelques secondes d'arc,
+  vérifiés contre PyEphem et le catalogue d'éclipses de la NASA
+  (`emulator/tests/moon_test.py`).
 - **Marlin** (mer) : marées de la côte belge, de l'Escaut et des ports voisins (table, courbe,
   vives-eaux et mortes-eaux), profondeur selon le tirant d'eau, cap et distance entre ports,
   lune et soleil, et, nouvelle, une page Navigation : cap à suivre avec le courant (vitesse

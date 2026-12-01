@@ -50,6 +50,9 @@ APPS = {
         ("Planets", ["down", "ok", "wait:10"]),
         ("Voyager", ["down", "down", "down", "ok", "wait:10"]),
         ("Docking game", ["up", "up", "up", "up", "up", "ok", "ok", "wait:40"]),
+        ("Eclipses", ["down"] * 6 + ["ok", "wait:40", "down", "down", "down", "ok"]),
+        ("Moon tracker", ["down"] * 5 + ["ok", "wait:10"]),
+        ("Orbit lab: Hohmann", ["down"] * 8 + ["ok", "down", "ok"]),
     ]),
     "marlin": ("Marlin", "sea", [
         ("Menu", []),

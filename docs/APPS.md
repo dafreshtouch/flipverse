@@ -18,7 +18,7 @@ app porte un nom qui dit son domaine, avec un clin d'œil.
 | --- | --- | --- | --- |
 | Flippywood | Cinéma | `flippywood.fap` | Faux écrans de film, démarrages rétro, outils de plateau |
 | Skywave | Radio | `skywave.fap` | 30 stations ondes courtes mythiques, horaires en direct |
-| Space Shuttle | Espace | `space_shuttle.fap` | Traceur ISS, planètes, Mars, Voyager, jeu d'amarrage |
+| Space Shuttle | Espace | `space_shuttle.fap` | Traceur ISS, éclipses, lever de lune, planètes, Mars, Voyager, calculs d'orbite, jeu d'amarrage |
 | Marlin | Mer | `marlin.fap` | Marées belges, profondeur, cap à suivre, feux, mouillage |
 | Sextant | Ciel | `sextant.fap` | Étoiles de navigation, méridienne, horloge astro, étoiles filantes |
 | Afterglow | Écrans de veille | `afterglow.fap` | 15 animations rétro, démoscène et spatiales |
@@ -103,12 +103,18 @@ Pistes pour la charte :
   - *Mars clock* : heure martienne et jour de mission des rovers.
   - *Voyager* : distance qui défile au kilomètre près.
   - *Moon phase*, *Earth globe*.
+  - *Moon tracker* : lever, coucher et hauteur de la Lune sur une courbe, distance,
+    périgée, apogée, super lune.
+  - *Eclipses* : les 16 prochaines éclipses de Soleil et de Lune, ce qu'on en voit de chez
+    soi (part du Soleil cachée), fiche dessinée de chacune.
+  - *Orbit lab* : période et vitesse d'une orbite, transfert de Hohmann, équation de la
+    fusée, pour la Terre, la Lune et Mars.
   - *Docking game* : amarrer une capsule à une station, six axes, physique newtonienne,
     trois niveaux.
 - **Argument fort** : position de l'ISS à quelques mètres du calcul de référence, heures de
-  passage à la seconde.
+  passage à la seconde ; éclipses calculées sur le Flipper, conformes au catalogue de la NASA.
 - **Écrans les plus photogéniques** : la carte du monde avec l'orbite, le globe, le compteur
-  Voyager, le port d'amarrage avec la croix d'alignement.
+  Voyager, le port d'amarrage avec la croix d'alignement, le Soleil mangé par la Lune.
 - **Ambiance** : salle de contrôle, mission spatiale, instruments de bord.
 - **Mots-clés** : orbite, passage visible, calcul embarqué, six axes.
 - **Accent suggéré** : bleu nuit.

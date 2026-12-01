@@ -135,7 +135,8 @@ python3 emulator/screens.py          # docs/screens/*.png from the native runner
 `--test` runs:
 
 1. a **strict compile** of every source like ufbt (32 bits, `-Werror`, `-Wdouble-promotion`…);
-2. `tests/celestial_test.py`: Sextant's sky maths against PyEphem (`pip install ephem`);
+2. `tests/celestial_test.py` and `tests/moon_test.py`: Sextant's sky maths, and the Moon, Sun
+   and eclipses of Space Shuttle, against PyEphem (`pip install ephem`) and NASA's eclipse catalogue;
 3. a **smoke test** of each app: 800 random key presses natively, three seeds, with
    AddressSanitizer and UBSan;
 4. a **comparison**: the same key script in WebAssembly (Node, `tests/wasm_run.js`) and
@@ -169,7 +170,7 @@ and input callbacks run where the firmware runs them.
 | `web/index.html` | The page |
 | `native/run.c` | Native host: coroutines, virtual clock, key script, PNG |
 | `examples/` | Example apps |
-| `tests/` | `wasm_run.js` (headless WebAssembly runner), `celestial_test.py` and its driver |
+| `tests/` | `wasm_run.js` (headless WebAssembly runner), `celestial_test.py`, `moon_test.py` and their drivers |
 | `screens.py` | The screenshots of `docs/screens/` |
 | `third_party/u8g2/` | u8g2 2.35.30 (BSD-2-Clause), cut down to the files and the five fonts used |
 

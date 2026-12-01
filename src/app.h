@@ -40,6 +40,9 @@
  *   celestial.c positions du ciel : temps sideral, precession, Soleil, corrections (Sextant)
  *   sextant.c   etoiles, meridienne, horloge astro, etoiles filantes (Sextant)
  *   nav.c       cap a suivre, vitesse-temps-distance, feux, mouillage, Beaufort (Marlin)
+ *   moon.c      Lune et Soleil precis, nouvelles et pleines lunes, eclipses (Space Shuttle)
+ *   eclipse.c   ecrans Eclipses et Moon tracker (Space Shuttle)
+ *   orbit.c     Orbit lab : orbite, transfert de Hohmann, equation de la fusee (Space Shuttle)
  *   help.c      ecrans d'aide : texte replie et defilant, ouvert depuis le menu
  *   help_*.c    textes d'aide de chaque app (help_none.c pour les apps qui n'en ont pas)
  */
@@ -139,6 +142,12 @@ typedef enum {
     ModeLights,
     ModeAnchor,
     ModeBeaufort,
+    // Space Shuttle : eclipses et Lune (eclipse.c), Orbit lab (orbit.c)
+    ModeEclipses,
+    ModeMoonTrack,
+    ModeOrbit,
+    ModeHohmann,
+    ModeRocket,
     // Aide (help.c)
     ModeHelp,
 } Mode;
@@ -161,6 +170,76 @@ typedef struct {
 } Term;
 
 /* ---------- Etat de chaque mode ---------- */
+
+/* moon.c : Lune et Soleil precis, eclipses (sans affichage) */
+typedef struct {
+    float ra, dec; // degres, equateur et equinoxe de la date (apparents)
+    float lon, lat; // ecliptiques de la date, degres
+    float dist_km;
+} CelBody;
+
+typedef enum {
+    EclipseNone,
+    EclipsePenumbral,
+    EclipsePartial,
+    EclipseAnnular,
+    EclipseTotal,
+    EclipseHybrid,
+} EclipseType;
+
+typedef enum {
+    EclipseLocalOutside, // pas d'eclipse a cet endroit (solaire)
+    EclipseLocalBelow, // l'astre est sous l'horizon pendant l'eclipse
+    EclipseLocalPartly, // il se leve ou se couche pendant l'eclipse
+    EclipseLocalVisible,
+} EclipseLocal;
+
+typedef struct {
+    int32_t t_max; // maximum, UTC (solaire : plus courte distance de l'axe de l'ombre a la Terre)
+    int32_t local_max; // maximum vu de la Home zone
+    int32_t c[6]; // lunaire : P1 U1 U2 U3 U4 P4 ; solaire, vu du lieu : debut, totalite, fin totalite, fin
+    int16_t mag1000; // grandeur x 1000 (lunaire : ombrale, ou penombrale si penombrale)
+    int16_t gamma1000; // distance de l'axe au centre de la Terre, rayons terrestres x 1000
+    int16_t local_mag1000;
+    int16_t obscuration1000; // part du Soleil cachee vue du lieu
+    int16_t where_lat, where_lon; // centiemes de degre : plus grande eclipse, ou Lune au zenith
+    int8_t alt_max; // hauteur de l'astre au maximum vu du lieu, degres
+    uint8_t solar;
+    uint8_t type; // EclipseType
+    uint8_t local; // EclipseLocal
+    uint8_t local_type; // type vu du lieu
+} Eclipse;
+
+/* Eclipses (eclipse.c) : la liste se remplit quelques lunaisons par tick */
+#define ECLIPSE_MAX 16
+
+typedef struct {
+    Eclipse list[ECLIPSE_MAX];
+    uint8_t count;
+    uint8_t sel, top;
+    bool detail;
+    bool done;
+    uint8_t zone; // Home zone des circonstances locales
+    int32_t next; // prochaine syzygie a examiner
+    bool next_full; // elle est une pleine lune
+    uint16_t checked; // syzygies examinees
+} EclipseState;
+
+/* Moon tracker (eclipse.c) */
+#define MOON_SAMPLES 97 // hauteur toutes les 15 minutes, de 0 h a 24 h
+
+typedef struct {
+    int16_t day_offset;
+    uint8_t view; // 0 ciel du jour, 1 distance
+    bool valid;
+    int32_t day_start; // 0 h locale du jour affiche (UTC)
+    int8_t alt[MOON_SAMPLES];
+    int32_t rise, set, transit; // 0 : pas ce jour-la
+    int8_t transit_alt;
+    int32_t perigee, apogee, next_full;
+    float perigee_km, apogee_km, full_km;
+    bool orbit_valid;
+} MoonTrackState;
 
 /* Aide : un sujet par ecran, par page de menu, plus le guide de l'app (help_*.c) */
 typedef enum {
@@ -644,6 +723,13 @@ typedef struct {
     uint8_t anchor_ratio; // index du rapport de touage
     uint8_t anchor_boat; // longueur du bateau, metres
     uint8_t beaufort_kn; // vent, noeuds
+    // Orbit lab (Space Shuttle) ; tools.bin plus ancien : ces champs gardent leurs valeurs par defaut
+    uint8_t orbit_body; // 0 Terre, 1 Lune, 2 Mars
+    uint16_t orbit_alt; // km
+    uint8_t hoh_body;
+    uint16_t hoh_from, hoh_to; // km
+    uint16_t rocket_isp; // s
+    uint16_t rocket_full10, rocket_empty10; // dixiemes de tonne
 } ToolboxSettings;
 
 typedef struct App {
@@ -704,6 +790,8 @@ typedef struct App {
         TideState tide;
         ToolState tool;
         HelpState help;
+        EclipseState eclipse;
+        MoonTrackState moontrack;
     } s;
     // Outils marins : choix gardes d'un ecran a l'autre
     uint8_t tide_port;
@@ -909,6 +997,19 @@ void marine_tick(App* app);
 void marine_draw(Canvas* canvas, App* app);
 void marine_input(App* app, InputKey key, InputType type);
 
+void eclipse_enter(App* app);
+void eclipse_tick(App* app);
+void eclipse_draw(Canvas* canvas, App* app);
+void eclipse_input(App* app, InputKey key, InputType type);
+
+void orbit_enter(App* app);
+void orbit_tick(App* app);
+void orbit_draw(Canvas* canvas, App* app);
+void orbit_input(App* app, InputKey key, InputType type);
+
+// Lieu le plus proche ou ocean d'un point (latitude, longitude en radians), space.c
+void space_describe_place(char* out, size_t size, float lat, float lon);
+
 void docking_enter(App* app);
 void docking_tick(App* app);
 void docking_draw(Canvas* canvas, App* app);
@@ -937,6 +1038,17 @@ float cel_dip(float eye_m); // depression de l'horizon, minutes d'arc
 float cel_sun_semidiameter(float dist_au); // minutes d'arc
 float cel_sun_parallax(float alt); // minutes d'arc
 float cel_moon_illumination(CelTime t); // 0 a 1
+
+/* moon.c : Lune et Soleil precis, eclipses (sans affichage) ; types plus haut */
+
+void moon_position(int32_t unix_s, CelBody* out);
+void moon_sun_position(int32_t unix_s, CelBody* out);
+void moon_topocentric(const CelBody* geo, int32_t unix_s, float lat_deg, float lon_deg, CelBody* topo);
+void moon_altaz(int32_t unix_s, const CelBody* topo, float lat_deg, float lon_deg, float* alt, float* az);
+float moon_semidiameter(float dist_km, float radius_km); // degres
+float moon_elong_deg(int32_t unix_s); // longitude Lune - Soleil, 0 a 360
+int32_t moon_phase_time(int32_t near_unix, float elongation); // 0 : nouvelle lune, 180 : pleine lune
+bool moon_eclipse_at(int32_t t_syzygy, bool solar, float lat_deg, float lon_deg, Eclipse* out);
 
 /* tools.c */
 void tools_load(App* app);

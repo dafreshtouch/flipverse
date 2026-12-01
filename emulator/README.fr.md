@@ -143,8 +143,9 @@ python3 emulator/screens.py          # docs/screens/*.png depuis le natif (Pillo
 
 1. une **compilation stricte** de chaque source comme ufbt (32 bits, `-Werror`,
    `-Wdouble-promotion`…) ;
-2. `tests/celestial_test.py` : les calculs du ciel de Sextant contre PyEphem
-   (`pip install ephem`) ;
+2. `tests/celestial_test.py` et `tests/moon_test.py` : les calculs du ciel de Sextant, et la
+   Lune, le Soleil et les éclipses de Space Shuttle, contre PyEphem (`pip install ephem`) et le
+   catalogue d'éclipses de la NASA ;
 3. un **test de fumée** de chaque app : 800 appuis au hasard en natif, trois graines, avec
    AddressSanitizer et UBSan ;
 4. une **comparaison** : le même script de touches en WebAssembly (Node,
@@ -178,7 +179,7 @@ les callbacks de dessin et d'entrée tournent là où le firmware les fait tourn
 | `web/index.html` | La page |
 | `native/run.c` | Hôte natif : coroutines, horloge virtuelle, script de touches, PNG |
 | `examples/` | Apps d'exemple |
-| `tests/` | `wasm_run.js` (exécution WebAssembly sans écran), `celestial_test.py` et son pilote |
+| `tests/` | `wasm_run.js` (exécution WebAssembly sans écran), `celestial_test.py`, `moon_test.py` et leurs pilotes |
 | `screens.py` | Les captures de `docs/screens/` |
 | `third_party/u8g2/` | u8g2 2.35.30 (BSD 2 clauses), réduit aux fichiers et aux cinq polices utiles |
 

@@ -216,6 +216,8 @@ def main():
                 ok &= strict_check(everything)
                 # Calculs du ciel contre PyEphem (ignore si PyEphem n'est pas installe)
                 ok &= subprocess.run([sys.executable, str(EMU / "tests" / "celestial_test.py")]).returncode == 0
+                # Lune, Soleil et eclipses de Space Shuttle contre PyEphem et le catalogue
+                ok &= subprocess.run([sys.executable, str(EMU / "tests" / "moon_test.py")]).returncode == 0
                 out = build_page(specs, examples)
                 print(f"html    {out.relative_to(ROOT)} ({out.stat().st_size // 1024} KB)")
             node = shutil.which("node")

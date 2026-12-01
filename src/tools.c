@@ -12,9 +12,12 @@
  */
 
 #include "app.h"
+
+#include <stddef.h>
 #include <math.h>
 
-#define TOOLBOX_MAGIC 0x544F4F32 // "TOO2" : meridienne et navigation ajoutees
+#define TOOLBOX_MAGIC    0x544F4F33 // "TOO3" : Orbit lab ajoute
+#define TOOLBOX_MAGIC_V2 0x544F4F32 // "TOO2" : meridienne et navigation ; relu sans Orbit lab
 #define TOOLBOX_SAVE_DELAY 20 // ticks : 1 s apres le dernier changement
 
 typedef struct {
@@ -77,10 +80,20 @@ void tools_load(App* app) {
     tb->anchor_boat = 9;
     tb->beaufort_kn = 15;
 
+    tb->orbit_alt = 420; // ISS
+    tb->hoh_from = 400;
+    tb->hoh_to = 35786; // orbite geostationnaire
+    tb->rocket_isp = 340;
+    tb->rocket_full10 = 1000; // 100 t
+    tb->rocket_empty10 = 100; // 10 t
+
     ToolboxFile file;
-    if(hh_read_data_file("tools.bin", (char*)&file, sizeof(file)) == sizeof(file) &&
-       file.magic == TOOLBOX_MAGIC) {
+    size_t n = hh_read_data_file("tools.bin", (char*)&file, sizeof(file));
+    if(n == sizeof(file) && file.magic == TOOLBOX_MAGIC) {
         *tb = file.tb; // chaque module verifie ses index a l'entree
+    } else if(n >= sizeof(uint32_t) + offsetof(ToolboxSettings, orbit_body) && file.magic == TOOLBOX_MAGIC_V2) {
+        // Fichier d'avant Orbit lab : ses champs sont au debut, les nouveaux gardent leur defaut
+        memcpy(tb, &file.tb, offsetof(ToolboxSettings, orbit_body));
     }
 }
 

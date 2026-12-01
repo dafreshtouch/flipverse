@@ -76,6 +76,10 @@ App(
         "src/worldmap.c",
         "src/sky.c",
         "src/docking.c",
+        "src/moon.c",
+        "src/eclipse.c",
+        "src/tools.c",
+        "src/orbit.c",
     ],
     requires=["gui", "notification", "storage"],
     stack_size=4 * 1024,
@@ -83,7 +87,7 @@ App(
     fap_icon="icons/icon_space_shuttle.png",
     fap_version="0.9",
     fap_author="dafreshtouch",
-    fap_description="Space: ISS tracker with passes, planets, Mars clock, Voyager, moon, Earth globe and a docking game",
+    fap_description="Space: ISS tracker with passes, eclipses, Moon rise and set, planets, Mars clock, Voyager, orbit calculators and a docking game",
 )
 
 App(
