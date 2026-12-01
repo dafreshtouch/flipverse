@@ -57,7 +57,7 @@ jobs:
           sdk-index-url: ${{ matrix.firmware.index-url }}
 
       - name: Upload .fap files
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           # ex. flipverse-flipverse-momentum-api87 : le firmware et sa version d'API dans le nom
           name: ${{ github.event.repository.name }}-${{ matrix.app.name }}-${{ matrix.firmware.name }}-api${{ steps.build-app.outputs.api-version }}
@@ -86,7 +86,7 @@ jobs:
         run: python3 emulator/flipemu.py build emulator/examples/hello_flipper --out emulator/dist/examples
 
       - name: Upload emulator
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: flipverse-emulator
           path: |
@@ -94,7 +94,7 @@ jobs:
             emulator/dist/examples/
 
       - name: Upload screenshots
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: flipverse-screenshots
           path: emulator/build/shots/
