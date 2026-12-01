@@ -2,8 +2,8 @@
 
 **English** · [Français](README.fr.md)
 
-[![Build](https://github.com/dafreshtouch/flipverse/actions/workflows/build.yml/badge.svg?branch=dev)](https://github.com/dafreshtouch/flipverse/actions/workflows/build.yml)
-[![Version](https://img.shields.io/badge/version-0.9.0-ff8c28)](CHANGELOG.md)
+[![Build](https://github.com/dafreshtouch/flipverse/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/dafreshtouch/flipverse/actions/workflows/build.yml)
+[![Version](https://img.shields.io/badge/version-0.10.0-ff8c28)](CHANGELOG.md)
 [![License MIT](https://img.shields.io/badge/license-MIT-1b130b)](LICENSE)
 ![Flipper Zero](https://img.shields.io/badge/Flipper%20Zero-official%20%7C%20Unleashed%20%7C%20Momentum-1b130b)
 

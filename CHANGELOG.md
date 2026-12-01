@@ -11,6 +11,8 @@ dans le [README](README.fr.md#versions-et-releases), section *Versions et releas
 
 ## [Non publié]
 
+## [0.10.0] - 2026-12-01
+
 ### Modifié
 
 - **Sécurité du dépôt** : `SECURITY.md` (signalement privé des failles), `CODEOWNERS`,
@@ -292,5 +294,6 @@ FW Marine, en `fap_version` 0.8 ou 0.9).
   L'émulateur partage les lignes EXTI comme le STM32, réserve celles du firmware (boutons,
   service Expansion) et reproduit ce plantage, pour que les tests l'attrapent.
 
-[Non publié]: https://github.com/dafreshtouch/flipverse/compare/v0.9.0...HEAD
+[Non publié]: https://github.com/dafreshtouch/flipverse/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/dafreshtouch/flipverse/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/dafreshtouch/flipverse/releases/tag/v0.9.0
