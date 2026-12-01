@@ -13,6 +13,12 @@ dans le [README](README.fr.md#versions-et-releases), section *Versions et releas
 
 ### Modifié
 
+- **Sécurité du dépôt** : `SECURITY.md` (signalement privé des failles), `CODEOWNERS`,
+  mises à jour Dependabot regroupées en une PR par mois, `.gitignore` qui écarte `.env` et
+  les clés. Les workflows sont en lecture seule par défaut (seuls les jobs qui publient
+  peuvent écrire), ne gardent le jeton git que pour pousser les données de la semaine, et
+  leurs actions sont épinglées par SHA : `actions/checkout` v7, `actions/upload-artifact` v7,
+  `actions/download-artifact` v4.3, `flipperzero-ufbt-action` v0.1.4.
 - **Une build par firmware** : chaque release publie un pack carte SD et un jeu de `.fap`
   pour le firmware officiel, Unleashed et Momentum
   (`flipverse-X.Y.Z-<firmware>-sd-card.zip`, `<app>-<firmware>.fap`, avec `official`,
