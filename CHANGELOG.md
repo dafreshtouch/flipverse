@@ -11,6 +11,8 @@ dans le [README](README.fr.md#versions-et-releases), section *Versions et releas
 
 ## [Non publié]
 
+## [0.9.0] - 2026-12-01
+
 Première version suivie, et naissance de **Flipverse** : dix-huit apps, chacune avec son
 domaine, toutes rangées dans `Apps > Flipverse`. Avant elle, il y avait
 cinq apps sans version publiée (Flippywood, FW Screensavers, FW Space & Clock, FW Docking,
@@ -255,4 +257,5 @@ FW Marine, en `fap_version` 0.8 ou 0.9).
   L'émulateur partage les lignes EXTI comme le STM32, réserve celles du firmware (boutons,
   service Expansion) et reproduit ce plantage, pour que les tests l'attrapent.
 
-[Non publié]: https://github.com/dafreshtouch/flipverse/commits/dev
+[Non publié]: https://github.com/dafreshtouch/flipverse/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/dafreshtouch/flipverse/releases/tag/v0.9.0
