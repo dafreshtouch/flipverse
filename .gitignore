@@ -6,3 +6,10 @@ emulator/build/
 __pycache__/
 emulator/examples/*/build/
 .cache/
+# Never commit secrets or local settings
+.env
+.env.*
+*.pem
+*.key
+*.p12
+.DS_Store
