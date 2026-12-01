@@ -20,6 +20,7 @@ static const MenuItem menu_main[] = {
     {"Guide", ActHelp, 0},
     {"Sound", ActSound, 0},
     {"Theme", ActTheme, 0},
+    {"Big screen", ActDeck, 0},
 };
 
 const MenuPage menu_pages[] = {

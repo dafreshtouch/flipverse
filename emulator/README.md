@@ -52,8 +52,10 @@ builds the app natively with the sanitizers and plays the keys: `up`, `down`, `l
 `right`, `ok`, `back` (short press), `long:ok`, `hold:right:2000` (held 2 s, with
 repeats), `wait:20` (20 × 50 ms), `shot:file.png`, `dump:file.bin` (raw frame buffer),
 `fuzz:500` (random presses), `restart`, `sim:KEY=VALUE` (a parameter of the
-[simulated hardware](#simulated-hardware), such as `sim:cpm=500` or `sim:unplug=1`; the
-WebAssembly runner `tests/wasm_run.js` takes the same steps). Options:
+[simulated hardware](#simulated-hardware), such as `sim:cpm=500` or `sim:unplug=1`),
+`expect:KEY=VALUE` or `expect:KEY>=VALUE` (stops with exit code 3 unless that parameter has
+this value, such as `expect:deck_link=1`; the WebAssembly runner `tests/wasm_run.js` takes the
+same steps). Options:
 `--time "2026-12-24 21:00:00"` for the clock, `--sd folder` for the SD card (default:
 `my_app/build/emulator/<appid>/sd`). A crash, a memory error or undefined behaviour stops the
 run with a non-zero exit code, which makes it a test for CI:
@@ -89,7 +91,7 @@ ufbt as well:
 - **Clock**: the computer's local time, or a chosen time that runs at × 1 to × 3600.
 - **Run**: sound (a square wave, like the piezo), pause, steps of 50 ms, restart, screenshots.
 - **Sensors**: a fourth panel that appears as soon as the app touches the hardware (I2C bus,
-  GPIO interrupts, 5 V output, Sub-GHz radio), with the [parameters](#simulated-hardware) of
+  GPIO interrupts, 5 V output, Sub-GHz radio, serial port), with the [parameters](#simulated-hardware) of
   the devices it uses: sliders and switches for the world they measure (the glider's climb,
   the earthquakes, the radiation, the sonde…), a switch that unplugs everything, and live
   readings (altitude, pulses, the sonde's altitude and distance, the signal level).
@@ -102,7 +104,7 @@ ufbt as well:
 | --- | --- |
 | furi | threads (`furi_thread_*`, flags, join), message queues, stream buffers (`FuriStreamBuffer`), mutexes (recursive too), semaphores, event flags, timers (one timer thread, as FreeRTOS), records, pubsub, `FuriString`, logs, `furi_delay_*`, `furi_get_tick` |
 | HAL | RTC and `DateTime`, random numbers, speaker, vibration motor, LEDs and backlight, battery and version information |
-| Hardware | the GPIO header (`furi_hal_gpio.h`, the `gpio_ext_*` pins of `furi_hal_resources.h`): pin modes, reads, writes and interrupt callbacks; the external I2C bus (`furi_hal_i2c.h`): acquire and release checked, 7-bit addresses shifted left by one, with a hint in the log when an address is not shifted; the 5 V output (OTG) from `furi_hal_power` or the power service (`power/power_service/power.h`); the Expansion service (`expansion/expansion.h`), which holds interrupt line 7 until `expansion_disable()`; the Sub-GHz receiver (`furi_hal_subghz.h`, reception only): frequency, presets (`lib/subghz/devices/cc1101_configs.h`), RSSI and asynchronous capture. The devices on them are [simulated](#simulated-hardware) |
+| Hardware | the GPIO header (`furi_hal_gpio.h`, the `gpio_ext_*` pins of `furi_hal_resources.h`): pin modes, reads, writes and interrupt callbacks; the external I2C bus (`furi_hal_i2c.h`): acquire and release checked, 7-bit addresses shifted left by one, with a hint in the log when an address is not shifted; the 5 V output (OTG) from `furi_hal_power` or the power service (`power/power_service/power.h`); the Expansion service (`expansion/expansion.h`), which holds interrupt line 7 until `expansion_disable()`; the Sub-GHz receiver (`furi_hal_subghz.h`, reception only): frequency, presets (`lib/subghz/devices/cc1101_configs.h`), RSSI and asynchronous capture; the serial ports (`furi_hal_serial.h`, `furi_hal_serial_control.h`): acquire and release, baud rate, sending, asynchronous reception in interrupt mode; the GUI's framebuffer callbacks (`gui_add_framebuffer_callback`), which get every frame. The devices on them are [simulated](#simulated-hardware) |
 | GUI | `Gui` layers (Desktop, Window under the status bar, Fullscreen), view ports, canvas (fonts, alignment, frames, discs, triangles, XBM, icons, rotations, bitmap mode), `elements_*`, direct draw |
 | Views | `View` with models (`with_view_model`), `ViewDispatcher` (custom, navigation and tick events), `ViewHolder`, `SceneManager` |
 | Modules | Submenu, VariableItemList, TextInput (the firmware's keyboard), ByteInput (simplified), Popup, DialogEx, TextBox, Widget, Loading, EmptyScreen |
@@ -161,7 +163,13 @@ The devices answer register by register, as the real chips do:
   emulator started, it climbs at 5 m/s, bursts at 30 km and comes down under its parachute,
   drifting with the jet stream. Its frames are encoded byte by byte, one per second, and sent
   in GFSK with bit errors that depend on the signal level at the receiver; tuned elsewhere,
-  the receiver hears noise.
+  the receiver hears noise;
+- a **Flipverse Deck**, the big screen case (`runtime/sim_deck.c`, [`deck/`](../deck/)), on
+  the USART: it greets the Flipper every 500 ms at the baud rate of `src/deck_proto.h`, keeps
+  its own copy of the screen from the full frames and the differences it receives (and asks
+  again for a full frame when one is missing), and sends the presses of its buttons. With
+  **Big screen** ON, an app shows ON in its menu and the Sensors panel says whether the case
+  shows exactly the Flipper's screen; its arrow, OK and Back buttons press the case's keys.
 
 Everything is computed from the virtual clock with its own maths and random numbers
 (`runtime/sim.c`), so a native run and a WebAssembly run see the same values. The parameters
@@ -174,7 +182,9 @@ are set in the page's Sensors panel, with `sim:KEY=VALUE` steps, or from JavaScr
 | `mpu6050`, `pga`, `quake_every`, `noise`, `tilt_x`, `tilt_y` | the accelerometer, the peak ground acceleration of the earthquakes (g) and their period (s), the ground noise (mg), the tilt (°) |
 | `geiger`, `cpm` | the Geiger tube, the radiation (counts per minute) |
 | `sonde`, `sonde_mhz` | the radiosonde and its frequency (MHz) |
+| `deck`, `deck_key` | the Deck (0: unplugged), a short press of one of its keys: 1 Up, 2 Down, 3 Right, 4 Left, 5 OK, 6 Back (back to 0 once sent) |
 | `otg`, `alt`, `pulses`, `sonde_alt`, `sonde_km`, `rssi` | read only: the 5 V output, the glider's altitude, the pulses so far, the sonde's altitude and distance from Brussels, the signal at the Flipper (dBm) |
+| `deck_link`, `deck_frames`, `deck_match` | read only: the Deck shows an app, the frames it has received, its screen is exactly the Flipper's |
 
 ## Flipverse apps
 
@@ -244,7 +254,8 @@ and input callbacks run where the firmware runs them.
 | `sdk/` | The SDK headers an app includes (`furi.h`, `furi_hal_gpio.h`, `furi_hal_i2c.h`, `furi_hal_subghz.h`, `gui/…`, `notification/…`, `storage/storage.h`…), same names and signatures |
 | `runtime/` | The runtime: `sched.c` threads, `sync.c` queues and mutexes, `timer.c`, `string.c`, `hal.c`, `canvas.c`, `elements.c`, `gui.c` (GUI and input services), `view.c`, `modules/`, `notification.c`, `storage.c`, `dialogs.c`, `app.c` |
 | `runtime/hw.c` | The hardware: GPIO and interrupt callbacks, external I2C bus, 5 V output, Sub-GHz receiver, checks at app exit |
-| `runtime/sim*.c` | The simulated devices: `sim.c` (parameters, maths and random numbers, the vario scenario), `sim_bmp280.c`, `sim_mpu6050.c`, `sim_rs41.c` |
+| `runtime/serial.c` | The serial ports, with the Deck on the USART |
+| `runtime/sim*.c` | The simulated devices: `sim.c` (parameters, maths and random numbers, the vario scenario), `sim_bmp280.c`, `sim_mpu6050.c`, `sim_rs41.c`, `sim_deck.c` |
 | `runtime/host.h` | The line between the runtime and its host (browser or native) |
 | `web/runtime.js` | Browser host: Asyncify scheduler, SD card, imports; also runs in Node |
 | `web/index.html` | The page |

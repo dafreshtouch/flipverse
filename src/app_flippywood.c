@@ -17,6 +17,7 @@ static const MenuItem menu_main[] = {
     {"On set", ActPage, 3},
     {"Sound", ActSound, 0},
     {"Theme", ActTheme, 0},
+    {"Big screen", ActDeck, 0},
     {"Home zone", ActZone, 0},
 };
 

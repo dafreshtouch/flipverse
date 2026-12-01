@@ -19,6 +19,8 @@
  *   fuzz:N                       N random key presses with pauses in between
  *   restart                      start the app again if it has exited
  *   sim:KEY=VALUE                simulated hardware (emulator/runtime/sim.c), e.g. sim:cpm=500
+ *   expect:KEY=VALUE             stop with exit code 3 unless the simulated hardware parameter has
+ *   expect:KEY>=VALUE            this value (or at least this value), e.g. expect:deck_link=1
  *
  * SPDX-FileCopyrightText: 2026 dafreshtouch
  * SPDX-License-Identifier: MIT
@@ -40,6 +42,7 @@
 /* Simulated hardware (runtime/sim.c) */
 int32_t sim_find(const char* key);
 void emu_sim_set(int32_t id, float value);
+float emu_sim_get(int32_t id);
 
 #if defined(__SANITIZE_ADDRESS__)
 #define FIBER_ASAN 1
@@ -504,6 +507,20 @@ int main(int argc, char** argv) {
                 return 2;
             }
             emu_sim_set(sim_find(key), value);
+        } else if(strncmp(step, "expect:", 7) == 0) {
+            char key[32] = {0}, op[3] = {0};
+            float want = 0;
+            if(sscanf(step + 7, "%31[a-z0-9_]%2[>=]%f", key, op, &want) != 3 || sim_find(key) < 0 ||
+               (strcmp(op, "=") != 0 && strcmp(op, ">=") != 0)) {
+                fprintf(stderr, "bad expect step: %s\n", step + 7);
+                return 2;
+            }
+            float got = emu_sim_get(sim_find(key));
+            bool ok = op[0] == '>' ? got >= want : (got - want < 1e-4f && want - got < 1e-4f);
+            if(!ok) {
+                fprintf(stderr, "expect failed: %s is %g, want %s%g\n", key, (double)got, op, (double)want);
+                return 3;
+            }
         } else if(strcmp(step, "restart") == 0) {
             if(!emu_app_running()) {
                 emu_boot();

@@ -20,6 +20,13 @@ extern "C" {
 typedef struct Canvas Canvas;
 
 typedef enum {
+    CanvasOrientationHorizontal,
+    CanvasOrientationHorizontalFlip,
+    CanvasOrientationVertical,
+    CanvasOrientationVerticalFlip,
+} CanvasOrientation;
+
+typedef enum {
     ColorWhite = 0x00,
     ColorBlack = 0x01,
     ColorXOR = 0x02,

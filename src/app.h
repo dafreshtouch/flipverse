@@ -45,6 +45,8 @@
  *   orbit.c     Orbit lab : orbite, transfert de Hohmann, equation de la fusee (Space Shuttle)
  *   help.c      ecrans d'aide : texte replie et defilant, ouvert depuis le menu
  *   help_*.c    textes d'aide de chaque app (help_none.c pour les apps qui n'en ont pas)
+ *   deck.c      grand ecran : lien serie avec le boitier Flipverse Deck (deck.h, deck_proto.h)
+ *   hw.c        materiel du port GPIO : I2C, sortie 5 V, pause du service Expansion
  */
 
 #include <furi.h>
@@ -1020,10 +1022,20 @@ typedef struct {
     uint8_t level; // dernier niveau joue
 } SlingPrefs;
 
+// Grand ecran (boitier Flipverse Deck, deck.c) : etat affiche dans le menu
+typedef enum {
+    DeckOff,
+    DeckWaiting, // option active, boitier pas encore entendu
+    DeckLinked,
+    DeckBusy, // port serie utilise par autre chose
+} DeckState;
+
 typedef struct App {
     Mode mode;
     bool sound;
     bool dark;
+    bool deck; // grand ecran demande (memorise)
+    DeckState deck_state; // mis a jour par main.c
     uint32_t ticks; // ticks depuis l'entree dans le mode courant
 
     uint8_t menu_page;
@@ -1153,6 +1165,7 @@ typedef enum {
     ActTheme,
     ActZone, // ville ou se trouve le Flipper
     ActHelp, // ouvre le guide de l'app
+    ActDeck, // grand ecran (boitier Flipverse Deck)
 } MenuAction;
 
 typedef struct {

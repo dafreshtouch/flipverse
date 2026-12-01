@@ -1,6 +1,6 @@
 /*
  * Flipverse - src/hw.c
- * Utilise par : Thermal, Richter, Becquerel
+ * Utilise par : toutes les apps (grand ecran, deck.c), Thermal, Richter, Becquerel
  *
  * Acces au materiel branche sur le connecteur GPIO du Flipper :
  * - le bus I2C externe (broche 16 SCL = C0, broche 15 SDA = C1, 3,3 V sur la broche 9) ;
@@ -10,6 +10,9 @@
  *   sur la ligne EXTI 7, que A7 partage ; une seconde interruption sur cette ligne fait planter
  *   le Flipper. On le coupe le temps de la mesure, et expansion_enable() remet les reglages.
  * Chaque fonction prend le bus et le rend : une app ne doit jamais le garder en quittant.
+ * La sortie 5 V et la pause d'Expansion se comptent : le grand ecran (deck.c) et le compteur
+ * Geiger de Becquerel peuvent les demander en meme temps, et seul le dernier a les rendre les
+ * relache. Appeler depuis le thread principal de l'app uniquement.
  *
  * SPDX-FileCopyrightText: 2026 dafreshtouch
  * SPDX-License-Identifier: MIT
@@ -52,15 +55,19 @@ uint8_t hw_i2c_scan(uint8_t* found, uint8_t max) {
     return n;
 }
 
-static bool otg_mine;
+static bool otg_mine; // c'est nous qui l'avons allumee
+static uint8_t otg_users;
 
 bool hw_otg_on(void) {
+    otg_users++;
     if(furi_hal_power_is_otg_enabled()) return true;
     otg_mine = furi_hal_power_enable_otg();
     return otg_mine;
 }
 
 void hw_otg_off(void) {
+    if(!otg_users) return;
+    if(--otg_users) return; // quelqu'un d'autre s'en sert encore
     if(otg_mine) furi_hal_power_disable_otg();
     otg_mine = false;
 }
@@ -70,15 +77,17 @@ bool hw_otg_is_on(void) {
 }
 
 static Expansion* expansion;
+static uint8_t expansion_users;
 
 void hw_expansion_pause(void) {
-    if(expansion) return;
+    if(expansion_users++) return;
     expansion = furi_record_open(RECORD_EXPANSION);
     expansion_disable(expansion);
 }
 
 void hw_expansion_resume(void) {
-    if(!expansion) return;
+    if(!expansion_users) return;
+    if(--expansion_users) return;
     expansion_enable(expansion);
     furi_record_close(RECORD_EXPANSION);
     expansion = NULL;

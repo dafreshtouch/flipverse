@@ -8,7 +8,8 @@
  *   when the 5 V output is on;
  * - power: the 5 V output (OTG), from furi_hal_power or the power service;
  * - Sub-GHz: the CC1101 receiver with its asynchronous capture; an RS41 radiosonde
- *   (sim_rs41.c) transmits on its frequency, elsewhere the demodulator gives noise.
+ *   (sim_rs41.c) transmits on its frequency, elsewhere the demodulator gives noise;
+ * - the serial ports are in serial.c, which this thread also runs.
  * Interrupt callbacks run in the HwSim thread in "interrupt mode": a blocking call, a mutex
  * or a log there crash the app, as they would on a Flipper. The thread starts only when an
  * app registers a callback, so apps without hardware keep exactly the same threads.
@@ -581,6 +582,8 @@ static int32_t hw_thread(void* context) {
             continue;
         }
         uint32_t wait = next ? next - now : FuriWaitForever;
+        uint32_t serial = emu_serial_run(now);
+        if(serial < wait) wait = serial;
         if(radio.callback) {
             radio_run();
             if(wait > 5) wait = 5; // le recepteur livre toutes les 5 ms
@@ -588,6 +591,14 @@ static int32_t hw_thread(void* context) {
         emu_block(&hw_wake, wait);
     }
     return 0;
+}
+
+void emu_hw_thread_start(void) {
+    hw_thread_start();
+}
+
+void emu_hw_wake(void) {
+    emu_wake(&hw_wake);
 }
 
 static void hw_thread_start(void) {
@@ -627,6 +638,7 @@ void emu_hw_app_exited(void) {
         radio.callback = NULL;
     }
     radio.rx = false;
+    emu_serial_app_exited();
     if(expansion_record.disabled) {
         emu_logf(FuriLogLevelWarn, "the Expansion service is still disabled after the app exit (call expansion_enable())");
         expansion_record.disabled = false;

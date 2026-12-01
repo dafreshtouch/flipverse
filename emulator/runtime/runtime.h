@@ -77,6 +77,12 @@ void* emu_dialogs_record(void);
 uint32_t emu_rtc_timestamp(void);
 void emu_hw_boot(void);       // power record (hw.c)
 void emu_hw_app_exited(void); // the app returned: warns about hardware left on, and switches it off
+void emu_hw_thread_start(void); // the HwSim thread (hw.c), started by the first device that needs it
+void emu_hw_wake(void); // makes the HwSim thread look again at what is due
+uint32_t emu_serial_run(uint32_t now); // serial.c, in the HwSim thread: returns the ticks until it is due again
+void emu_serial_app_exited(void);
+void emu_gui_frame(const uint8_t* buffer); // gui.c: a frame goes to the screen and the framebuffer callbacks
+const uint8_t* emu_gui_last_frame(void); // the last one (1024 bytes, u8g2 layout), NULL before the GUI starts
 
 /* Canvas (canvas.c), used by the GUI service */
 Canvas* emu_canvas_alloc(void);

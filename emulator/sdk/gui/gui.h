@@ -36,6 +36,12 @@ void gui_view_port_send_to_back(Gui* gui, ViewPort* view_port);
 Canvas* gui_direct_draw_acquire(Gui* gui);
 void gui_direct_draw_release(Gui* gui);
 
+/* Every frame the GUI sends to the screen: 1024 bytes in the u8g2 layout (8 bands of 8 rows,
+ * byte = band * 128 + x, bit n = row band * 8 + n, 1 = black). Called in the GUI thread. */
+typedef void (*GuiCanvasCommitCallback)(uint8_t* data, size_t size, CanvasOrientation orientation, void* context);
+void gui_add_framebuffer_callback(Gui* gui, GuiCanvasCommitCallback callback, void* context);
+void gui_remove_framebuffer_callback(Gui* gui, GuiCanvasCommitCallback callback, void* context);
+
 #ifdef __cplusplus
 }
 #endif

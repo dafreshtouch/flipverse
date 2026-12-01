@@ -9,7 +9,7 @@
  *   node emulator/tests/wasm_run.js APP.wasm [--seed N] [--time "YYYY-MM-DD HH:MM:SS"] [--sd DIR] STEP...
  *
  * Steps: up down left right ok back, long:KEY, hold:KEY:MS, wait:TICKS, dump:FILE, fuzz:N, restart,
- * sim:KEY=VALUE (simulated hardware, see emulator/runtime/sim.c).
+ * sim:KEY=VALUE (simulated hardware, see emulator/runtime/sim.c), expect:KEY=VALUE or KEY>=VALUE.
  * Exits with 1 if the app crashes.
  *
  * SPDX-FileCopyrightText: 2026 dafreshtouch
@@ -116,6 +116,18 @@ let crashed = false;
       if (!app.sim(key, value)) {
         process.stderr.write(`unknown sim parameter: ${key}\n`);
         process.exit(2);
+      }
+    } else if (step.startsWith("expect:")) {
+      const m = /^([a-z0-9_]+)(>=|=)(-?[0-9.]+)$/.exec(step.slice(7));
+      const p = m && app.simParams().find(q => q.key === m[1]);
+      if (!p) {
+        process.stderr.write(`bad expect step: ${step.slice(7)}\n`);
+        process.exit(2);
+      }
+      const want = Number(m[3]);
+      if (m[2] === ">=" ? !(p.value >= want) : Math.abs(p.value - want) >= 1e-4) {
+        process.stderr.write(`expect failed: ${m[1]} is ${p.value}, want ${m[2]}${want}\n`);
+        process.exit(3);
       }
     } else if (step === "restart") {
       if (!app.running) reboot();
