@@ -74,6 +74,7 @@ void canvas_set_color(Canvas* canvas, Color color);
 void canvas_set_font_direction(Canvas* canvas, CanvasDirection dir);
 void canvas_invert_color(Canvas* canvas);
 void canvas_set_font(Canvas* canvas, Font font);
+void canvas_set_custom_u8g2_font(Canvas* canvas, const uint8_t* font);
 void canvas_set_bitmap_mode(Canvas* canvas, bool alpha);
 void canvas_draw_str(Canvas* canvas, int32_t x, int32_t y, const char* str);
 void canvas_draw_str_aligned(Canvas* canvas, int32_t x, int32_t y, Align horizontal, Align vertical, const char* str);

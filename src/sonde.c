@@ -342,7 +342,7 @@ static void draw_receiver(Canvas* canvas, App* app) {
             if(h > 0) canvas_draw_line(canvas, 4 + c, 33 - h, 4 + c, 33);
         }
         canvas_draw_line(canvas, 4, 34, 4 + SCAN_COLS, 34);
-        canvas_set_font(canvas, FontBatteryPercent);
+        hh_font_small(canvas);
         canvas_draw_str(canvas, 4, 41, "400");
         canvas_draw_str_aligned(canvas, 124, 41, AlignRight, AlignBottom, "406 MHz");
         canvas_set_font(canvas, FontSecondary);
@@ -369,20 +369,20 @@ static void draw_receiver(Canvas* canvas, App* app) {
         canvas_set_font(canvas, FontPrimary);
         snprintf(buf, sizeof(buf), "%s #%u", sh.last.serial, sh.last.frame_nb);
         canvas_draw_str(canvas, 2, 51, buf);
-        canvas_set_font(canvas, FontBatteryPercent);
+        hh_font_small(canvas);
         snprintf(buf, sizeof(buf), "%lu ok, %lu bad, %lus ago", (unsigned long)sh.frames_ok, (unsigned long)sh.frames_bad,
                  (unsigned long)age_s(app));
         canvas_draw_str(canvas, 2, 58, buf);
     } else {
         canvas_draw_str(canvas, 2, 51, "Listening for an RS41...");
     }
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str(canvas, 2, 64, "OK: scan the band");
 }
 
 static void draw_arrow(Canvas* canvas, int32_t cx, int32_t cy, int32_t r, float bearing) {
     canvas_draw_circle(canvas, cx, cy, r);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str_aligned(canvas, cx, cy - r - 1, AlignCenter, AlignBottom, "N");
     float x = sinf(bearing * RAD), y = -cosf(bearing * RAD);
     int32_t tx = cx + lroundf(x * (r - 2)), ty = cy + lroundf(y * (r - 2));
@@ -420,7 +420,7 @@ static void draw_track(Canvas* canvas, App* app) {
     float course = atan2f(sh.last.ve, sh.last.vn) / RAD;
     snprintf(buf, sizeof(buf), "%ld km/h to %03ld, %lus", lroundf(hs * 3.6f), lroundf(course < 0 ? course + 360.0f : course) % 360,
              (unsigned long)age_s(app));
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str(canvas, x, 60, buf);
 }
 
@@ -453,12 +453,12 @@ static void draw_data(Canvas* canvas, App* app) {
         char c[16];
         tools_fixed(c, sizeof(c), f->vu, 1);
         snprintf(buf, sizeof(buf), "E %s N %s up %s m/s", a, b, c);
-        canvas_set_font(canvas, FontBatteryPercent);
+        hh_font_small(canvas);
         canvas_draw_str(canvas, 2, 48, buf);
     } else {
         canvas_draw_str(canvas, 2, 30, "No GPS position in this frame");
     }
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     snprintf(buf, sizeof(buf), "frames %lu ok, %lu bad", (unsigned long)sh.frames_ok, (unsigned long)sh.frames_bad);
     canvas_draw_str(canvas, 2, 56, buf);
     snprintf(buf, sizeof(buf), "max alt %ld m%s", lroundf(sh.max_alt), sh.burst_seen ? ", BURST" : "");
@@ -491,7 +491,7 @@ static void draw_landing(Canvas* canvas, App* app) {
         if(w > 30) w = 30;
         canvas_draw_line(canvas, 2, 62 - k * 2, 2 + w, 62 - k * 2);
     }
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str(canvas, 2, 17, "wind");
     float my_lat, my_lon, dist, bearing;
     my_position(app, &my_lat, &my_lon);
@@ -515,7 +515,7 @@ static void draw_landing(Canvas* canvas, App* app) {
     int32_t mins = (h * 60 + m) + sh.pred_seconds / 60;
     snprintf(buf, sizeof(buf), "lands ~%02ld:%02ld", (long)(mins / 60 % 24), (long)(mins % 60));
     canvas_draw_str(canvas, x, 51, buf);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     snprintf(buf, sizeof(buf), "burst at %u km", c->burst_km);
     canvas_draw_str(canvas, x, 60, sh.burst_seen ? "measured descent" : buf);
 }

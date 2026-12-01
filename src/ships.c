@@ -363,7 +363,7 @@ static void launch_draw(Canvas* canvas, App* app) {
     }
 
     // Telemetrie
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     if(s->phase == 0) {
         int32_t left = 10 - (int32_t)(s->t / 20);
         snprintf(buf, sizeof(buf), "-00:%02ld", (long)left);
@@ -374,7 +374,7 @@ static void launch_draw(Canvas* canvas, App* app) {
         canvas_set_font(canvas, FontPrimary);
         canvas_draw_str(canvas, 64 - w / 2 - 6, 16, "T");
         // Etat, en bas a gauche sur le sol
-        canvas_set_font(canvas, FontBatteryPercent);
+        hh_font_small(canvas);
         const char* state = left > 3 ? "GO FOR LAUNCH" : "IGNITION SEQ";
         hh_bg(canvas, app);
         canvas_draw_box(canvas, 0, 56, canvas_string_width(canvas, state) + 3, 8);
@@ -575,7 +575,7 @@ static void hyper_draw(Canvas* canvas, App* app) {
             canvas_draw_frame(canvas, 3 + i * 5, 56, 3, 3);
         }
     }
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     switch(s->phase) {
     case HyperCruise:
         snprintf(buf, sizeof(buf), "SUBLIGHT 0.%02luc", (unsigned long)(18 + (app->ticks / 40) % 3));
@@ -730,7 +730,7 @@ static void starship_draw(Canvas* canvas, App* app) {
         }
     }
 
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     hh_fg(canvas, app);
     canvas_draw_str(canvas, 1, 7, "FW-7 COURIER");
     if(app->ticks < 100) canvas_draw_str(canvas, 1, 63, "Arrows: turn   OK: wire");
@@ -879,7 +879,7 @@ static void dock_draw(Canvas* canvas, App* app) {
     canvas_draw_line(canvas, 64, 33, 64, 38);
 
     // Telemetrie
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     hh_bg(canvas, app);
     canvas_draw_box(canvas, 0, 0, HH_W, 8);
     hh_fg(canvas, app);

@@ -1,7 +1,8 @@
 name: Build
 
-# A chaque push et pull request : verifie la version, compile les .fap avec ufbt (les apps
-# Flipverse et les exemples de l'emulateur), teste toutes les apps dans l'emulateur
+# A chaque push et pull request : verifie la version, compile les .fap avec ufbt pour chaque
+# firmware (officiel, Unleashed, Momentum ; les apps Flipverse et les exemples de l'emulateur),
+# teste toutes les apps dans l'emulateur
 # (AddressSanitizer + UBSan, WebAssembly = natif) et publie l'emulateur web en artifact
 # (onglet Actions > ce run > Artifacts).
 
@@ -11,20 +12,28 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Lecture seule par defaut ; seuls les jobs qui publient ont le droit d'ecrire
+permissions:
+  contents: read
+
 jobs:
   version:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Check VERSION, application.fam and CHANGELOG.md
         run: python3 tools/version.py check
 
   fap:
+    # Une build par firmware : un .fap ne se lance que sur un firmware de la meme version d'API
+    # (decembre 2026 : Momentum API 87, officiel et Unleashed API 88). Memes SDK que fap.yml.
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        include:
+        app:
           - name: flipverse
             dir: .
           # Les exemples de l'emulateur doivent aussi compiler pour un vrai Flipper
@@ -34,21 +43,32 @@ jobs:
             dir: emulator/examples/widgets_tour
           - name: example-hardware-tour
             dir: emulator/examples/hardware_tour
+        firmware:
+          - name: official
+            index-url: https://update.flipperzero.one/firmware/directory.json
+          - name: unleashed
+            index-url: https://up.unleashedflip.com/directory.json
+          - name: momentum
+            index-url: https://up.momentum-fw.dev/firmware/directory.json
+    name: fap (${{ matrix.app.name }}, ${{ matrix.firmware.name }})
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Build with ufbt (Momentum SDK)
-        uses: flipperdevices/flipperzero-ufbt-action@v0.1
+      - name: Build with ufbt (${{ matrix.firmware.name }} SDK)
+        uses: flipperdevices/flipperzero-ufbt-action@e7cd34914e61ddc056acd8daaab96d8b4d4d9f55 # v0.1.4
         id: build-app
         with:
-          app-dir: ${{ matrix.dir }}
+          app-dir: ${{ matrix.app.dir }}
           sdk-channel: release
-          sdk-index-url: https://up.momentum-fw.dev/firmware/directory.json
+          sdk-index-url: ${{ matrix.firmware.index-url }}
 
       - name: Upload .fap files
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ${{ github.event.repository.name }}-${{ matrix.name }}-${{ steps.build-app.outputs.suffix }}
+          # ex. flipverse-flipverse-momentum-api87 : le firmware et sa version d'API dans le nom
+          name: ${{ github.event.repository.name }}-${{ matrix.app.name }}-${{ matrix.firmware.name }}-api${{ steps.build-app.outputs.api-version }}
           path: ${{ steps.build-app.outputs.fap-artifacts }}
 
   emulator:
@@ -57,7 +77,9 @@ jobs:
     # version (Ubuntu 26.04 : clang 21, wasi-libc 2025) font basculer un chiffre d'Uplink
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install clang for WebAssembly, Binaryen
         run: |
@@ -74,7 +96,7 @@ jobs:
         run: python3 emulator/flipemu.py build emulator/examples/hello_flipper --out emulator/dist/examples
 
       - name: Upload emulator
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: flipverse-emulator
           path: |
@@ -82,7 +104,7 @@ jobs:
             emulator/dist/examples/
 
       - name: Upload screenshots
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: flipverse-screenshots
           path: emulator/build/shots/

@@ -207,7 +207,7 @@ static void draw_levels(Canvas* canvas, App* app) {
         }
         hh_fg(canvas, app);
     }
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str(canvas, 2, 63, sling_level(c->level)->name);
     canvas_draw_str_aligned(canvas, 126, 63, AlignRight, AlignBottom, unlocked(app, c->level) ? "OK: play" : "locked");
 }
@@ -235,7 +235,7 @@ static void draw_play(Canvas* canvas, App* app) {
     }
 
     // Bandeau : niveau, carburant, puissance
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     snprintf(buf, sizeof(buf), "%u %s", s->level + 1, lv->name);
     canvas_draw_str(canvas, 1, 6, buf);
     if(s->phase == PhaseAim) {
@@ -270,12 +270,12 @@ static void draw_play(Canvas* canvas, App* app) {
                     canvas_draw_circle(canvas, x, 34, 3);
                 }
             }
-            canvas_set_font(canvas, FontBatteryPercent);
+            hh_font_small(canvas);
             snprintf(buf, sizeof(buf), "fuel %u, par %u  OK: next", s->fuel, lv->par);
         } else {
             static const char* const why[] = {"", "", "CRASHED", "LOST IN SPACE", "OUT OF TIME"};
             canvas_draw_str_aligned(canvas, 64, 31, AlignCenter, AlignBottom, why[s->reason < 5 ? s->reason : 3]);
-            canvas_set_font(canvas, FontBatteryPercent);
+            hh_font_small(canvas);
             snprintf(buf, sizeof(buf), "OK: try again");
         }
         canvas_draw_str_aligned(canvas, 64, 45, AlignCenter, AlignBottom, buf);

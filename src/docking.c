@@ -365,7 +365,7 @@ void docking_draw(Canvas* canvas, App* app) {
     hh_fg(canvas, app);
     canvas_draw_box(canvas, 0, 0, HH_W, 8);
     hh_bg(canvas, app);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     snprintf(buf, sizeof(buf), "%.1fm", (double)g->range);
     canvas_draw_str(canvas, 1, 7, buf);
     float closing = absf(g->vr) < 0.005f ? 0.0f : -g->vr; // negatif = on se rapproche

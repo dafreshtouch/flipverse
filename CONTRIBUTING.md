@@ -10,6 +10,10 @@ améliorations de la documentation sont les bienvenus.
 - Le développement se fait sur la branche **`dev`** : pars d'elle et ouvre ta pull request
   vers elle. `main` ne reçoit que les versions publiées.
 
+## Faille de sécurité
+
+Pas d'issue publique : signale-la en privé, voir [SECURITY.md](SECURITY.md).
+
 ## Vérifier son changement
 
 Les deux commandes que la CI lance à chaque push :

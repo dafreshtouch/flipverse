@@ -73,7 +73,7 @@ aussi avec ufbt :
 | Exemple | Montre |
 | --- | --- |
 | [hello_flipper](examples/hello_flipper/) | La boucle classique : view port, file de messages alimentée par le callback d'entrée et un timer, mutex, notifications, un fichier dans le dossier de données de l'app, une icône de `fap_icon_assets` |
-| [widgets_tour](examples/widgets_tour/) | Une app plus grande : ViewDispatcher et SceneManager, Submenu, VariableItemList (avec une ligne verrouillée), TextInput, Popup avec délai, DialogEx, TextBox, Widget, une View maison avec une icône animée, le navigateur de fichiers et une boîte de message |
+| [widgets_tour](examples/widgets_tour/) | Une app plus grande : ViewDispatcher et SceneManager, Submenu, VariableItemList, TextInput, Popup avec délai, DialogEx, TextBox, Widget, une View maison avec une icône animée, le navigateur de fichiers et une boîte de message |
 | [hardware_tour](examples/hardware_tour/) | Le connecteur GPIO : un scanner I2C (broches 15 et 16) qui nomme les capteurs qu'il connaît d'après leur registre d'identité, la sortie 5 V de la broche 1 commandée par le service power, et un compteur d'impulsions sur A7 (broche 2) avec un callback d'interruption qui ne fait que compter, après avoir mis en pause le service Expansion du firmware qui partage sa ligne d'interruption. Retour coupe le 5 V, retire le callback et relance le service Expansion |
 
 ### Dans la page

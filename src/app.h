@@ -1206,6 +1206,7 @@ void hh_bg(Canvas* canvas, const App* app);
 void hh_box(Canvas* canvas, int32_t x, int32_t y, int32_t w, int32_t h); // rectangle plein, rogne a l'ecran
 void hh_big_text(Canvas* canvas, int32_t x, int32_t y, const char* str, uint8_t scale);
 void hh_big_center(Canvas* canvas, int32_t y, const char* str, uint8_t scale);
+void hh_font_small(Canvas* canvas); // petite police 5x7, sur tous les firmwares (FontBatteryPercent)
 void hh_sprite(Canvas* canvas, int32_t x, int32_t y, const uint16_t* rows, uint8_t w, uint8_t h);
 void hh_clip(int32_t y0, int32_t y1); // limite hh_box (et donc le gros texte) a ces lignes
 void hh_clip_reset(void);

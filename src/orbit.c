@@ -238,7 +238,7 @@ static void draw_rocket(Canvas* canvas, App* app) {
                         dv >= 9.4f  ? "reaches low Earth orbit" :
                         dv >= 3.9f  ? "LEO to GEO transfer" :
                                       "suborbital hop only";
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str(canvas, 1, 64, reach);
     canvas_set_font(canvas, FontSecondary);
 }

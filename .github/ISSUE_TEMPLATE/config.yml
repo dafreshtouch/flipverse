@@ -3,3 +3,6 @@ contact_links:
   - name: How to contribute / Comment contribuer
     url: https://github.com/dafreshtouch/flipverse/blob/dev/CONTRIBUTING.md
     about: Branches, checks, code style, licence.
+  - name: Security vulnerability / Faille de sécurité
+    url: https://github.com/dafreshtouch/flipverse/security/advisories/new
+    about: Report it privately, not in a public issue. / À signaler en privé, pas dans une issue publique.

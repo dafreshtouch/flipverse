@@ -1927,7 +1927,7 @@ static void format_band(char* out, size_t size, uint32_t freq) {
 
 // Etiquette en negatif ; renvoie sa largeur
 static int32_t tag(Canvas* canvas, App* app, int32_t x, int32_t y, const char* text, bool right) {
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     int32_t w = canvas_string_width(canvas, text) + 3;
     if(right) x -= w;
     hh_fg(canvas, app);
@@ -1945,7 +1945,7 @@ static void draw_receiver(Canvas* canvas, App* app, const Station* st) {
 
     // Ligne du haut : categorie, position, etat
     tag(canvas, app, 0, 0, category_tags[st->cat], false);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     snprintf(buf, sizeof(buf), "%u/%u", (unsigned)(r->pos + 1), (unsigned)r->count);
     canvas_draw_str(canvas, 24, 7, buf);
     int32_t band_x = 24 + canvas_string_width(canvas, buf) + 5;
@@ -1964,7 +1964,7 @@ static void draw_receiver(Canvas* canvas, App* app, const Station* st) {
     canvas_set_font(canvas, FontSecondary);
     canvas_draw_str(canvas, 106, 28, unit);
     format_band(band, sizeof(band), vfo);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     if(band_x + canvas_string_width(canvas, band) + 2 <= status_x) canvas_draw_str(canvas, band_x, 7, band);
 
     // S-metre
@@ -2005,7 +2005,7 @@ static void draw_dcf77(Canvas* canvas, App* app) {
     char buf[40];
 
     // 59 bits sur deux lignes : plein = 1, creux = 0, point = pas encore recu
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     for(uint8_t i = 0; i < 59; i++) {
         int32_t x = 4 + (i % 30) * 4;
         int32_t y = i < 30 ? 20 : 36;
@@ -2098,7 +2098,7 @@ static void draw_beacon(Canvas* canvas, App* app) {
         } else {
             canvas_draw_frame(canvas, x, 40, 28, 9);
         }
-        canvas_set_font(canvas, FontBatteryPercent);
+        hh_font_small(canvas);
         canvas_draw_str_aligned(canvas, x + 14, 47, AlignCenter, AlignBottom, watts[d]);
         hh_fg(canvas, app);
     }
@@ -2121,7 +2121,7 @@ static void draw_decoder(Canvas* canvas, App* app, const Station* st) {
     hh_bg(canvas, app);
     canvas_set_font(canvas, FontSecondary);
     canvas_draw_str(canvas, 2, 8, st->name);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str_aligned(canvas, 126, 8, AlignRight, AlignBottom, is_realtime(st) ? "LIVE SIM" : "SIM");
     hh_fg(canvas, app);
 
@@ -2223,7 +2223,7 @@ static void draw_page(Canvas* canvas, App* app, const Station* st, const char* l
     canvas_set_font(canvas, FontPrimary);
     canvas_draw_str(canvas, 2, 9, st->name);
     int32_t name_w = canvas_string_width(canvas, st->name);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     if(name_w + 6 + canvas_string_width(canvas, label) < 124) {
         canvas_draw_str_aligned(canvas, 126, 8, AlignRight, AlignBottom, label);
     }

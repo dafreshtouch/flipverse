@@ -2,10 +2,10 @@
 
 [English](README.md) · **Français**
 
-[![Build](https://github.com/dafreshtouch/flipverse/actions/workflows/build.yml/badge.svg?branch=dev)](https://github.com/dafreshtouch/flipverse/actions/workflows/build.yml)
-[![Version](https://img.shields.io/badge/version-0.9.0-ff8c28)](CHANGELOG.md)
+[![Build](https://github.com/dafreshtouch/flipverse/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/dafreshtouch/flipverse/actions/workflows/build.yml)
+[![Version](https://img.shields.io/badge/version-0.10.0-ff8c28)](CHANGELOG.md)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-1b130b)](LICENSE)
-![Flipper Zero](https://img.shields.io/badge/Flipper%20Zero-Momentum%20%7C%20officiel-1b130b)
+![Flipper Zero](https://img.shields.io/badge/Flipper%20Zero-officiel%20%7C%20Unleashed%20%7C%20Momentum-1b130b)
 
 **Flipverse** est un écosystème de 18 apps pour Flipper Zero : chaque app a son domaine et un
 nom qui dit ce qu'elle fait. Le cinéma avec **Flippywood**, la radio avec **Skywave**,
@@ -72,24 +72,44 @@ et une fiche par app (pour la charte graphique et la promo) sont dans
 
 ## Installation
 
-**Tout l'écosystème** : télécharge `flipverse-X.Y.Z-sd-card.zip` dans la
+Chaque release est compilée trois fois, une par firmware : un `.fap` ne se lance que sur un
+firmware de la même version d'API que celui pour lequel il a été compilé, et les firmwares
+n'en sont pas tous au même point (en décembre 2026, Momentum est à l'API 87, le firmware
+officiel et Unleashed à l'API 88). Repère d'abord ton firmware : sa version s'affiche dans
+l'application mobile Flipper, dans qFlipper, ou sur le Flipper dans `Settings > About`. Une
+version qui commence par `mntm-` est Momentum, par `unlshd-` Unleashed, un simple numéro comme
+`1.3.4` le firmware officiel.
+
+| Firmware | Tout l'écosystème | Une app |
+| --- | --- | --- |
+| Officiel | `flipverse-X.Y.Z-official-sd-card.zip` | `<app>-official.fap` |
+| Unleashed | `flipverse-X.Y.Z-unleashed-sd-card.zip` | `<app>-unleashed.fap` |
+| Momentum | `flipverse-X.Y.Z-momentum-sd-card.zip` | `<app>-momentum.fap` |
+
+Les notes de release donnent la version d'API de chaque build.
+
+**Tout l'écosystème** : télécharge le pack carte SD de ton firmware dans la
 [dernière release](https://github.com/dafreshtouch/flipverse/releases/latest) et décompresse-le à la racine de la carte SD du
-Flipper. Il contient `apps/Flipverse/` (les dix-huit apps), `apps_data/flipverse/tle.txt`
+Flipper, en remplaçant les fichiers existants. Il contient `apps/Flipverse/` (les dix-huit apps), `apps_data/flipverse/tle.txt`
 (les orbites à jour pour Space Shuttle), `apps_data/flipverse/tle_ham.txt` (les orbites à
 jour pour Uplink) et `apps_data/flipverse/tides/README.txt` (comment ajouter tes propres
 tables de marée à Marlin).
 
-**Une app** : télécharge seulement son `.fap` dans la release et copie-le dans
-`SD Card/apps/Flipverse/` (application mobile Flipper en Bluetooth, qFlipper, ou lecteur de
-carte SD).
+**Une app** : télécharge seulement son `.fap` pour ton firmware dans la release (par exemple
+`space_shuttle-momentum.fap`) et copie-le dans `SD Card/apps/Flipverse/` (application mobile
+Flipper en Bluetooth, qFlipper, ou lecteur de carte SD). Tu peux le renommer
+`space_shuttle.fap` ; supprime d'abord une éventuelle ancienne copie de la même app, pour
+qu'elle n'apparaisse pas deux fois.
 
-Les apps apparaissent dans `Apps > Flipverse`. En attendant la première release, les `.fap`
-sont dans l'onglet **Actions** du dépôt (dernier run de *Build*, section *Artifacts*).
+Les apps apparaissent dans `Apps > Flipverse`. Les builds du dernier commit, pour chaque
+firmware, sont aussi dans l'onglet **Actions** du dépôt (dernier run de *Build*, section
+*Artifacts*, par exemple `flipverse-flipverse-momentum-api87.1`).
 
-Les `.fap` sont compilés pour le firmware **Momentum**. Un `.fap` doit correspondre à la
-version de l'API du firmware installé : si le Flipper affiche une erreur de version d'API au
-lancement, mets le firmware à jour ou [recompile](#compiler) (aussi pour le firmware
-officiel).
+Si le Flipper affiche une erreur de version d'API au lancement, le `.fap` ne correspond pas au
+firmware : prends la build de ton firmware, mets le firmware à jour s'il est plus ancien que
+la release, ou [recompile](#compiler) pour lui. Les autres firmwares (dérivés de l'un des
+trois) prennent en général la build du firmware qu'ils suivent, tant que la version d'API est
+la même.
 
 ## Réglages et carte SD
 
@@ -1387,9 +1407,11 @@ ufbt                                  # les dix-huit .fap arrivent dans dist/
 ufbt launch APPID=space_shuttle       # compile, envoie et lance une app (Flipper en USB)
 ```
 
-Pour le firmware officiel, lance simplement `ufbt update` à la place de la deuxième ligne.
+Pour le firmware officiel, lance simplement `ufbt update` à la place de la deuxième ligne ;
+pour Unleashed, `ufbt update --index-url=https://up.unleashedflip.com/directory.json`.
 
-Sans rien installer : le workflow `build.yml` compile les `.fap` à chaque push. Ils se
+Sans rien installer : le workflow `build.yml` compile les `.fap` pour les trois firmwares à
+chaque push. Ils se
 téléchargent dans l'onglet **Actions** du dépôt, section *Artifacts*.
 
 ### Émulateur
@@ -1489,15 +1511,15 @@ copier les fichiers sur la carte SD.
 
 | Workflow | Quand | Ce qu'il fait |
 | --- | --- | --- |
-| `build.yml` | Chaque push et pull request | Vérifie la version, compile les `.fap`, teste les apps dans l'émulateur, publie l'émulateur en artifact |
-| `release.yml` | Tag `vX.Y.Z`, ou push sur `main` dont le `VERSION` n'a pas encore de release (il crée alors le tag) | Publie la release : pack pour la carte SD, `.fap`, `tle.txt`, émulateur, notes du CHANGELOG |
-| `update-data.yml` | Chaque lundi, ou **Actions** > *Weekly data update* > *Run workflow* | Télécharge les TLE à jour (`tools/update_tle.py`) : sur CelesTrak pour Space Shuttle, enregistrés dans `data/tle.txt` et `src/tle_builtin.inc` ; dans le `nasabare.txt` de l'AMSAT (à défaut, le groupe amateur de CelesTrak) pour Uplink, enregistrés dans `data/tle_ham.txt` et `src/tle_ham.inc`. Puis recompile et remet à jour la release `data` |
+| `build.yml` | Chaque push et pull request | Vérifie la version, compile les `.fap` pour chaque firmware, teste les apps dans l'émulateur, publie l'émulateur en artifact |
+| `release.yml` | Tag `vX.Y.Z`, ou push sur `main` dont le `VERSION` n'a pas encore de release (il crée alors le tag) | Publie la release : un pack pour la carte SD et un jeu de `.fap` par firmware, `tle.txt`, émulateur, notes du CHANGELOG |
+| `update-data.yml` | Chaque lundi, ou **Actions** > *Weekly data update* > *Run workflow* | Télécharge les TLE à jour (`tools/update_tle.py`) : sur CelesTrak pour Space Shuttle, enregistrés dans `data/tle.txt` et `src/tle_builtin.inc` ; dans le `nasabare.txt` de l'AMSAT (à défaut, le groupe amateur de CelesTrak) pour Uplink, enregistrés dans `data/tle_ham.txt` et `src/tle_ham.inc`. Puis recompile pour chaque firmware et remet à jour la release `data` |
 
 Liens stables vers les données de la semaine, à garder en favori sur le téléphone :
 [`…/releases/download/data/tle.txt`](https://github.com/dafreshtouch/flipverse/releases/download/data/tle.txt),
 [`…/releases/download/data/tle_ham.txt`](https://github.com/dafreshtouch/flipverse/releases/download/data/tle_ham.txt) et
-[`…/releases/download/data/space_shuttle.fap`](https://github.com/dafreshtouch/flipverse/releases/download/data/space_shuttle.fap)
-(de même pour `uplink.fap`). `tle.txt` et `tle_ham.txt` vont dans
+[`…/releases/download/data/space_shuttle-momentum.fap`](https://github.com/dafreshtouch/flipverse/releases/download/data/space_shuttle-momentum.fap)
+(`-official` et `-unleashed` pour les autres firmwares, de même pour `uplink-<firmware>.fap`). `tle.txt` et `tle_ham.txt` vont dans
 `SD Card/apps_data/flipverse/`, les `.fap` dans `SD Card/apps/Flipverse/`.
 
 Les marées, les planètes, Mars et Voyager n'ont pas besoin de mise à jour. Les grilles radio

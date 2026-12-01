@@ -147,7 +147,7 @@ static void draw_star_sky(Canvas* canvas, App* app) {
     hh_fg(canvas, app);
     canvas_draw_circle(canvas, SKY_CX, SKY_CY, SKY_R);
     canvas_draw_dot(canvas, SKY_CX, SKY_CY);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str_aligned(canvas, SKY_CX, 7, AlignCenter, AlignBottom, "N");
     canvas_draw_str(canvas, SKY_CX + SKY_R - 3, SKY_CY + 3, "E");
     canvas_draw_str(canvas, SKY_CX - SKY_R, SKY_CY + 3, "W");
@@ -187,7 +187,7 @@ static void draw_star_sky(Canvas* canvas, App* app) {
     canvas_draw_str(canvas, x + 18, 42, buf);
     int32_t xd = tools_degree_mark(canvas, x + 18 + canvas_string_width(canvas, buf), 42, 7);
     canvas_draw_str(canvas, xd + 2, 42, compass(star_az[i]));
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str(canvas, x, 52, sun_alt_now > -6.0f ? "Sky too bright" : "Night sky");
     canvas_draw_str(canvas, x, 62, "OK list");
 }
@@ -275,7 +275,7 @@ static void draw_noon(Canvas* canvas, App* app) {
     canvas_draw_str(canvas, 2, 50, "Lat");
     draw_dm(canvas, 24, 50, n.lat, "N", "S", 8);
 
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     tools_fixed(num, sizeof(num), n.dip, 1);
     char refr[16], sd[16];
     tools_fixed(refr, sizeof(refr), n.refr, 1);
@@ -334,7 +334,7 @@ static void draw_astro_clock(Canvas* canvas, App* app) {
     int32_t y, m, d;
     cal_date(days, &y, &m, &d);
     tools_header(canvas, app, "ASTRO CLOCK", zone_get(app->zone_home)->name);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
 
     snprintf(buf, sizeof(buf), "UTC  %04ld-%02ld-%02ld %02ld:%02ld:%02ld", (long)y, (long)m, (long)d, (long)(sec / 3600), (long)(sec / 60 % 60), (long)(sec % 60));
     canvas_draw_str(canvas, 2, 17, buf);
@@ -449,7 +449,7 @@ static void draw_meteors(Canvas* canvas, App* app) {
     tools_header(canvas, app, "METEORS", buf);
     canvas_set_font(canvas, FontPrimary);
     canvas_draw_str(canvas, 2, 21, s->name);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     if(active && days >= 0 && days <= 1) {
         snprintf(buf, sizeof(buf), "PEAK NOW");
     } else if(active) {
@@ -463,7 +463,7 @@ static void draw_meteors(Canvas* canvas, App* app) {
     snprintf(buf, sizeof(buf), "Peak %s %u", month_short[s->peak_m - 1], (unsigned)s->peak_d);
     canvas_draw_str(canvas, 2, 31, buf);
     snprintf(buf, sizeof(buf), "%s %u-%s %u", month_short[s->from_m - 1], (unsigned)s->from_d, month_short[s->to_m - 1], (unsigned)s->to_d);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str_aligned(canvas, 126, 31, AlignRight, AlignBottom, buf);
     canvas_set_font(canvas, FontSecondary);
     snprintf(buf, sizeof(buf), "ZHR %u   %u km/s", (unsigned)s->zhr, (unsigned)s->speed);
@@ -482,7 +482,7 @@ static void draw_meteors(Canvas* canvas, App* app) {
     float illum = cel_moon_illumination(cel_time((today + days) * 86400));
     snprintf(buf, sizeof(buf), "Moon %ld%% at peak", lroundf(illum * 100.0f));
     canvas_draw_str(canvas, 2, 58, buf);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str_aligned(canvas, 126, 64, AlignRight, AlignBottom, s->parent);
 }
 

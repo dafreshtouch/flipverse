@@ -111,7 +111,7 @@ static void draw_motors(Canvas* canvas, App* app) {
     canvas_set_font(canvas, FontPrimary);
     fmt_motor(buf, sizeof(buf), m);
     canvas_draw_str(canvas, 2, 20, buf);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     snprintf(buf, sizeof(buf), "class %s, delays %s", cls->name, m->delays);
     canvas_draw_str(canvas, 2, 27, buf);
 
@@ -173,7 +173,7 @@ static void draw_apogee_graph(Canvas* canvas, App* app) {
     int32_t xb = x0 + (int32_t)lroundf(m->curve_s / f->apogee_s * w);
     for(int32_t y = y0 - h; y < y0; y += 3) canvas_draw_dot(canvas, xb, y);
     canvas_draw_disc(canvas, px, py, 2);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str(canvas, xb + 2, y0 - 2, "burnout");
     tools_fixed(a, sizeof(a), f->apogee_s, 1);
     snprintf(buf, sizeof(buf), "apogee %ld m at %s s", lroundf(f->apogee_m), a);
@@ -225,7 +225,7 @@ static void draw_apogee(Canvas* canvas, App* app) {
         snprintf(buf, sizeof(buf), "Use %s-%u (ideal %s s)", m->name, delay, a);
     }
     canvas_draw_str(canvas, 2, 57, buf);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     const char* warn = f->rod_speed < 13.7f ? "!" : "";
     snprintf(buf, sizeof(buf), "top %ld m/s, rod %ld m/s%s", lroundf(f->max_speed), lroundf(f->rod_speed), warn);
     canvas_draw_str(canvas, 2, 63, buf);
@@ -276,7 +276,7 @@ static void draw_chute(Canvas* canvas, App* app) {
     tools_fixed(val, sizeof(val), cd, 2);
     tools_field(canvas, app, 0, 20, 63, "Cd", val, s->field == 1);
     const char* kind = cd < 0.7f ? "streamer?" : cd < 1.0f ? "flat sheet" : cd < 1.3f ? "hemisphere" : "toroidal";
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str(canvas, 68, 27, kind);
 
     canvas_set_font(canvas, FontPrimary);
@@ -287,7 +287,7 @@ static void draw_chute(Canvas* canvas, App* app) {
     snprintf(buf, sizeof(buf), "%ld in, lands with %s J", lroundf(d / 0.0254f), a);
     canvas_draw_str(canvas, 2, 51, buf);
     if(s->flight.ok) {
-        canvas_set_font(canvas, FontBatteryPercent);
+        hh_font_small(canvas);
         snprintf(buf, sizeof(buf), "Descent from %ld m: %ld s", lroundf(s->flight.apogee_m), lroundf(s->flight.apogee_m / v));
         canvas_draw_str(canvas, 2, 57, buf);
         snprintf(buf, sizeof(buf), "4 m/s wind: drift %ld m", lroundf(s->flight.apogee_m / v * 4.0f));
@@ -322,7 +322,7 @@ static void draw_safety(Canvas* canvas, App* app) {
     } else {
         hh_big_text(canvas, 8, 14, cls->name, 3);
     }
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     tools_fixed(a, sizeof(a), cls->max_ns, cls->max_ns < 1.0f ? 2 : cls->max_ns < 10.0f ? 1 : 0);
     snprintf(buf, sizeof(buf), "<=%s Ns", a);
     canvas_draw_str(canvas, 3, 43, buf);
@@ -338,7 +338,7 @@ static void draw_safety(Canvas* canvas, App* app) {
     canvas_set_font(canvas, FontPrimary);
     snprintf(buf, sizeof(buf), "%u ft  %ld m", cls->distance_ft, lroundf(cls->distance_ft * 0.3048f));
     canvas_draw_str(canvas, x, 49, buf);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     snprintf(buf, sizeof(buf), "cluster/staged: %u ft", cls->complex_ft);
     canvas_draw_str(canvas, 3, 57, buf);
     canvas_draw_str(canvas, 3, 63, "Local rules come first");
@@ -389,7 +389,7 @@ static void draw_count(Canvas* canvas, App* app) {
     canvas_set_font(canvas, FontSecondary);
     if(!s->running) {
         canvas_draw_str_aligned(canvas, 64, 55, AlignCenter, AlignBottom, "Range clear? Sky clear?");
-        canvas_set_font(canvas, FontBatteryPercent);
+        hh_font_small(canvas);
         canvas_draw_str_aligned(canvas, 64, 63, AlignCenter, AlignBottom, "Up/Down: time  OK: start");
     } else {
         canvas_draw_str_aligned(canvas, 64, 55, AlignCenter, AlignBottom, left <= 3 ? "Arm the launcher" : "Counting down");

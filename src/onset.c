@@ -140,7 +140,7 @@ static void draw_slate(Canvas* canvas, App* app) {
             canvas_draw_box(canvas, x, 0, col_w[i], 26);
             hh_bg(canvas, app);
         }
-        canvas_set_font(canvas, FontBatteryPercent);
+        hh_font_small(canvas);
         canvas_draw_str(canvas, x + 2, 7, i == 3 && tb->fps == FPS_DF ? "FPS DF" : labels[i]);
         if(i == 1 || i == 2) {
             snprintf(buf, sizeof(buf), "%u", (unsigned)(i == 1 ? tb->scene : tb->take));
@@ -176,7 +176,7 @@ static void draw_slate(Canvas* canvas, App* app) {
     canvas_set_font(canvas, FontKeyboard);
     canvas_draw_str(canvas, x0 + wm + 1, 46, frames);
 
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     if(t->clap) {
         snprintf(buf, sizeof(buf), "CLAP  S%u T%u", (unsigned)tb->scene, (unsigned)tb->take);
         canvas_draw_str_aligned(canvas, HH_W / 2, 55, AlignCenter, AlignBottom, buf);
@@ -293,7 +293,7 @@ static void draw_timelapse(Canvas* canvas, App* app) {
         uint32_t elapsed = furi_get_tick() - t->start;
         uint32_t next = (uint32_t)t->shots * interval;
         snprintf(buf, sizeof(buf), "Shot %u/%lu", (unsigned)t->shots, (unsigned long)photos);
-        canvas_set_font(canvas, FontBatteryPercent);
+        hh_font_small(canvas);
         canvas_draw_str(canvas, 2, 55, buf);
         if(t->running) {
             tools_duration(val, sizeof(val), (float)(next - elapsed) / 1000.0f);
@@ -405,7 +405,7 @@ static void draw_nd(Canvas* canvas, App* app) {
         return;
     }
     tools_duration(val, sizeof(val), exposure);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str(canvas, 2, 37, "EXPOSURE WITH THE FILTER");
     canvas_set_font(canvas, FontPrimary);
     canvas_draw_str(canvas, 2, 49, val);
@@ -510,7 +510,7 @@ static void draw_dof(Canvas* canvas, App* app) {
     int32_t xs = dof_x(distance_cm[tb->dof_distance] * 10.0f);
     canvas_draw_line(canvas, xs, 49, xs, 56);
     static const uint16_t ticks_m[] = {1, 10, 100};
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     for(uint8_t i = 0; i < 3; i++) {
         int32_t x = dof_x(ticks_m[i] * 1000.0f);
         canvas_draw_line(canvas, x, 56, x, 57);
