@@ -97,9 +97,19 @@ void hh_click(App* app) {
     p->beep_until = 0; // le tick suivant rend le haut-parleur
 }
 
+static const NotificationSequence sequence_white = {
+    &message_red_255,
+    &message_green_255,
+    &message_blue_255,
+    NULL,
+};
+
 void hh_led(App* app, HhLed led) {
     Platform* p = (Platform*)app;
     switch(led) {
+    case HhLedWhite:
+        notification_message(p->notifications, &sequence_white);
+        break;
     case HhLedRed:
         notification_message(p->notifications, &sequence_set_only_red_255);
         break;

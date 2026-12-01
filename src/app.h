@@ -148,6 +148,20 @@ typedef enum {
     ModeOrbit,
     ModeHohmann,
     ModeRocket,
+    // Squawk : calculateur de vol et reference (squawk.c)
+    ModeWindTri,
+    ModeCrosswind,
+    ModeAirspeed,
+    ModeFuel,
+    ModeAtmos,
+    ModeIcao,
+    ModeTransponder,
+    ModeLightGun,
+    // Mendeleev : tableau periodique et chimie (mendeleev.c)
+    ModeElements,
+    ModeMolar,
+    ModeConstants,
+    ModeUnits,
     // Aide (help.c)
     ModeHelp,
 } Mode;
@@ -161,6 +175,7 @@ typedef enum {
     HhLedOff,
     HhLedRed,
     HhLedGreen,
+    HhLedWhite,
 } HhLed;
 
 /* ---------- Mini terminal texte (21 colonnes x 6 lignes) ---------- */
@@ -245,6 +260,25 @@ typedef struct {
     float perigee_km, apogee_km, full_km;
     bool orbit_valid;
 } MoonTrackState;
+
+/* Squawk (squawk.c) */
+typedef struct {
+    uint8_t field;
+    uint8_t view;
+    uint8_t play; // morse : element joue + 1 (0 : silence)
+    uint8_t wait; // ticks restants de cet element
+    uint16_t ident; // ticks restants de l'IDENT du transpondeur
+} SquawkState;
+
+/* Mendeleev (mendeleev.c) */
+#define MOLAR_SLOTS 6
+
+typedef struct {
+    uint8_t field;
+    uint8_t view; // tableau : 0 tableau, 1 fiche ; masse molaire : 0 formule, 1 choix d'un element
+    uint8_t top; // premiere ligne visible d'une liste
+    uint8_t pick; // element sous le curseur du tableau (0..117)
+} ChemState;
 
 /* Aide : un sujet par ecran, par page de menu, plus le guide de l'app (help_*.c) */
 typedef enum {
@@ -737,6 +771,41 @@ typedef struct {
     uint16_t rocket_full10, rocket_empty10; // dixiemes de tonne
 } ToolboxSettings;
 
+/* Reglages des apps arrivees apres la 0.9, chacun dans son fichier (prefs_open) ;
+ * on n'ajoute des champs qu'a la fin */
+typedef struct {
+    uint16_t tc, tas, wdir, wspd, dist; // triangle du vent : route, vitesse vraie, vent, distance
+    int8_t var; // declinaison magnetique, est positif
+    uint8_t rwy; // vent de travers : piste 1..36
+    uint16_t xw_dir;
+    uint8_t xw_spd, xw_gust;
+    int16_t elev; // vitesse vraie : altitude (ft), QNH, temperature, vitesse indiquee
+    uint16_t qnh;
+    int8_t oat;
+    uint16_t ias;
+    uint16_t fuel; // carburant : a bord, consommation (dixiemes par heure), reserve (min), vitesse sol
+    uint16_t burn10;
+    uint8_t reserve;
+    uint16_t fuel_gs;
+    uint8_t fuel_unit; // 0 litres, 1 gallons US
+    uint16_t isa_alt100; // atmosphere : altitude en centaines de pieds
+    uint16_t xpdr; // transpondeur : 4 chiffres octaux
+    uint8_t letter; // alphabet : 0..35
+    uint8_t light; // signal lumineux : 0..6
+} SquawkPrefs;
+
+typedef struct {
+    uint8_t z; // tableau : element choisi (1..118)
+    uint8_t slot_z[MOLAR_SLOTS]; // masse molaire : element de chaque case (0 : vide)
+    uint8_t slot_n[MOLAR_SLOTS]; // et son nombre d'atomes
+    uint8_t preset; // formule toute faite choisie
+    uint16_t grams10; // masse a convertir en moles, dixiemes de gramme
+    uint8_t unit_cat; // convertisseur : grandeur, unite de depart
+    uint8_t unit_from;
+    int16_t unit_value10; // valeur, dixiemes
+    int8_t unit_exp; // puissance de 10 de la valeur
+} ChemPrefs;
+
 typedef struct App {
     Mode mode;
     bool sound;
@@ -797,6 +866,8 @@ typedef struct App {
         HelpState help;
         EclipseState eclipse;
         MoonTrackState moontrack;
+        SquawkState squawk;
+        ChemState chem;
     } s;
     // Outils marins : choix gardes d'un ecran a l'autre
     uint8_t tide_port;
@@ -824,6 +895,8 @@ typedef struct App {
     uint8_t cfg_dirty; // ticks avant l'enregistrement
     union {
         uint32_t none;
+        SquawkPrefs squawk;
+        ChemPrefs chem;
     } cfg;
 } App;
 
@@ -1071,6 +1144,68 @@ float moon_semidiameter(float dist_km, float radius_km); // degres
 float moon_elong_deg(int32_t unix_s); // longitude Lune - Soleil, 0 a 360
 int32_t moon_phase_time(int32_t near_unix, float elongation); // 0 : nouvelle lune, 180 : pleine lune
 bool moon_eclipse_at(int32_t t_syzygy, bool solar, float lat_deg, float lon_deg, Eclipse* out);
+
+/* aero.c : formules de l'aviation (pieds, noeuds, hPa, degres C) */
+float aero_wrap360(float deg);
+bool aero_wind_triangle(float tc, float tas, float wdir, float wspd, float* heading, float* gs, float* wca);
+void aero_wind_components(float runway, float wdir, float wspd, float* head, float* cross); // cross > 0 : de droite
+float aero_isa_temp_c(float alt_ft);
+float aero_isa_pressure_hpa(float alt_ft);
+float aero_isa_density(float alt_ft); // kg/m3
+float aero_speed_of_sound_kt(float temp_c);
+float aero_pressure_alt_ft(float elev_ft, float qnh_hpa);
+float aero_density_alt_ft(float pa_ft, float oat_c);
+float aero_tas_kt(float cas_kt, float pa_ft, float oat_c, float* mach);
+
+void squawk_prefs_init(App* app);
+void squawk_enter(App* app);
+void squawk_tick(App* app);
+void squawk_draw(Canvas* canvas, App* app);
+void squawk_input(App* app, InputKey key, InputType type);
+
+/* elements.c : tableau periodique (donnees generees par tools/gen_elements.py) */
+typedef enum {
+    ChemNonmetal,
+    ChemNoble,
+    ChemAlkali,
+    ChemAlkaline,
+    ChemMetalloid,
+    ChemHalogen,
+    ChemPostTransition,
+    ChemTransition,
+    ChemLanthanide,
+    ChemActinide,
+} ChemCategory;
+
+typedef struct {
+    char symbol[4];
+    const char* name;
+    float mass; // g/mol (isotope le plus stable pour les elements sans masse standard)
+    uint8_t category; // ChemCategory
+    uint8_t group; // 1..18, 0 : lanthanide ou actinide
+    uint8_t period;
+    uint8_t state; // a 20 degres C : 0 solide, 1 liquide, 2 gaz, 3 inconnu
+    bool bracket; // pas de masse atomique standard : nombre de masse entre crochets
+    bool sublimes; // boil_k est alors la temperature de sublimation
+    uint16_t en100; // electronegativite de Pauling x 100 (0 : inconnue)
+    uint16_t melt_k, boil_k; // K (0 : inconnu)
+    float density; // g/cm3 (solides, liquides) ou g/L (gaz) ; 0 : inconnue
+    int16_t year; // decouverte (0 : antiquite)
+    const char* config; // configuration electronique abregee
+} Element;
+
+extern const Element chem_elements[118];
+const Element* chem_element(uint8_t z); // 1..118
+void chem_position(uint8_t z, uint8_t* row, uint8_t* col); // case du tableau : ligne 0..8, colonne 0..17
+uint8_t chem_at(uint8_t row, uint8_t col); // element d'une case (0 : vide)
+float chem_molar_mass(const uint8_t* z, const uint8_t* n, uint8_t count);
+const char* chem_category_name(uint8_t category);
+
+void mendeleev_prefs_init(App* app);
+void mendeleev_enter(App* app);
+void mendeleev_tick(App* app);
+void mendeleev_draw(Canvas* canvas, App* app);
+void mendeleev_input(App* app, InputKey key, InputType type);
 
 /* tools.c */
 void tools_load(App* app);

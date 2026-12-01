@@ -86,6 +86,21 @@ APPS = {
         ("Calendar", ["up", "up", "up", "up", "up", "up", "ok"]),
         ("Sun & golden hour", ["up", "up", "up", "up", "ok", "wait:5"]),
     ]),
+    "squawk": ("Squawk", "aviation", [
+        ("Menu", []),
+        ("Wind triangle", ["ok", "ok"]),
+        ("Crosswind", ["down", "ok"]),
+        ("Airspeed & density altitude", ["down", "down", "ok"]),
+        ("Transponder", ["down"] * 5 + ["ok", "down", "ok", "ok", "wait:2"]),
+        ("Light signals", ["down"] * 5 + ["ok", "down", "down", "ok", "wait:2"]),
+    ]),
+    "mendeleev": ("Mendeleev", "chemistry", [
+        ("Periodic table", ["ok", "right", "right", "right", "right", "up", "wait:6"]),
+        ("Element sheet", ["ok", "ok"]),
+        ("Molar mass", ["down", "ok"]),
+        ("Constants", ["down", "down", "ok"]),
+        ("Unit converter", ["down", "down", "down", "ok", "right", "right", "right"]),
+    ]),
     "ohm_sweet_ohm": ("Ohm Sweet Ohm", "electronics", [
         ("Menu", []),
         ("Resistor colors", ["ok"]),
@@ -117,9 +132,8 @@ def shoot(appid, keys, tmp, name):
     (sd / "apps_data" / "flipverse").mkdir(parents=True, exist_ok=True)
     if tle.exists():
         (sd / "apps_data" / "flipverse" / "tle.txt").write_bytes(tle.read_bytes())
-    settings = sd / "apps_data" / "flipverse" / "settings.bin"
-    if settings.exists():
-        settings.unlink()  # chaque capture part des reglages par defaut
+    for saved in (sd / "apps_data" / "flipverse").glob("*.bin"):
+        saved.unlink()  # chaque capture part des reglages par defaut
     png = tmp / f"{name}.png"
     cmd = [binary, "--time", TIME, "--seed", "7", "--sd", sd, "--scale", str(SCALE), *keys, f"shot:{png}"]
     subprocess.run([str(c) for c in cmd], check=True, capture_output=True)
