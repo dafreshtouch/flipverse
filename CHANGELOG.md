@@ -24,7 +24,8 @@ dans le [README](README.fr.md#versions-et-releases), section *Versions et releas
 - La petite police 5x7 des apps (`FontBatteryPercent`, propre à Momentum et Unleashed) est
   maintenant embarquée dans chaque `.fap` (`hh_font_small`, `src/gfx.c`) : le firmware
   officiel ne l'a pas, et les apps ne compilaient pas pour lui. Rendu inchangé. L'exemple
-  Widgets Tour inclut `storage/storage.h` pour `EXT_PATH`, qui manquait sur l'officiel.
+  Widgets Tour inclut `storage/storage.h` pour `EXT_PATH` et n'a plus de ligne verrouillée
+  (`variable_item_set_locked`, absent du firmware officiel).
 - `build.yml` compile les apps et les exemples de l'émulateur pour les trois firmwares ; le
   nom de chaque artifact donne le firmware et sa version d'API. Le nouveau workflow
   réutilisable `fap.yml` fait la même compilation pour `release.yml` et `update-data.yml`.
