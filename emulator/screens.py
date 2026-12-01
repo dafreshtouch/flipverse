@@ -135,6 +135,14 @@ APPS = {
         ("Bubble level", ["down", "down", "down", "ok", "wait:100"]),
         ("Wiring", ["down", "down", "down", "down", "ok", "wait:20"]),
     ]),
+    "becquerel": ("Becquerel", "Geiger counter on the GPIO", [
+        ("Counter", ["ok", "wait:1300"]),
+        ("Alarm", ["sim:cpm=2000", "ok", "wait:600"]),
+        ("Last minute", ["ok", "wait:1300", "back", "down", "ok", "ok"]),
+        ("Dose", ["sim:cpm=300", "ok", "wait:2400", "back", "down", "down", "ok"]),
+        ("Tube & alarm", ["down", "down", "down", "ok"]),
+        ("Wiring", ["down", "down", "down", "down", "ok", "wait:20"]),
+    ]),
     "ohm_sweet_ohm": ("Ohm Sweet Ohm", "electronics", [
         ("Menu", []),
         ("Resistor colors", ["ok"]),

@@ -405,3 +405,29 @@ App(
     fap_author="dafreshtouch",
     fap_description="Seismograph with an MPU6050 accelerometer on the GPIO: scrolling drum, STA/LTA quake detector, intensity, event log, bubble level",
 )
+
+App(
+    appid="becquerel",
+    name="Becquerel",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="becquerel_app",
+    sources=[
+        "src/main.c",
+        "src/core.c",
+        "src/help.c",
+        "src/help_becquerel.c",
+        "src/gfx.c",
+        "src/zones.c",
+        "src/app_becquerel.c",
+        "src/tools.c",
+        "src/hw.c",
+        "src/becquerel.c",
+    ],
+    requires=["gui", "notification", "storage"],
+    stack_size=4 * 1024,
+    fap_category="Flipverse",
+    fap_icon="icons/icon_becquerel.png",
+    fap_version="0.9",
+    fap_author="dafreshtouch",
+    fap_description="Geiger counter on the GPIO: counts per minute, dose rate, clicks and LED, history, dose since start, minute log on the SD card",
+)

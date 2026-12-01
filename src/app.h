@@ -187,6 +187,12 @@ typedef enum {
     ModeQuakeLog,
     ModeLevel,
     ModeAccelWiring,
+    // Becquerel : compteur Geiger sur le GPIO (becquerel.c)
+    ModeGeiger,
+    ModeGeigerHistory,
+    ModeGeigerDose,
+    ModeGeigerTube,
+    ModeGeigerWiring,
     // Aide (help.c)
     ModeHelp,
 } Mode;
@@ -966,6 +972,14 @@ typedef struct {
 } ThermalPrefs;
 
 typedef struct {
+    uint8_t tube; // index dans la liste des tubes
+    uint16_t custom_cpm; // tube "Custom" : coups par minute pour 1 uSv/h
+    uint16_t alarm100; // alarme au-dessus de (centiemes de uSv/h)
+    uint8_t clicks; // 1 : un clic par coup
+    uint8_t led; // 1 : un eclair de la LED par coup
+} GeigerPrefs;
+
+typedef struct {
     uint8_t threshold10; // declenchement STA/LTA (dixiemes)
     uint8_t axis; // trace : 0 X, 1 Y, 2 Z, 3 ensemble
     uint8_t alarm; // 1 : bip, LED et vibreur au declenchement
@@ -1077,6 +1091,7 @@ typedef struct App {
         SlingPrefs sling;
         ThermalPrefs thermal;
         RichterPrefs richter;
+        GeigerPrefs geiger;
     } cfg;
 } App;
 
@@ -1540,6 +1555,14 @@ void thermal_draw(Canvas* canvas, App* app);
 void thermal_input(App* app, InputKey key, InputType type);
 void thermal_background(App* app);
 void thermal_exit(App* app);
+
+void becquerel_prefs_init(App* app);
+void becquerel_enter(App* app);
+void becquerel_tick(App* app);
+void becquerel_draw(Canvas* canvas, App* app);
+void becquerel_input(App* app, InputKey key, InputType type);
+void becquerel_background(App* app);
+void becquerel_exit(App* app);
 
 void richter_prefs_init(App* app);
 void richter_enter(App* app);
