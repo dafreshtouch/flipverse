@@ -82,7 +82,10 @@ ufbt as well:
   `Long` at 300 ms, then `Repeat` every 150 ms, then `Release`.
 - **Logs**: `FURI_LOG_*`, `printf`, and every call the emulator does not do.
 - **SD card**: shared by every app and kept in the browser; files can be read, edited, added
-  and deleted. `/data` and `/assets` are the app's folders, as on the Flipper.
+  and deleted. `/data` and `/assets` are the app's folders, as on the Flipper. On the
+  Flipverse page it starts with the files of the repository's `data/` folder: `tle.txt` and
+  `tle_ham.txt` in `apps_data/flipverse/`, and `apps_data/flipverse/tides/` with Marlin's
+  `README.txt` and an `Example.csv` tide table.
 - **Clock**: the computer's local time, or a chosen time that runs at × 1 to × 3600.
 - **Run**: sound (a square wave, like the piezo), pause, steps of 50 ms, restart, screenshots.
 - **Sensors**: a fourth panel that appears as soon as the app touches the hardware (I2C bus,
@@ -203,6 +206,9 @@ python3 emulator/screens.py          # docs/screens/*.png from the native runner
      noise and on a synthetic earthquake;
    - `rs41_test.py`: the RS41 decoder of Sonde Hunter on frames encoded from the published
      format, with jitter, noise and bit errors, and the emulator's own encoder;
+   - `tide_test.py`: Marlin's tides of the 73 European ports against `tools/tide_model.py`,
+     the tide tables of the SD card in their various forms, and a table exported as XLSX by
+     `tools/tides.py` then converted back;
 3. a **smoke test** of each app: 800 random key presses natively, three seeds, with
    AddressSanitizer and UBSan, the simulated hardware unplugged and plugged back halfway;
 4. a **comparison**: the same key script in WebAssembly (Node, `tests/wasm_run.js`) and

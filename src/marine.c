@@ -671,6 +671,7 @@ static int32_t parse_zone(const char* v) {
         return ZONE_LONDON;
     }
     if(starts_with(v, "europe/")) return ZONE_BRUSSELS;
+    if(strlen(v) < 3) return -1;
     for(uint8_t i = 0; i < ZONE_COUNT; i++) {
         const char* code = zone_get(i)->code;
         if(lower(v[0]) == lower(code[0]) && lower(v[1]) == lower(code[1]) && lower(v[2]) == lower(code[2])) return i;
@@ -1278,7 +1279,7 @@ static void draw_table(Canvas* canvas, App* app) {
     }
     if(!has_heights(app->tide_port) && port_family(app->tide_port) == FamilyTable) {
         canvas_set_font(canvas, FontBatteryPercent);
-        if(!t->event_count) canvas_draw_str(canvas, 2, 46, "No tide in your table this day");
+        if(!t->event_count) canvas_draw_str(canvas, 2, 46, "No tide this day in your table");
         canvas_draw_str(canvas, 2, 55, "Times from your table");
         canvas_draw_str(canvas, 2, 63, "No heights in the file");
         return;

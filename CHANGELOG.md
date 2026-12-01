@@ -35,11 +35,46 @@ FW Marine, en `fap_version` 0.8 ou 0.9).
   la fusée, pour la Terre, la Lune et Mars). Lune et Soleil à quelques secondes d'arc,
   vérifiés contre PyEphem et le catalogue d'éclipses de la NASA
   (`emulator/tests/moon_test.py`).
-- **Marlin** (mer) : marées de la côte belge, de l'Escaut et des ports voisins (table, courbe,
-  vives-eaux et mortes-eaux), profondeur selon le tirant d'eau, cap et distance entre ports,
-  lune et soleil, et, nouvelle, une page Navigation : cap à suivre avec le courant (vitesse
-  fond, durée, heure d'arrivée), vitesse-temps-distance, distance de l'horizon et portée
-  géographique des feux, mouillage (chaîne à filer, rayon d'évitage), échelle de Beaufort.
+- **Marlin** (mer) : marées de 82 ports, de la côte belge et de l'Escaut à la Méditerranée et
+  au Royaume-Uni (table, courbe, vives-eaux et mortes-eaux), tes propres tables de marée,
+  profondeur selon le tirant d'eau, cap et distance entre ports, lune et soleil, et, nouvelle,
+  une page Navigation : cap à suivre avec le courant (vitesse fond, durée, heure d'arrivée),
+  vitesse-temps-distance, distance de l'horizon et portée géographique des feux, mouillage
+  (chaîne à filer, rayon d'évitage), échelle de Beaufort.
+- **Marlin, marées de 73 grands ports européens** en plus des 9 ports belges et de l'Escaut,
+  rangés par région : Hauts-de-France, Normandy, Brittany, Bay of Biscay, North Spain,
+  Portugal, Gulf of Cadiz, Spain (Med), France (Med), Italy, UK South, UK East, UK West,
+  North Sea. Prédiction harmonique générique (nombres de Doodson et corrections nodales) avec
+  les constantes de TICON-3 (Hart-Davis, Dettmering, Seitz 2022, DGFI-TUM, CC BY 4.0) :
+  39 composantes, et pour chaque port le marégraphe à moins de 2,5 km qui colle le mieux aux
+  observations récentes. Dix ondes d'eau peu profonde absentes de TICON-3 sont ajustées sur
+  trois mois d'observations (septembre à novembre 2026) de l'IOC Sea Level Station Monitoring
+  Facility (VLIZ / UNESCO-IOC), là où elles améliorent la prédiction. Hauteurs au-dessus du
+  zéro des cartes des tables officielles (CD, ports français et britanniques) ou de la plus
+  basse mer astronomique calculée sur 2020-2038 (LAT, ailleurs) ; OK long : niveau moyen
+  (MSL). Les doubles pleines mers d'une tenue du plein (Le Havre, Portsmouth…) sont montrées
+  comme une seule. Vérifié contre les prédictions officielles du UK Hydrographic Office
+  (17 ports : erreur médiane de 2 à 10 minutes, biais de hauteur sous 11 cm environ) et
+  contre les marées mesurées en France et en Espagne (écart médian de 4 à 13 minutes et de 5
+  à 15 cm) ; en Méditerranée, où la marée ne fait que 10 à 40 cm, heures bonnes à une
+  demi-heure près.
+  Southampton est laissé de côté (seul enregistrement utilisable trop ancien, double pleine
+  mer à une heure des heures officielles). Constantes écrites par `tools/gen_tides.py` dans
+  `src/tide_ports.inc` et `data/tide_ports.json` (adaptées de TICON-3, CC BY 4.0) ;
+  `tools/tide_model.py` est la même prédiction en Python.
+- **Marlin, Tide port** : deuxième entrée du menu, pour choisir le port région par région
+  (nombre de ports de chaque région, un point sur le port utilisé et sa région) ; **OK** sur
+  un port ouvre sa Tide table.
+- **Marlin, tes propres tables de marée** : les fichiers CSV de `apps_data/flipverse/tides/`
+  (12 au plus, lus au lancement) deviennent des ports de la région **My tables**. En-têtes
+  facultatifs `# name`, `# zone`, `# times`, `# datum`, puis une marée par ligne (date,
+  heure, HW ou LW, hauteur facultative) ; virgules, points-virgules ou tabulations, virgule
+  décimale, dates `05/01/2027`, High/Low, PM/BM, Pleamar/Bajamar, HW/NW. Le pack pour la
+  carte SD y met un `README.txt` qui explique le format ; la carte SD de l'émulateur reçoit
+  aussi `Example.csv` (une prédiction de Saint-Malo). `tools/tides.py` (bibliothèque standard
+  de Python seulement) convertit les tables officielles enregistrées en CSV ou en Excel
+  (.xlsx) vers ce format (`convert`), exporte les prédictions de Marlin en CSV ou en XLSX
+  (`export`) et liste les ports (`ports`).
 - **Sextant** (ciel et navigation astronomique, nouvelle) : les 57 étoiles de navigation de
   l'almanach nautique et Polaris, en liste ou sur une carte du ciel ; latitude par la
   méridienne du Soleil, avec les corrections du sextant ; horloge astro (jour julien, temps
@@ -158,7 +193,10 @@ FW Marine, en `fap_version` 0.8 ou 0.9).
   désormais chaque `emulator/tests/*_test.py`) : `squawk_test.py`, `mendeleev_test.py`,
   `liftoff_test.py`, `slingshot_test.py`, `thermal_test.py`, `richter_test.py`,
   `uplink_test.py` et `rs41_test.py`, chacun avec son pilote C. Le test de fumée débranche le
-  matériel simulé en cours de route.
+  matériel simulé en cours de route. `tide_test.py` compare les marées de chaque port européen
+  (code C) à `tools/tide_model.py` sur 7 jours de 2026 à 2037, changements d'heure compris
+  (au pire 0,5 minute et 0,51 cm), lit les formats des tables de la carte SD et vérifie qu'un
+  export XLSX reconverti donne sur le Flipper les mêmes marées que le port.
 - Versionnage : fichier `VERSION`, ce changelog, `tools/version.py` pour vérifier et préparer
   une version, workflow `release.yml` qui publie à chaque tag `vX.Y.Z` un pack prêt pour la
   carte SD, les `.fap` et l'émulateur.
@@ -170,7 +208,8 @@ FW Marine, en `fap_version` 0.8 ou 0.9).
   GitHub.
 - Licence MIT (`LICENSE`), `AUTHORS.md` (auteur, part écrite par Claude),
   `THIRD_PARTY_NOTICES.md` (u8g2, polices, données), `CONTRIBUTING.md`, et identifiant
-  SPDX dans chaque fichier source.
+  SPDX dans chaque fichier source (`MIT AND CC-BY-4.0` pour `src/tide_ports.inc`, adapté de
+  TICON-3).
 
 ### Modifié
 
@@ -180,6 +219,12 @@ FW Marine, en `fap_version` 0.8 ou 0.9).
 - Le dossier de données devient `apps_data/flipverse/` ; au premier lancement, les fichiers
   de `apps_data/flippywood/` y sont recopiés.
 - Le logo qui rebondit dans Afterglow affiche FLIPVERSE.
+- Marlin : les heures de marée sont celles du port, heure d'été comprise (heure du
+  Royaume-Uni pour le Royaume-Uni et le Portugal, heure d'Europe centrale ailleurs), et non
+  plus celles de la Home zone ; la lune et le soleil gardent la Home zone.
+- Marlin : Dunkerque, Calais et Boulogne ne donnent plus seulement l'heure de la pleine mer,
+  mais une prédiction complète avec les hauteurs. Gravelines, petit port, quitte la liste des
+  marées (il reste dans Course & distance).
 - Dépôt réorganisé : le code dans `src/`, les icônes dans `icons/`, les fichiers de la carte
   SD (`tle.txt`, exemple de `terminal.txt`) dans `data/`. Chaque fichier source commence par
   un en-tête uniforme : nom, apps qui l'utilisent, rôle, licence.
@@ -193,8 +238,8 @@ FW Marine, en `fap_version` 0.8 ou 0.9).
   matériel est coupé et les réglages en attente sont enregistrés. Les nouvelles apps gardent
   leurs réglages dans leur propre fichier (`prefs_open`, `prefs_touch`, `prefs_background`,
   `prefs_flush` dans `src/tools.c`). Nouveaux services : `hh_append_data_file`,
-  `hh_read_data_lines`, `hh_click`, la LED blanche (`HhLedWhite`), et `src/hw.c` pour l'I2C
-  et la sortie 5 V.
+  `hh_read_data_lines`, `hh_list_data_dir` (liste un sous-dossier des données), `hh_click`,
+  la LED blanche (`HhLedWhite`), et `src/hw.c` pour l'I2C et la sortie 5 V.
 - `tools/update_tle.py` met aussi à jour les satellites radioamateurs d'Uplink :
   `data/tle_ham.txt` et `src/tle_ham.inc`, depuis le `nasabare.txt` de l'AMSAT (le groupe
   amateur de CelesTrak en secours) ; le workflow hebdomadaire les enregistre et publie

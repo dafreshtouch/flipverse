@@ -50,7 +50,7 @@ seulement ce qui sert. Elles partagent le même moteur, les mêmes réglages et 
 | **Flippywood** | Cinéma | `flippywood.fap` | Faux écrans de film, démarrages rétro, clap numérique, timelapse, filtre ND, profondeur de champ, golden hour | 52 Ko |
 | **Skywave** | Radio | `skywave.fap` | 30 stations ondes courtes mythiques : récepteur, décodeur, horaires, fiches | 57 Ko |
 | **Space Shuttle** | Espace | `space_shuttle.fap` | Traceur ISS et passages, planètes, heure de Mars, Voyager, lune, globe, jeu d'amarrage | 90 Ko |
-| **Marlin** | Mer | `marlin.fap` | Marées de la côte belge et de l'Escaut, profondeur, vives-eaux, cap et distance, cap à suivre, portée des feux, mouillage, Beaufort, lune, soleil | 62 Ko |
+| **Marlin** | Mer | `marlin.fap` | Marées de 82 ports, de la Belgique à la Méditerranée et au Royaume-Uni, tes propres tables de marée, profondeur, vives-eaux, cap et distance, cap à suivre, portée des feux, mouillage, Beaufort, lune, soleil | 104 Ko |
 | **Sextant** | Ciel | `sextant.fap` | 57 étoiles de navigation et Polaris avec carte du ciel, latitude par la méridienne, horloge astro, étoiles filantes, lune | 48 Ko |
 | **Afterglow** | Écrans de veille | `afterglow.fap` | 15 écrans de veille rétro, démoscène et spatiaux | 46 Ko |
 | **Chronoflip** | Horloges | `chronoflip.fap` | Horloges binaire, Nixie, à palettes, analogique, chronomètre, Pomodoro, calendrier, lune, soleil | 37 Ko |
@@ -75,8 +75,9 @@ et une fiche par app (pour la charte graphique et la promo) sont dans
 **Tout l'écosystème** : télécharge `flipverse-X.Y.Z-sd-card.zip` dans la
 [dernière release](https://github.com/dafreshtouch/flipverse/releases/latest) et décompresse-le à la racine de la carte SD du
 Flipper. Il contient `apps/Flipverse/` (les dix-huit apps), `apps_data/flipverse/tle.txt`
-(les orbites à jour pour Space Shuttle) et `apps_data/flipverse/tle_ham.txt` (les orbites à
-jour pour Uplink).
+(les orbites à jour pour Space Shuttle), `apps_data/flipverse/tle_ham.txt` (les orbites à
+jour pour Uplink) et `apps_data/flipverse/tides/README.txt` (comment ajouter tes propres
+tables de marée à Marlin).
 
 **Une app** : télécharge seulement son `.fap` dans la release et copie-le dans
 `SD Card/apps/Flipverse/` (application mobile Flipper en Bluetooth, qFlipper, ou lecteur de
@@ -117,6 +118,7 @@ Tous les fichiers sont dans `SD Card/apps_data/flipverse/` :
 | `thermal_AAAAMMJJ_HHMM.csv` | Journal de vol de Thermal, une ligne par seconde : heure, altitude, vitesse verticale, pression, température | Thermal, **Flight log** |
 | `richter.csv` | Séismes détectés par Richter : heure de début, secondes, mg, Hz, intensité | Richter |
 | `geiger.csv` | Comptage de Becquerel, une ligne par minute : date, coups par minute, µSv/h | Becquerel |
+| `tides/*.csv` | Tes propres tables de marée pour Marlin (facultatif), 12 au plus ; `tides/README.txt` explique leur format | Toi (voir [Tes propres tables de marée](#tes-propres-tables-de-marée)) ou `tools/tides.py` ; `README.txt` vient avec le pack SD |
 
 Avant Flipverse (version 0.8), ce dossier s'appelait `apps_data/flippywood/`. Au premier
 lancement, les apps recopient ses fichiers dans `apps_data/flipverse/`, sans rien écraser ;
@@ -151,6 +153,7 @@ l'ancien dossier peut ensuite être supprimé.
 | Hyperspace | **OK** : sauter tout de suite |
 | Starship | **Flèches** : faire tourner le vaisseau. **OK** : facettes / fil de fer |
 | Star finder | **Haut / Bas** : étoile. **OK** : liste / carte du ciel |
+| Tide port (Marlin) | **Haut / Bas** : se déplacer. **Droite** ou **OK** sur une région : ses ports. **Gauche** : retour aux régions. **OK** sur un port : le choisir et ouvrir sa Tide table |
 | Noon sight, outils de navigation et d'électronique | **Haut / Bas** : champ. **Gauche / Droite** : valeur (maintenir pour aller plus vite) |
 | Meteor showers | **Gauche / Droite** : essaim. **OK** : le prochain |
 | Shortwave radio | **Gauche / Droite** : station précédente / suivante. **OK** : couper / remettre le son. **Bas** : récepteur → décodeur → horaires → fiche ; dans les horaires et la fiche, **Haut / Bas** font défiler le texte, puis passent à la vue voisine |
@@ -434,27 +437,75 @@ menu, ou ouvrir **Guide** (textes en anglais, comme l'interface).
 peuvent décaler le niveau réel de plusieurs décimètres, et une surcote de tempête de beaucoup
 plus. Le calcul de profondeur part de la sonde que tu lis sur ta carte : il ne connaît ni
 l'envasement, ni la houle, ni l'enfoncement du bateau en route. Le cap est une ligne droite
-qui ignore les bancs de sable, les chenaux, le trafic et les courants. L'outil ne remplace ni
-les tables officielles ni les cartes marines.
+qui ignore les bancs de sable, les chenaux, le trafic et les courants. Marlin est une aide,
+pas un instrument de navigation : il ne remplace ni les tables officielles ni les cartes
+marines.
 
 ### Ports
 
-| Ports | Ce qui est calculé | Écart avec les tables officielles |
+Marlin prédit les marées de 82 ports : les 9 ports de la côte belge et de l'Escaut, avec un
+modèle calé sur les tables officielles belges, et 73 grands ports d'Europe de l'Ouest, de
+Dunkerque à Trieste et de Newlyn à Cuxhaven. **Tide port** les range par région, dans cet
+ordre (noms écrits comme sur le Flipper, sans accents) :
+
+| Région | Ports | Niveau de référence |
 | --- | --- | --- |
-| Nieuwpoort, Oostende, Zeebrugge | Heures et hauteurs, courbe complète (49 composantes harmoniques) | ≈ 4 min et 4-5 cm d'écart type ; au pire 18 min et 13 cm (janvier et juin 2025) |
+| Belgium | Nieuwpoort, Oostende, Blankenberge, Zeebrugge | LAT (ou TAW) |
+| Scheldt | Vlissingen, Prosperpolder, Antwerpen, Terneuzen, Hansweert | LAT (ou TAW) |
+| Hauts-de-France | Dunkerque, Calais, Boulogne | CD |
+| Normandy | Dieppe, Le Havre, Ouistreham, Cherbourg | CD |
+| Brittany | Saint-Malo, Roscoff, Brest, Concarneau, Port-Tudy, Le Crouesty | CD |
+| Bay of Biscay | Saint-Nazaire, Les Sables, La Rochelle, Arcachon, Boucau-Bayonne, Socoa | CD |
+| North Spain | Bilbao, Santander, Gijon, A Coruna, Vigo | LAT |
+| Portugal | Leixoes, Cascais, Lagos | LAT |
+| Gulf of Cadiz | Huelva, Cadiz, Tarifa, Algeciras, Ceuta | LAT |
+| Spain (Med) | Malaga, Almeria, Cartagena, Alicante, Valencia, Barcelona, Palma | LAT |
+| France (Med) | Port-Vendres, Sete, Marseille, Toulon, Nice, Ajaccio | CD |
+| Italy | Genova, Livorno, Civitavecchia, Napoli, Palermo, Cagliari, Venezia, Trieste | LAT |
+| UK South | Dover, Newhaven, Portsmouth, Weymouth, Plymouth, Newlyn, St Helier | CD (St Helier : LAT) |
+| UK East | Sheerness, Harwich, Lowestoft, Immingham, North Shields | CD (North Shields : LAT) |
+| UK West | Avonmouth, Milford Haven, Holyhead, Liverpool | CD |
+| North Sea | Hoek v Holland, IJmuiden, Den Helder, Cuxhaven | LAT |
+| My tables | Tes propres tables, voir [Tes propres tables de marée](#tes-propres-tables-de-marée) | Nommé dans le fichier |
+
+Les heures de marée sont l'heure locale du port, heure d'été comprise, comme dans ses tables
+officielles : heure du Royaume-Uni pour le Royaume-Uni et le Portugal, heure d'Europe centrale
+partout ailleurs. Les écrans de la Lune et du Soleil gardent la Home zone. Les niveaux de
+référence sont expliqués sous [Écrans](#écrans).
+
+| Ports | Ce qui est calculé | Précision |
+| --- | --- | --- |
+| Nieuwpoort, Oostende, Zeebrugge | Heures et hauteurs, courbe complète (49 composantes harmoniques) | ≈ 4 min et 4-5 cm d'écart type avec les tables officielles ; au pire 18 min et 13 cm (janvier et juin 2025) |
 | Blankenberge | Idem, interpolé entre Oostende et Zeebrugge | non comparé |
 | Vlissingen, Prosperpolder, Antwerpen | Heures et hauteurs déduites de Zeebrugge (ports rattachés), courbe en demi-sinusoïdes | ≈ 5-7 min et 5 cm d'écart type ; au pire 28 min et 13 cm (janvier 2025, le mois qui a servi au réglage) |
-| Terneuzen, Hansweert, Dunkerque, Gravelines, Calais, Boulogne | **Heure de la pleine mer seulement**, par l'écart moyen officiel avec Antwerpen ou Oostende | approximatif : l'écart réel varie de quelques dizaines de minutes |
+| Terneuzen, Hansweert | **Heure de la pleine mer seulement**, par l'écart moyen officiel avec Antwerpen | approximatif : l'écart réel varie de quelques dizaines de minutes |
+| Manche, Atlantique et mer du Nord : des Hauts-de-France au golfe de Cadix, les trois régions du Royaume-Uni, North Sea | Heures et hauteurs, courbe complète (prédiction harmonique, voir [Méthode](#méthode)) | Contre les prédictions officielles du UK Hydrographic Office pour 17 ports britanniques : erreur médiane de 2 à 10 min sur l'heure, biais de hauteur sous 11 cm environ. Contre les pleines et basses mers mesurées en France et en Espagne (septembre à novembre 2026, surcotes météo comprises) : écart médian de 4 à 13 min et de 5 à 15 cm. Là où la pleine mer dure (Le Havre, Ouistreham, Portsmouth, Weymouth), son heure est moins nette : jusqu'à 30 à 60 min |
+| Méditerranée : Spain (Med), France (Med), Italy | Idem | La marée ne fait que 10 à 40 cm, et le vent et la pression font souvent bouger la mer davantage : heures bonnes à une demi-heure près seulement |
+| My tables | Les marées du fichier, courbe en demi-sinusoïdes entre elles | celle de ta table |
 
 Pour les ports rattachés, le réglage ne repose que sur janvier 2025 ; un contrôle sur trois
-jours de juin à Antwerpen donne jusqu'à 17 minutes et 15 cm d'écart. Pour la dernière ligne,
-il n'y a ni hauteur, ni courbe, ni calcul de profondeur : je n'ai pas trouvé de constantes
-de marée librement utilisables pour la Zélande intérieure et la côte française.
+jours de juin à Antwerpen donne jusqu'à 17 minutes et 15 cm d'écart. Pour Terneuzen et
+Hansweert, il n'y a ni hauteur, ni courbe, ni calcul de profondeur : je n'ai pas trouvé de
+constantes de marée librement utilisables pour la Zélande intérieure.
+
+**Doubles pleines mers.** En Manche, la pleine mer dure souvent, ou arrive deux fois (la tenue
+du plein du Havre, de Portsmouth…). Marlin la montre comme une seule pleine mer, au plus haut
+des deux sommets : deux pleines mers à moins de 4 heures d'écart, séparées par un creux de
+moins de 20 % du marnage, sont fusionnées. Les doubles basses mers suivent la même règle. La
+courbe montre toujours les deux sommets.
+
+Southampton n'est pas dans la liste : son seul enregistrement utilisable est ancien
+(1935-1990), et sa double pleine mer sortait à environ une heure des heures officielles.
 
 ### Écrans
 
-- **Tide table** : pleines et basses mers du jour, heure locale, et le niveau actuel avec le
-  sens de la marée. **Gauche / Droite** : port. **Haut / Bas** : jour. **OK** : aujourd'hui.
+- **Tide table** : pleines et basses mers du jour, à l'heure locale du port, et le niveau
+  actuel avec le sens de la marée. **Gauche / Droite** : port (tous les ports, dans l'ordre
+  des régions). **Haut / Bas** : jour. **OK** : aujourd'hui.
+- **Tide port** : le choix du port, région par région. La liste des régions donne le nombre
+  de ports de chacune. **Haut / Bas** : se déplacer. **Droite** ou **OK** : ouvrir une
+  région. **Gauche** : retour aux régions. **OK** sur un port : le choisir et ouvrir sa Tide
+  table. Un point marque le port utilisé et sa région.
 - **Tide curve** : la courbe sur 24 h. **Gauche / Droite** déplace le curseur par 10 minutes
   pour lire la hauteur à une heure donnée (il passe au jour voisin en bout de courbe).
   **Haut / Bas** : port. **OK** : revenir à maintenant.
@@ -478,9 +529,83 @@ de marée librement utilisables pour la Zélande intérieure et la côte frança
 - **Moon phase** et **Sun & golden hour** : les mêmes écrans que dans Chronoflip.
 - **Navigation** : les outils de la section [Navigation](#navigation) ci-dessous.
 
-Dans les écrans de marée, **OK long** change le niveau de référence : **LAT** (zéro des cartes
-marines, par défaut ; renommé ALAT en 2026) ou **TAW** (comme les tables grand public). Le
-calcul de profondeur travaille toujours par rapport au zéro des cartes.
+Dans les écrans de marée, **OK long** change le niveau de référence des hauteurs :
+
+- Belgique et Escaut : **LAT** (zéro des cartes marines, par défaut ; renommé ALAT en 2026)
+  ou **TAW** (comme les tables grand public).
+- Les autres ports : leur zéro des cartes (par défaut) ou **MSL** (niveau moyen de la mer).
+  **CD** est le zéro des cartes des tables officielles (zéro hydrographique en France, chart
+  datum de l'Amirauté au Royaume-Uni), pour les ports français et britanniques qui ont des
+  observations récentes. **LAT** est la plus basse mer astronomique calculée par Marlin sur
+  2020-2038 ; elle tient lieu de zéro des cartes en Espagne, au Portugal, en Italie, aux
+  Pays-Bas, en Allemagne, à St Helier et à North Shields. Elle est proche du zéro des cartes,
+  mais vérifie le zéro de ta carte.
+- Tes tables : les hauteurs du fichier, au-dessus du niveau qu'il nomme.
+
+Le calcul de profondeur travaille toujours par rapport au zéro des cartes (pour tes tables,
+le niveau du fichier).
+
+### Tes propres tables de marée
+
+Marlin peut aussi montrer des tables de marée que tu copies sur la carte SD : les tables
+officielles d'un port qu'il ne connaît pas, ou d'un port dont tu veux suivre exactement les
+chiffres officiels. Chaque fichier CSV de `apps_data/flipverse/tides/` devient un port de la
+région **My tables** (12 fichiers au plus, lus au lancement de Marlin, rangés par nom). Le
+pack SD y met un `README.txt` qui explique le format. Une table ressemble à ceci :
+
+```text
+# name: Saint-Malo
+# zone: BRU
+# times: local
+# datum: ZH
+2027-01-05,03:12,HW,10.85
+2027-01-05,09:40,LW,2.10
+```
+
+- Les lignes d'en-tête sont facultatives. `name` : le nom affiché (15 caractères au plus ;
+  par défaut, le nom du fichier). `zone` : le fuseau horaire du port : `BRU` (heure d'Europe
+  centrale), `LON` (heure du Royaume-Uni), `UTC`, un autre code de ville de Flipverse, ou un
+  nom comme `Europe/Paris` (par défaut, la Home zone). `times` : `local` (par défaut) ou
+  `UTC`. `datum` : le nom du niveau de référence affiché avec les hauteurs, 5 caractères au
+  plus (par défaut `CD`).
+- Ensuite une marée par ligne : date, heure, `HW` ou `LW`, hauteur en mètres (facultative).
+  Acceptés aussi : des points-virgules (alors avec la virgule décimale, `10,85`), des
+  tabulations ou des espaces entre les champs ; des dates écrites `05/01/2027` ;
+  `High`/`Low`, `PM`/`BM`, `Pleamar`/`Bajamar`, `HW`/`NW`. Sans type, les marées les plus
+  hautes sont les pleines mers. Une table avec les heures seulement marche aussi, sans
+  hauteurs.
+- La Tide table affiche « From your table » ; un jour absent du fichier affiche « No tide
+  this day in your table ». La courbe est tracée en demi-sinusoïdes entre les marées du
+  fichier.
+- Marlin garde le port choisi par son numéro dans `marine.bin` : ajouter ou retirer des
+  fichiers de tables peut le faire passer à un autre port.
+
+Dans l'[émulateur](#émulateur), la carte SD contient déjà `Example.csv`, une prédiction de
+Saint-Malo par Marlin (décembre 2026 à janvier 2028) nommée « Example », pour montrer
+**My tables**.
+
+**Sur un ordinateur**, `tools/tides.py` fabrique ces fichiers. Il n'a besoin que de la
+bibliothèque standard de Python ; les noms de fuseaux comme `Europe/Paris` demandent
+Python 3.9 ou plus récent, et sous Windows `pip install tzdata`.
+
+```sh
+python3 tools/tides.py convert table.xlsx -o Saint-Malo.csv --tz Europe/Paris
+python3 tools/tides.py export Brest --from 2027-01-01 --days 365 -o brest-2027.xlsx
+python3 tools/tides.py ports
+```
+
+- `convert` transforme des tables officielles enregistrées en CSV ou en Excel `.xlsx` en CSV
+  pour le Flipper : une marée par ligne ou un jour par ligne, titres de colonnes comme PM/BM
+  ou High/Low, virgules décimales, dates avec le jour en premier, noms de mois en plusieurs
+  langues. Options : `--name`, `--zone` (le fuseau du port sur le Flipper, `BRU` par
+  défaut), `--tz` (le fuseau des heures de la table : `local`, `UTC`, `+01:00` ou un nom
+  comme `Europe/Paris`), `--datum`, `--feet`, `--sheet`.
+- `export` écrit les prédictions de Marlin pour un de ses ports européens, en CSV (le format
+  du Flipper) ou en XLSX. Options : `--from AAAA-MM-JJ`, `--days`, `--datum CD` ou `MSL`,
+  `--utc`, `-o fichier`.
+- `ports` liste les ports européens.
+
+Copie le CSV dans `apps_data/flipverse/tides/` sur la carte SD et relance Marlin.
 
 ### Méthode
 
@@ -490,8 +615,39 @@ Leefmilieu 1/99, analyses 1978-1996), puis calées sur les tables officielles de
 juin 2025 : niveau moyen ajusté, onde annuelle réduite de moitié, deux petites ondes
 retournées, une onde très incertaine écartée. Vlissingen, Prosperpolder, Antwerpen : pour la
 pleine mer et la basse mer, décalage en temps et hauteur calculés à partir de la marée de
-Zeebrugge (relations linéaires ajustées sur les Getijtafels 2025). Les autres ports : écarts
-moyens de pleine mer publiés dans les Getijtafels de la Vlaamse Hydrografie.
+Zeebrugge (relations linéaires ajustées sur les Getijtafels 2025). Terneuzen et Hansweert :
+écarts moyens de pleine mer publiés dans les Getijtafels de la Vlaamse Hydrografie.
+
+Les ports européens utilisent une prédiction harmonique générique (nombres de Doodson et
+corrections nodales), la même dans le code C et dans `tools/tide_model.py` :
+
+- **Constantes** : TICON-3 (Hart-Davis, Dettmering, Seitz 2022, DGFI-TUM, CC BY 4.0,
+  doi:10.1594/PANGAEA.951610), 39 composantes analysées sur les enregistrements des
+  marégraphes de GESLA-3 (M1 est laissée de côté). Chaque port prend le marégraphe de TICON-3
+  situé à moins de 2,5 km qui colle le mieux aux observations récentes (sans observations, le
+  plus long enregistrement côtier). Deux conventions de TICON-3 ont été vérifiées contre les
+  constantes publiées par la NOAA aux mêmes marégraphes américains (SA comptée depuis le
+  périgée solaire, S1 = T) ; les arguments astronomiques concordent avec pyTMD à 0,1° près.
+- **Ondes d'eau peu profonde** : dix composantes absentes de TICON-3 (MO3, 2SM2, MSN2, 3MS4,
+  2MN6, 2MS6, MSN6, 2SM6, 3MS8, 2MS8), qui dessinent les doubles pleines mers de la Manche,
+  sont ajustées sur trois mois d'observations (du 1er septembre au 30 novembre 2026) de l'IOC
+  Sea Level Station Monitoring Facility (VLIZ / UNESCO-IOC, doi:10.14284/482), une fois la
+  surcote météo retirée. Elles ne sont gardées que là où elles améliorent la prédiction de
+  novembre quand on les ajuste sur septembre et octobre : 22 ports, surtout en Manche et au
+  Royaume-Uni.
+- **Zéro des cartes** : les observations de l'IOC aux marégraphes français et britanniques
+  sont des hauteurs au-dessus du zéro des cartes des tables officielles. Le niveau moyen
+  au-dessus de ce zéro est la médiane de l'écart observation moins prédiction sur septembre
+  à novembre 2026, moins 0,09 m : l'excès d'automne mesuré sur 13 ports britanniques par
+  rapport aux valeurs de l'Amirauté. Après cette correction, le zéro concorde avec le zéro
+  officiel à 5 cm près environ. Ailleurs, le zéro est la plus basse mer astronomique (LAT) :
+  le niveau le plus bas prédit sur 2020-2038, un cycle nodal complet.
+
+Les prédictions EasyTide du UK Hydrographic Office n'ont servi qu'à vérifier les résultats,
+pas comme données. Les constantes de `src/tide_ports.inc` et de `data/tide_ports.json` sont
+adaptées de TICON-3 sous licence CC BY 4.0 (arrondies, avec les ondes d'eau peu profonde, le
+niveau moyen et le zéro ajoutés) ; `tools/gen_tides.py` les fabrique (voir [Organisation du
+code](#organisation-du-code)).
 
 ### Navigation
 
@@ -1082,13 +1238,16 @@ flipverse/
 ├── src/                    code C des apps (voir le tableau ci-dessous)
 ├── icons/                  icônes 10 × 10 des apps (icon_<appid>.png)
 ├── data/                   fichiers pour la carte SD : tle.txt, tle_ham.txt, exemple de
-│                           terminal.txt
+│                           terminal.txt, tides/ (README.txt et Example.csv pour Marlin) ;
+│                           tide_ports.json (constantes des ports européens de Marlin)
 ├── docs/                   fiche des apps et captures d'écran
 ├── emulator/               émulateur : runtime Flipper, matériel simulé, flipemu.py, page,
 │                           exemples, tests
 ├── tools/                  update_tle.py (TLE), gen_stars.py (étoiles), gen_moon.py (séries
 │                           de la Lune), gen_elements.py (éléments), gen_motors.py (moteurs
-│                           de fusée), version.py (versions)
+│                           de fusée), gen_tides.py et tide_model.py (constantes et
+│                           prédiction des marées), tides.py (tables de marée), version.py
+│                           (versions)
 ├── .editorconfig           réglages des éditeurs (UTF-8, LF, indentation)
 └── .github/                workflows (build, release, update-data), modèles d'issue et de PR,
                             Dependabot
@@ -1101,7 +1260,7 @@ Chaque fichier de `src/` commence par un en-tête : son rôle et les apps qui le
 | Fichier | Rôle | Apps |
 | --- | --- | --- |
 | `app.h` | En-tête unique : modes, état de chaque écran, menus, modules, prototypes | toutes |
-| `main.c` | Glue Flipper : écran, timer, son, LED, vibreur, carte SD, réglages, reprise de l'ancien dossier, fichiers de données (`hh_append_data_file`, `hh_read_data_lines`), clic du compteur Geiger (`hh_click`) | toutes |
+| `main.c` | Glue Flipper : écran, timer, son, LED, vibreur, carte SD, réglages, reprise de l'ancien dossier, fichiers de données (`hh_append_data_file`, `hh_read_data_lines`, `hh_list_data_dir` pour lister un sous-dossier des données), clic du compteur Geiger (`hh_click`) | toutes |
 | `core.c` | Moteur de menu et aiguillage des modes | toutes |
 | `help.c` | Écrans d'aide : texte replié et défilant, ouvert depuis le menu (maintenir OK) | toutes |
 | `help_<appid>.c` | Textes d'aide de Space Shuttle, de Marlin et des dix apps de Squawk à Sonde Hunter (`help_none.c` : les apps qui n'en ont pas encore) | chacune de ces apps |
@@ -1130,9 +1289,10 @@ Chaque fichier de `src/` commence par un en-tête : son rôle et les apps qui le
 | `worldmap.c` | Masques terre / mer de la carte et du globe | Space Shuttle |
 | `tle_builtin.inc` | TLE intégrés, générés par `tools/update_tle.py` | Space Shuttle |
 | `docking.c` | Jeu d'amarrage | Space Shuttle |
-| `marine.c` | Marées, profondeur, cap et distance | Marlin |
+| `marine.c` | Marées : le modèle belge, le modèle harmonique générique des ports européens (le même que `tools/tide_model.py`), le choix du port, les tables de marée de la carte SD ; profondeur, cap et distance | Marlin |
 | `nav.c` | Cap à suivre, vitesse-temps-distance, feux, mouillage, Beaufort | Marlin |
-| `tide_table.inc` | Constantes harmoniques des marées | Marlin |
+| `tide_table.inc` | Constantes harmoniques des marées des ports belges | Marlin |
+| `tide_ports.inc` | Constantes de marée des 73 ports européens, générées par `tools/gen_tides.py` (adaptées de TICON-3, `MIT AND CC-BY-4.0`) | Marlin |
 | `savers.c` | Écrans de veille rétro (étoiles, pluie de code, tuyaux, labyrinthe, disquettes) | Afterglow |
 | `demo.c` | Écrans de veille démoscène (logo, vie, feu, tunnel, plasma, Lissajous) | Afterglow |
 | `ships.c` | Écrans de veille spatiaux (fusée, hyperespace, vaisseau, amarrage) | Afterglow |
@@ -1194,6 +1354,12 @@ Quelques recettes :
   faut `pip install mendeleev`), puis le lancer.
 - **Changer le catalogue d'étoiles** : la liste `STARS` de `tools/gen_stars.py`, puis le
   lancer (il faut PyEphem).
+- **Changer les ports européens de Marlin** : la liste `PORTS` de `tools/gen_tides.py`
+  (région, nom, position du marégraphe, code de la station IOC), puis le lancer (il faut
+  `pip install numpy`). Il télécharge TICON-3 sur PANGAEA et les observations de l'IOC dans
+  `.cache/tides`, que git ignore, et écrit `src/tide_ports.inc` et `data/tide_ports.json`.
+  `tools/tide_model.py` est la prédiction commune en Python, avec les mêmes formules que le
+  code C.
 
 Les fonctions du firmware marquées `-` dans `api_symbols.csv` (comme `atof` ou `abs`) ne
 sont pas disponibles pour une app : les utiliser donne l'erreur « Missing Imports » au
@@ -1262,10 +1428,10 @@ scanner I2C, interrupteur 5 V, compteur d'impulsions par interruption.
 références : PyEphem pour Sextant, Space Shuttle et Uplink avec `pip install ephem`, la table
 de l'OACI pour Squawk, des masses molaires publiées, les impulsions certifiées des moteurs,
 chaque niveau de Slingshot résolu, la fiche technique du BMP280, l'échelle ShakeMap, des
-trames RS41), fait tourner chaque app en natif avec AddressSanitizer et UBSan sous des appuis
-au hasard, en débranchant le matériel simulé en cours de route, et vérifie que WebAssembly et
-natif dessinent des images identiques. `python3 emulator/screens.py` régénère ensuite les
-captures de `docs/screens/`.
+trames RS41, les marées de Marlin contre `tools/tide_model.py`), fait tourner chaque app en
+natif avec AddressSanitizer et UBSan sous des appuis au hasard, en débranchant le matériel
+simulé en cours de route, et vérifie que WebAssembly et natif dessinent des images
+identiques. `python3 emulator/screens.py` régénère ensuite les captures de `docs/screens/`.
 
 Tout le reste (API prise en charge, limites, architecture, API de runtime.js) est dans
 [emulator/README.fr.md](emulator/README.fr.md) ([in English](emulator/README.md)).
@@ -1336,7 +1502,8 @@ firmware : règle alors **Theme** sur l'autre valeur.
 Flipverse est un logiciel libre, sous [licence MIT](LICENSE) : tu peux l'utiliser, le
 modifier et le redistribuer, y compris dans un projet commercial, en gardant la mention de
 copyright. Chaque fichier source porte son identifiant de licence
-(`SPDX-License-Identifier: MIT`).
+(`SPDX-License-Identifier: MIT` ; `MIT AND CC-BY-4.0` pour `src/tide_ports.inc`, dont les
+constantes de marée sont adaptées de TICON-3).
 
 - **Auteur** : dafreshtouch, titulaire des droits.
 - **Écrit avec Claude** (Anthropic), sous la direction de l'auteur : code, outils et
@@ -1344,7 +1511,10 @@ copyright. Chaque fichier source porte son identifiant de licence
 - **Travaux d'autres auteurs** : u8g2 (BSD 2 clauses) et les cinq polices du Flipper dans
   l'émulateur, le masque terre / mer de global-land-mask (MIT), et les sources des calculs
   et des données (SGP4, marées, planètes, horaires radio, catalogue d'étoiles, essaims
-  d'étoiles filantes). Licences et mentions dans
+  d'étoiles filantes). Les constantes de marée des ports européens de Marlin viennent de
+  TICON-3 (Hart-Davis, Dettmering, Seitz 2022, DGFI-TUM, CC BY 4.0,
+  doi:10.1594/PANGAEA.951610), avec des observations de l'IOC Sea Level Station Monitoring
+  Facility (VLIZ / UNESCO-IOC, doi:10.14284/482). Licences et mentions dans
   [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - **Contribuer** : [CONTRIBUTING.md](CONTRIBUTING.md).
 

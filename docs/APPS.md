@@ -22,7 +22,7 @@ app porte un nom qui dit son domaine, avec un clin d'œil.
 | Flippywood | Cinéma | `flippywood.fap` | Faux écrans de film, démarrages rétro, outils de plateau |
 | Skywave | Radio | `skywave.fap` | 30 stations ondes courtes mythiques, horaires en direct |
 | Space Shuttle | Espace | `space_shuttle.fap` | Traceur ISS, éclipses, lever de lune, planètes, Mars, Voyager, calculs d'orbite, jeu d'amarrage |
-| Marlin | Mer | `marlin.fap` | Marées belges, profondeur, cap à suivre, feux, mouillage |
+| Marlin | Mer | `marlin.fap` | Marées de 82 ports d'Europe et tes propres tables, profondeur, cap à suivre, feux, mouillage |
 | Sextant | Ciel | `sextant.fap` | Étoiles de navigation, méridienne, horloge astro, étoiles filantes |
 | Afterglow | Écrans de veille | `afterglow.fap` | 15 animations rétro, démoscène et spatiales |
 | Chronoflip | Horloges | `chronoflip.fap` | Horloges de geek, chronomètre, Pomodoro, soleil |
@@ -135,13 +135,20 @@ Pistes pour la charte :
 
 ## 6. Marlin (mer)
 
-- **Promesse** : les marées de la côte belge et de l'Escaut dans la poche, sans réseau.
+- **Promesse** : les marées de 82 ports dans la poche, de la côte belge à la Méditerranée et
+  au Royaume-Uni, sans réseau.
 - **Le nom** : le marlin, poisson du large, rapide et précis.
 - **Pour qui** : plaisanciers, pêcheurs, kayakistes, kitesurfeurs, promeneurs d'estran.
 - **Contenu**
-  - *Tide table* et *Tide curve* : pleines et basses mers, hauteur à une heure donnée.
-    Nieuwpoort, Oostende, Blankenberge, Zeebrugge, Vlissingen, Prosperpolder, Antwerpen ;
-    heure de pleine mer seulement pour Terneuzen, Hansweert et quatre ports français.
+  - *Tide table* et *Tide curve* : pleines et basses mers, hauteur à une heure donnée, à
+    l'heure locale du port. Côte belge et Escaut : Nieuwpoort, Oostende, Blankenberge,
+    Zeebrugge, Vlissingen, Prosperpolder, Antwerpen ; heure de pleine mer seulement pour
+    Terneuzen et Hansweert. Et 73 grands ports de Dunkerque à Trieste et de Newlyn à
+    Cuxhaven : Manche, Atlantique, Méditerranée, Royaume-Uni, mer du Nord.
+  - *Tide port* : le choix du port, région par région (16 régions).
+  - *My tables* : tes propres tables de marée officielles, en CSV sur la carte SD ; sur
+    ordinateur, `tools/tides.py` convertit les tables CSV ou Excel et exporte les prédictions
+    de Marlin.
   - *Depth & draft* : hauteur d'eau et créneaux de passage selon le tirant d'eau.
   - *Springs & neaps* : vives-eaux et mortes-eaux sur 16 jours.
   - *Course & distance* : cap vrai et magnétique, distance, durée entre ports.
@@ -149,14 +156,17 @@ Pistes pour la charte :
     mouillage, Beaufort.
   - Phase de lune, lever et coucher du soleil.
 - **Argument fort** : écart moyen d'environ 4 minutes et 5 cm avec les tables officielles
-  sur les ports belges.
+  sur les ports belges ; écart médian de 2 à 10 minutes avec les prédictions officielles
+  britanniques (UK Hydrographic Office) sur 17 ports.
 - **Mention obligatoire dans toute promo** : prédictions indicatives, ne remplacent ni les
   tables officielles ni les cartes marines. Ne jamais présenter l'app comme un instrument
   de navigation.
-- **Écrans les plus photogéniques** : la courbe de marée avec son curseur, le graphique des
-  vives-eaux, l'écran de profondeur avec son verdict.
-- **Ambiance** : mer du Nord, cartes marines, instruments de passerelle.
-- **Mots-clés** : marée, tirant d'eau, côte belge, hors ligne.
+- **Écrans les plus photogéniques** : la courbe de marée avec son curseur (la longue pleine
+  mer du Havre), la liste des régions de Tide port, le graphique des vives-eaux, l'écran de
+  profondeur avec son verdict.
+- **Ambiance** : de la mer du Nord à la Méditerranée, cartes marines, instruments de
+  passerelle.
+- **Mots-clés** : marée, tirant d'eau, 82 ports, hors ligne.
 - **Accent suggéré** : bleu-vert mer du Nord.
 - **Captures** : `screens/marlin.png`.
 

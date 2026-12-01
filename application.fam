@@ -114,7 +114,7 @@ App(
     fap_icon="icons/icon_marlin.png",
     fap_version="0.9",
     fap_author="dafreshtouch",
-    fap_description="Sailor's tools for the Belgian coast and Scheldt: tides, depth vs draft, course to steer, lights range, anchoring, Beaufort",
+    fap_description="Sailor's tools: tides of 82 ports from Belgium to the Mediterranean and the UK, your own tide tables, depth vs draft, course to steer, anchoring",
 )
 
 App(

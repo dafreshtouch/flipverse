@@ -48,7 +48,7 @@ They share the same engine, the same settings and the same version (see
 | **Flippywood** | Cinema | `flippywood.fap` | Fake movie screens, retro boot sequences, digital slate, timelapse, ND filter, depth of field, golden hour | 52 KB |
 | **Skywave** | Radio | `skywave.fap` | 30 legendary shortwave stations: receiver, decoder, schedules, fact sheets | 57 KB |
 | **Space Shuttle** | Space | `space_shuttle.fap` | ISS tracker and passes, planets, Mars time, Voyager, moon, globe, docking game | 90 KB |
-| **Marlin** | Sea | `marlin.fap` | Tides of the Belgian coast and the Scheldt, depth, springs and neaps, course and distance, course to steer, lights range, anchoring, Beaufort, moon, sun | 62 KB |
+| **Marlin** | Sea | `marlin.fap` | Tides of 82 ports from Belgium to the Mediterranean and the UK, your own tide tables, depth, springs and neaps, course and distance, course to steer, lights range, anchoring, Beaufort, moon, sun | 104 KB |
 | **Sextant** | Night sky | `sextant.fap` | 57 navigational stars and Polaris with a sky chart, noon sight latitude, astro clock, meteor showers, moon | 48 KB |
 | **Afterglow** | Screensavers | `afterglow.fap` | 15 retro, demoscene and space screensavers | 46 KB |
 | **Chronoflip** | Clocks | `chronoflip.fap` | Binary, Nixie, flip and analog clocks, stopwatch, Pomodoro, calendar, moon, sun | 37 KB |
@@ -73,7 +73,8 @@ app (for branding and promotion, in French) are in [docs/APPS.md](docs/APPS.md) 
 **The whole ecosystem**: download `flipverse-X.Y.Z-sd-card.zip` from the
 [latest release](https://github.com/dafreshtouch/flipverse/releases/latest) and unzip it at the root of the Flipper's
 SD card. It holds `apps/Flipverse/` (the eighteen apps), `apps_data/flipverse/tle.txt` (fresh
-orbits for Space Shuttle) and `apps_data/flipverse/tle_ham.txt` (fresh orbits for Uplink).
+orbits for Space Shuttle), `apps_data/flipverse/tle_ham.txt` (fresh orbits for Uplink) and
+`apps_data/flipverse/tides/README.txt` (how to add your own tide tables to Marlin).
 
 **One app**: download just its `.fap` from the release and copy it to
 `SD Card/apps/Flipverse/` (Flipper mobile app over Bluetooth, qFlipper, or an SD card
@@ -112,6 +113,7 @@ All files live in `SD Card/apps_data/flipverse/`:
 | `thermal_YYYYMMDD_HHMM.csv` | Thermal flight log, one line per second: time, altitude, vertical speed, pressure, temperature | Thermal, **Flight log** |
 | `richter.csv` | Earthquakes detected by Richter: start time, seconds, mg, Hz, intensity | Richter |
 | `geiger.csv` | Becquerel counts, one line per minute: date, counts per minute, µSv/h | Becquerel |
+| `tides/*.csv` | Your own tide tables for Marlin (optional), up to 12; `tides/README.txt` explains their format | You (see [Your own tide tables](#your-own-tide-tables)) or `tools/tides.py`; `README.txt` comes with the SD card pack |
 
 Before Flipverse (version 0.8), this folder was `apps_data/flippywood/`. On first launch,
 the apps copy its files to `apps_data/flipverse/` without overwriting anything; the old
@@ -146,6 +148,7 @@ folder can then be deleted.
 | Hyperspace | **OK**: jump right now |
 | Starship | **Arrows**: rotate the ship. **OK**: shaded / wireframe |
 | Star finder | **Up / Down**: star. **OK**: list / sky chart |
+| Tide port (Marlin) | **Up / Down**: move. **Right** or **OK** on a region: its ports. **Left**: back to the regions. **OK** on a port: pick it and open its Tide table |
 | Noon sight, navigation and electronics tools | **Up / Down**: field. **Left / Right**: value (hold to go faster) |
 | Meteor showers | **Left / Right**: shower. **OK**: the next one |
 | Skywave stations | **Left / Right**: previous / next station. **OK**: mute / unmute. **Down**: receiver → decoder → schedule → fact sheet; in the schedule and the fact sheet, **Up / Down** scroll the text, then move to the next view |
@@ -421,26 +424,72 @@ entry, or open **Guide**.
 actual level by several decimeters, and a storm surge by much more. The depth calculation
 starts from the chart depth you read on your chart: it knows nothing about silting, swell or
 the boat's squat underway. The course is a straight line that ignores sandbanks, channels,
-traffic and currents. The tool replaces neither official tide tables nor nautical charts.
+traffic and currents. Marlin is a help, not a navigation instrument: it replaces neither
+official tide tables nor nautical charts.
 
 ### Ports
 
-| Ports | What is computed | Difference with official tables |
+Marlin predicts the tides of 82 ports: the 9 ports of the Belgian coast and the Scheldt, with
+a model fitted to the official Belgian tables, and 73 big ports of Western Europe, from
+Dunkerque to Trieste and from Newlyn to Cuxhaven. **Tide port** lists them by region, in this
+order (names as on the Flipper, without accents):
+
+| Region | Ports | Datum |
 | --- | --- | --- |
-| Nieuwpoort, Oostende, Zeebrugge | Times and heights, full curve (49 harmonic constituents) | ≈ 4 min and 4-5 cm standard deviation; worst case 18 min and 13 cm (January and June 2025) |
+| Belgium | Nieuwpoort, Oostende, Blankenberge, Zeebrugge | LAT (or TAW) |
+| Scheldt | Vlissingen, Prosperpolder, Antwerpen, Terneuzen, Hansweert | LAT (or TAW) |
+| Hauts-de-France | Dunkerque, Calais, Boulogne | CD |
+| Normandy | Dieppe, Le Havre, Ouistreham, Cherbourg | CD |
+| Brittany | Saint-Malo, Roscoff, Brest, Concarneau, Port-Tudy, Le Crouesty | CD |
+| Bay of Biscay | Saint-Nazaire, Les Sables, La Rochelle, Arcachon, Boucau-Bayonne, Socoa | CD |
+| North Spain | Bilbao, Santander, Gijon, A Coruna, Vigo | LAT |
+| Portugal | Leixoes, Cascais, Lagos | LAT |
+| Gulf of Cadiz | Huelva, Cadiz, Tarifa, Algeciras, Ceuta | LAT |
+| Spain (Med) | Malaga, Almeria, Cartagena, Alicante, Valencia, Barcelona, Palma | LAT |
+| France (Med) | Port-Vendres, Sete, Marseille, Toulon, Nice, Ajaccio | CD |
+| Italy | Genova, Livorno, Civitavecchia, Napoli, Palermo, Cagliari, Venezia, Trieste | LAT |
+| UK South | Dover, Newhaven, Portsmouth, Weymouth, Plymouth, Newlyn, St Helier | CD (St Helier: LAT) |
+| UK East | Sheerness, Harwich, Lowestoft, Immingham, North Shields | CD (North Shields: LAT) |
+| UK West | Avonmouth, Milford Haven, Holyhead, Liverpool | CD |
+| North Sea | Hoek v Holland, IJmuiden, Den Helder, Cuxhaven | LAT |
+| My tables | Your own tables, see [Your own tide tables](#your-own-tide-tables) | Named in the file |
+
+Tide times are the port's local time, summer time included, as in its official tables: UK
+time for the UK and Portugal, Central European time everywhere else. The Moon and Sun screens
+still use the Home zone. The datums are explained under [Screens](#screens).
+
+| Ports | What is computed | Accuracy |
+| --- | --- | --- |
+| Nieuwpoort, Oostende, Zeebrugge | Times and heights, full curve (49 harmonic constituents) | ≈ 4 min and 4-5 cm standard deviation against the official tables; worst case 18 min and 13 cm (January and June 2025) |
 | Blankenberge | Same, interpolated between Oostende and Zeebrugge | not compared |
 | Vlissingen, Prosperpolder, Antwerpen | Times and heights derived from Zeebrugge (secondary ports), half-sine curve | ≈ 5-7 min and 5 cm standard deviation; worst case 28 min and 13 cm (January 2025, the month used for fitting) |
-| Terneuzen, Hansweert, Dunkerque, Gravelines, Calais, Boulogne | **High water time only**, from the official mean difference with Antwerpen or Oostende | approximate: the real difference varies by a few tens of minutes |
+| Terneuzen, Hansweert | **High water time only**, from the official mean difference with Antwerpen | approximate: the real difference varies by a few tens of minutes |
+| Channel, Atlantic and North Sea: from Hauts-de-France to the Gulf of Cadiz, the three UK regions, North Sea | Times and heights, full curve (harmonic prediction, see [Method](#method)) | Against the official predictions of the UK Hydrographic Office for 17 UK ports: median time error 2 to 10 min, height bias within about 11 cm. Against measured high and low waters in France and Spain (September to November 2026, weather surge included): median 4 to 13 min and 5 to 15 cm. Where high water lasts (Le Havre, Ouistreham, Portsmouth, Weymouth), its time is less sharp: up to 30 to 60 min |
+| Mediterranean: Spain (Med), France (Med), Italy | Same | The tide is only 10 to 40 cm, and wind and air pressure often move the sea more: times are only good to about half an hour |
+| My tables | The tides of the file, half-sine curve between them | as good as your table |
 
 For the secondary ports, the fit relies on January 2025 only; a three-day check in June at
-Antwerpen gives up to 17 minutes and 15 cm of difference. For the last row there is no
-height, no curve and no depth calculation: I found no freely usable tidal constants for
-inland Zeeland and the French coast.
+Antwerpen gives up to 17 minutes and 15 cm of difference. For Terneuzen and Hansweert there is
+no height, no curve and no depth calculation: I found no freely usable tidal constants for
+inland Zeeland.
+
+**Double high waters.** In the Channel the high water often lasts, or comes twice (the tidal
+stand of Le Havre, Portsmouth…). Marlin shows it as one high water, at the higher top: two
+high waters less than 4 hours apart, with a dip between them of less than 20% of the range,
+are merged. Double low waters follow the same rule. The curve still shows both tops.
+
+Southampton is not in the list: its only usable record is old (1935-1990), and its double
+high water came out about an hour off the official times.
 
 ### Screens
 
-- **Tide table**: the day's high and low waters, local time, and the current level with the
-  tide's direction. **Left / Right**: port. **Up / Down**: day. **OK**: today.
+- **Tide table**: the day's high and low waters, in the port's local time, and the current
+  level with the tide's direction. **Left / Right**: port (all the ports, in region order).
+  **Up / Down**: day. **OK**: today.
+- **Tide port**: picks the port, region by region. The list of regions gives the number of
+  ports of each. **Up / Down**: move. **Right** or **OK**: open a region. **Left**: back to
+  the regions. **OK** on a port: pick it and open its Tide table. A dot marks the port in use
+  and its region.
 - **Tide curve**: the 24-hour curve. **Left / Right** moves the cursor in 10-minute steps
   to read the height at a given time (it moves to the next day at the end of the curve).
   **Up / Down**: port. **OK**: back to now.
@@ -463,9 +512,77 @@ inland Zeeland and the French coast.
 - **Moon phase** and **Sun & golden hour**: the same screens as in Chronoflip.
 - **Navigation**: the tools of the [Navigation](#navigation) section below.
 
-In the tide screens, **long OK** switches the reference level: **LAT** (nautical chart
-datum, the default; renamed ALAT in 2026) or **TAW** (as in the public tide tables). The
-depth calculation always works relative to chart datum.
+In the tide screens, **long OK** switches the reference level of the heights:
+
+- Belgium and the Scheldt: **LAT** (nautical chart datum, the default; renamed ALAT in 2026)
+  or **TAW** (as in the public tide tables).
+- The other ports: their chart datum (the default) or **MSL** (mean sea level). **CD** is the
+  chart datum of the official tables (zero hydrographique in France, Admiralty chart datum in
+  the UK), for the French and British ports that have recent observations. **LAT** is the
+  lowest astronomical tide computed by Marlin over 2020-2038; it stands in for the chart
+  datum in Spain, Portugal, Italy, the Netherlands, Germany, at St Helier and North Shields.
+  It is close to the chart datum, but check the datum of your chart.
+- Your tables: the heights of the file, above the datum it names.
+
+The depth calculation always works relative to chart datum (for your tables, the file's
+datum).
+
+### Your own tide tables
+
+Marlin can also show tide tables that you copy to the SD card: the official tables of a port
+it does not know, or of a port whose official figures you want to follow exactly. Each CSV
+file in `apps_data/flipverse/tides/` becomes a port of the region **My tables** (up to 12
+files, read when Marlin starts, sorted by name). The SD card pack puts a `README.txt` there
+that explains the format. A table looks like this:
+
+```text
+# name: Saint-Malo
+# zone: BRU
+# times: local
+# datum: ZH
+2027-01-05,03:12,HW,10.85
+2027-01-05,09:40,LW,2.10
+```
+
+- The header lines are optional. `name`: the name shown (15 characters at most; default: the
+  file name). `zone`: the port's time zone: `BRU` (Central European time), `LON` (UK time),
+  `UTC`, another Flipverse city code, or a name such as `Europe/Paris` (default: the Home
+  zone). `times`: `local` (default) or `UTC`. `datum`: the name of the datum shown with the
+  heights, 5 characters at most (default: `CD`).
+- Then one tide per line: date, time, `HW` or `LW`, height in meters (optional). Also
+  accepted: semicolons (then decimal commas, `10,85`), tabs or spaces between the fields;
+  dates written `05/01/2027`; `High`/`Low`, `PM`/`BM`, `Pleamar`/`Bajamar`, `HW`/`NW`.
+  Without a type, the higher tides are the high waters. A table with times only works too,
+  without heights.
+- The Tide table shows "From your table"; a day missing from the file shows "No tide this
+  day in your table". The curve is drawn in half-sines between the tides of the file.
+- Marlin keeps the chosen port by its number in `marine.bin`: adding or removing table files
+  can shift it to another port.
+
+In the [emulator](#emulator), the SD card already holds `Example.csv`, a Saint-Malo
+prediction by Marlin (December 2026 to January 2028) named "Example", to show **My tables**.
+
+**On a computer**, `tools/tides.py` makes these files. It needs only the Python standard
+library; zone names such as `Europe/Paris` need Python 3.9 or later, and on Windows
+`pip install tzdata`.
+
+```sh
+python3 tools/tides.py convert table.xlsx -o Saint-Malo.csv --tz Europe/Paris
+python3 tools/tides.py export Brest --from 2027-01-01 --days 365 -o brest-2027.xlsx
+python3 tools/tides.py ports
+```
+
+- `convert` turns official tables saved as CSV or Excel `.xlsx` into the Flipper's CSV: one
+  tide per row or one day per row, column titles such as PM/BM or High/Low, decimal commas,
+  day-first dates, month names in several languages. Options: `--name`, `--zone` (the port's
+  zone on the Flipper, `BRU` by default), `--tz` (the zone of the times in the table: `local`,
+  `UTC`, `+01:00` or a name such as `Europe/Paris`), `--datum`, `--feet`, `--sheet`.
+- `export` writes Marlin's predictions for one of its European ports, as CSV (the Flipper's
+  format) or XLSX. Options: `--from YYYY-MM-DD`, `--days`, `--datum CD` or `MSL`, `--utc`,
+  `-o file`.
+- `ports` lists the European ports.
+
+Copy the CSV to `apps_data/flipverse/tides/` on the SD card and restart Marlin.
 
 ### Method
 
@@ -475,8 +592,35 @@ het Leefmilieu 1/99, analyses 1978-1996), then fitted to the official tables of 
 June 2025: adjusted mean level, annual constituent halved, two small constituents flipped,
 one very uncertain constituent dropped. Vlissingen, Prosperpolder, Antwerpen: for high and
 low water, time and height offsets computed from the Zeebrugge tide (linear relations
-fitted on the 2025 Getijtafels). The other ports: mean high water differences published in
-the Getijtafels of the Vlaamse Hydrografie.
+fitted on the 2025 Getijtafels). Terneuzen and Hansweert: mean high water differences
+published in the Getijtafels of the Vlaamse Hydrografie.
+
+The European ports use a generic harmonic prediction (Doodson numbers and nodal
+corrections), the same in the C code and in `tools/tide_model.py`:
+
+- **Constants**: TICON-3 (Hart-Davis, Dettmering, Seitz 2022, DGFI-TUM, CC BY 4.0,
+  doi:10.1594/PANGAEA.951610), 39 constituents analysed from the GESLA-3 tide gauge records
+  (M1 is left out). Each port takes the TICON-3 gauge within 2.5 km that best matches recent
+  observations (without them, the longest coastal record). Two conventions of TICON-3 were
+  checked against NOAA's published constants at the same US gauges (SA counted from the solar
+  perigee, S1 = T); the astronomical arguments agree with pyTMD within 0.1°.
+- **Shallow-water constituents**: ten constituents missing from TICON-3 (MO3, 2SM2, MSN2,
+  3MS4, 2MN6, 2MS6, MSN6, 2SM6, 3MS8, 2MS8), which shape the double high waters of the
+  Channel, are fitted on three months of observations (1 September to 30 November 2026) of
+  the IOC Sea Level Station Monitoring Facility (VLIZ / UNESCO-IOC, doi:10.14284/482), once
+  the weather surge is removed. They are kept only where they improve the prediction of
+  November when fitted on September and October: 22 ports, mostly in the Channel and the UK.
+- **Chart datum**: the IOC observations of the French and British gauges are heights above
+  the chart datum of the official tables. The mean level above it is the median of
+  observation minus prediction over September to November 2026, less 0.09 m: the autumn
+  excess measured on 13 UK ports against the Admiralty values. After that correction the
+  datum agrees with the official one within about 5 cm. Elsewhere, the datum is the lowest
+  astronomical tide (LAT): the lowest level predicted over 2020-2038, a full nodal cycle.
+
+The UK Hydrographic Office's EasyTide predictions were only used to check the results, not
+as data. The constants of `src/tide_ports.inc` and `data/tide_ports.json` are adapted from
+TICON-3 under the CC BY 4.0 license (rounded, with the shallow-water constituents, mean level
+and datum added); `tools/gen_tides.py` makes them (see [Code layout](#code-layout)).
 
 ### Navigation
 
@@ -1045,13 +1189,16 @@ flipverse/
 ├── README.md               this file (English); README.fr.md in French
 ├── src/                    the apps' C code (see the table below)
 ├── icons/                  10 × 10 app icons (icon_<appid>.png)
-├── data/                   files for the SD card: tle.txt, tle_ham.txt, example terminal.txt
+├── data/                   files for the SD card: tle.txt, tle_ham.txt, example terminal.txt,
+│                           tides/ (README.txt and Example.csv for Marlin); tide_ports.json
+│                           (constants of Marlin's European ports)
 ├── docs/                   app briefs and screenshots
 ├── emulator/               emulator: Flipper runtime, simulated hardware, flipemu.py, page,
 │                           examples, tests
 ├── tools/                  update_tle.py (TLE), gen_stars.py (star catalog), gen_moon.py
 │                           (Moon series), gen_elements.py (elements), gen_motors.py (rocket
-│                           motors), version.py (versions)
+│                           motors), gen_tides.py and tide_model.py (tide constants and
+│                           prediction), tides.py (tide tables), version.py (versions)
 ├── .editorconfig           editor settings (UTF-8, LF, indentation)
 └── .github/                workflows (build, release, update-data), issue and PR templates,
                             Dependabot
@@ -1065,7 +1212,7 @@ comments are in French.
 | File | Purpose | Apps |
 | --- | --- | --- |
 | `app.h` | Single header: modes, per-screen state, menus, modules, prototypes | all |
-| `main.c` | Flipper glue: screen, timer, sound, LED, vibration, SD card, settings, old folder migration, data files (`hh_append_data_file`, `hh_read_data_lines`), Geiger click (`hh_click`) | all |
+| `main.c` | Flipper glue: screen, timer, sound, LED, vibration, SD card, settings, old folder migration, data files (`hh_append_data_file`, `hh_read_data_lines`, `hh_list_data_dir` to list a data sub-folder), Geiger click (`hh_click`) | all |
 | `core.c` | Menu engine and mode dispatch | all |
 | `help.c` | Help screens: wrapped, scrolling text opened from the menu (hold OK) | all |
 | `help_<appid>.c` | Help texts of Space Shuttle, Marlin and the ten apps from Squawk to Sonde Hunter (`help_none.c`: the apps without help yet) | each of these apps |
@@ -1094,9 +1241,10 @@ comments are in French.
 | `worldmap.c` | Land / sea masks for the map and the globe | Space Shuttle |
 | `tle_builtin.inc` | Built-in TLEs, generated by `tools/update_tle.py` | Space Shuttle |
 | `docking.c` | Docking game | Space Shuttle |
-| `marine.c` | Tides, depth, course and distance | Marlin |
+| `marine.c` | Tides: the Belgian model, the generic harmonic model of the European ports (same as `tools/tide_model.py`), the port picker, the SD card tide tables; depth, course and distance | Marlin |
 | `nav.c` | Course to steer, speed/time/distance, lights, anchoring, Beaufort | Marlin |
-| `tide_table.inc` | Harmonic tidal constants | Marlin |
+| `tide_table.inc` | Harmonic tidal constants of the Belgian ports | Marlin |
+| `tide_ports.inc` | Tide constants of the 73 European ports, generated by `tools/gen_tides.py` (adapted from TICON-3, `MIT AND CC-BY-4.0`) | Marlin |
 | `savers.c` | Retro screensavers (stars, code rain, pipes, maze, floppies) | Afterglow |
 | `demo.c` | Demoscene screensavers (logo, life, fire, tunnel, plasma, Lissajous) | Afterglow |
 | `ships.c` | Space screensavers (rocket, hyperspace, ship, docking) | Afterglow |
@@ -1157,6 +1305,12 @@ A few recipes:
   `pip install mendeleev`), then run it.
 - **Change the star catalog**: the `STARS` list in `tools/gen_stars.py`, then run it
   (needs PyEphem).
+- **Change Marlin's European ports**: the `PORTS` list in `tools/gen_tides.py` (region,
+  name, position of the tide gauge, IOC station code), then run it (needs
+  `pip install numpy`). It downloads TICON-3 from PANGAEA and the IOC observations into
+  `.cache/tides`, which git ignores, and writes `src/tide_ports.inc` and
+  `data/tide_ports.json`. `tools/tide_model.py` is the shared Python prediction, with the
+  same formulas as the C code.
 
 Firmware functions marked `-` in `api_symbols.csv` (such as `atof` or `abs`) are not
 available to apps: using them gives a "Missing Imports" error on launch, even if the build
@@ -1223,10 +1377,11 @@ interrupt.
 `-Werror`), runs every `emulator/tests/*_test.py` (the maths of the apps against references:
 PyEphem for Sextant, Space Shuttle and Uplink with `pip install ephem`, the ICAO table for
 Squawk, published molar masses, certified motor impulses, every Slingshot level solved, the
-BMP280 datasheet, the ShakeMap scale, RS41 frames), runs each app natively with
-AddressSanitizer and UBSan under random key presses, unplugging the simulated hardware
-halfway, and checks that WebAssembly and native draw identical frames.
-`python3 emulator/screens.py` then regenerates the screenshots in `docs/screens/`.
+BMP280 datasheet, the ShakeMap scale, RS41 frames, Marlin's tides against
+`tools/tide_model.py`), runs each app natively with AddressSanitizer and UBSan under random
+key presses, unplugging the simulated hardware halfway, and checks that WebAssembly and
+native draw identical frames. `python3 emulator/screens.py` then regenerates the screenshots
+in `docs/screens/`.
 
 Everything else (supported API, limits, architecture, runtime.js API) is in
 [emulator/README.md](emulator/README.md) ([en français](emulator/README.fr.md)).
@@ -1294,7 +1449,8 @@ the other value.
 
 Flipverse is free software, under the [MIT license](LICENSE): you can use, modify and
 redistribute it, including in a commercial project, as long as you keep the copyright
-notice. Each source file carries its license identifier (`SPDX-License-Identifier: MIT`).
+notice. Each source file carries its license identifier (`SPDX-License-Identifier: MIT`;
+`MIT AND CC-BY-4.0` for `src/tide_ports.inc`, whose tide constants are adapted from TICON-3).
 
 - **Author**: dafreshtouch, rights holder.
 - **Written with Claude** (Anthropic), under the author's direction: code, tools and
@@ -1302,7 +1458,10 @@ notice. Each source file carries its license identifier (`SPDX-License-Identifie
 - **Work by other authors**: u8g2 (BSD 2-clause) and the Flipper's five fonts in the
   emulator, the land / sea mask from global-land-mask (MIT), and the sources of the
   calculations and data (SGP4, tides, planets, radio schedules, star catalog, meteor
-  showers). Licenses and notices in
+  showers). The tide constants of Marlin's European ports come from TICON-3 (Hart-Davis,
+  Dettmering, Seitz 2022, DGFI-TUM, CC BY 4.0, doi:10.1594/PANGAEA.951610), with
+  observations of the IOC Sea Level Station Monitoring Facility (VLIZ / UNESCO-IOC,
+  doi:10.14284/482). Licenses and notices in
   [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) (in French).
 - **Contributing**: [CONTRIBUTING.md](CONTRIBUTING.md) (in French).
 

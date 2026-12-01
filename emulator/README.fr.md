@@ -84,7 +84,10 @@ aussi avec ufbt :
 - **Journal** : `FURI_LOG_*`, `printf`, et chaque appel que l'émulateur ne fait pas.
 - **Carte SD** : partagée par toutes les apps et gardée dans le navigateur ; les fichiers se
   lisent, se modifient, s'ajoutent et se suppriment. `/data` et `/assets` sont les dossiers
-  de l'app, comme sur le Flipper.
+  de l'app, comme sur le Flipper. Sur la page Flipverse, elle démarre avec les fichiers du
+  dossier `data/` du dépôt : `tle.txt` et `tle_ham.txt` dans `apps_data/flipverse/`, et
+  `apps_data/flipverse/tides/` avec le `README.txt` de Marlin et une table de marée
+  `Example.csv`.
 - **Horloge** : l'heure locale de l'ordinateur, ou une heure choisie qui avance de × 1 à × 3600.
 - **Exécution** : son (une onde carrée, comme le buzzer), pause, pas de 50 ms, relance,
   captures.
@@ -217,6 +220,9 @@ python3 emulator/screens.py          # docs/screens/*.png depuis le natif (Pillo
      sur du bruit et sur un séisme synthétique ;
    - `rs41_test.py` : le décodeur RS41 de Sonde Hunter sur des trames encodées d'après le
      format publié, avec gigue, bruit et erreurs de bits, et l'encodeur de l'émulateur ;
+   - `tide_test.py` : les marées de Marlin dans les 73 ports européens face à
+     `tools/tide_model.py`, les tables de marée de la carte SD sous leurs différentes formes,
+     et une table exportée en XLSX par `tools/tides.py` puis reconvertie ;
 3. un **test de fumée** de chaque app : 800 appuis au hasard en natif, trois graines, avec
    AddressSanitizer et UBSan, le matériel simulé débranché puis rebranché en cours de route ;
 4. une **comparaison** : le même script de touches en WebAssembly (Node,

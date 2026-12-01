@@ -12,6 +12,7 @@ mentions que leurs licences demandent.
 | Polices ProFont 11 et 22 | idem | Carl Osterwald, Stephen C. Gilardi, Andrew Welch | MIT |
 | Police 5x7 (X11 misc-fixed) | idem | projet X11 | Domaine public |
 | Masque terre / mer | `src/worldmap.c` | Todd Karin (global-land-mask), d'après les données GLOBE de la NOAA | MIT |
+| Constantes de marée des ports européens (adaptées) | `src/tide_ports.inc`, `data/tide_ports.json`, `data/tides/Example.csv` | Michael G. Hart-Davis, Denise Dettmering, Florian Seitz (DGFI-TUM), TICON-3 | CC BY 4.0 |
 
 Les cinq polices sont celles du firmware du Flipper Zero. Les `.fap` ne les contiennent pas
 (le firmware les fournit) ; seul l'émulateur les embarque, dans ses sources et dans la page
@@ -109,6 +110,30 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## TICON-3
+
+Les constantes harmoniques des 73 ports européens de Marlin sont adaptées de :
+
+> Hart-Davis, M. G., Dettmering, D., Seitz, F. (2022). *TICON-3: Tidal Constants based on
+> GESLA-3 sea-level records from globally distributed tide gauges including gauge type
+> information (data)*. PANGAEA, [doi:10.1594/PANGAEA.951610](https://doi.org/10.1594/PANGAEA.951610).
+> Licence [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
+
+Modifications apportées par `tools/gen_tides.py` : choix d'un marégraphe par port,
+composante M1 écartée, amplitudes arrondies au millimètre et phases au centième de degré,
+composantes de moins de 3 mm écartées, ajout de dix ondes d'eau peu profonde ajustées sur
+des observations (voir ci-dessous), calcul du niveau moyen au-dessus du zéro des cartes et de
+la plus basse mer astronomique. Les fichiers adaptés (`src/tide_ports.inc`,
+`data/tide_ports.json`, et `data/tides/Example.csv` qui en est une prédiction) restent sous
+CC BY 4.0, avec le code de Flipverse sous MIT (identifiant SPDX `MIT AND CC-BY-4.0`).
+
+Les ondes d'eau peu profonde et le zéro des cartes des ports français et britanniques
+viennent des observations de septembre à novembre 2026 du *Sea Level Station Monitoring
+Facility* : Flanders Marine Institute (VLIZ), Commission océanographique
+intergouvernementale (COI / UNESCO), [doi:10.14284/482](https://doi.org/10.14284/482). Les
+observations elles-mêmes ne sont pas dans le dépôt, seulement les constantes qui en sont
+tirées.
+
 ## Sources des calculs et des données
 
 Ces travaux ont servi de référence. Leurs méthodes et leurs valeurs publiées sont
@@ -121,6 +146,7 @@ réimplémentées dans le code de Flipverse, qui ne contient pas leur code.
 | Heure de Mars | M. Allison et M. McEwen (2000), algorithme de Mars24 (NASA GISS) |
 | Voyager | Distances publiées par la NASA (JPL) |
 | Marées | Constantes harmoniques de *Harmonic tidal predictions*, Infrastructuur in het Leefmilieu 1/99 (VLIZ 220039) ; calage sur les Getijtafels 2025 de la Vlaamse Hydrografie |
+| Marées des ports européens | Constantes de TICON-3 (voir plus haut) ; arguments astronomiques et corrections nodales de P. Schureman, *Manual of Harmonic Analysis and Prediction of Tides* (1958) et D. Pugh, *Sea-Level Science* (2014). Vérifications seulement, rien d'embarqué : constantes publiées de la NOAA (conventions SA et S1), [pyTMD](https://github.com/tsutterley/pyTMD) (arguments astronomiques), prédictions officielles de l'UK Hydrographic Office (EasyTide) pour 17 ports britanniques |
 | Stations radio | Horaires de la lettre *Numbers & Oddities* n° 349 (octobre 2026), d'après les relevés de [Priyom](https://priyom.org) |
 | Étoiles (Sextant) | Coordonnées J2000 et magnitudes du catalogue d'étoiles de [PyEphem](https://rhodesmill.org/pyephem/) (d'après Hipparcos et le Yale Bright Star Catalog), extraites par `tools/gen_stars.py` ; PyEphem sert aussi à vérifier les calculs, il n'est pas embarqué |
 | Ciel et Soleil (Sextant) | J. Meeus, *Astronomical Algorithms* (précession, temps sidéral, Soleil, Lune) ; réfraction de G. G. Bennett (1982) |
