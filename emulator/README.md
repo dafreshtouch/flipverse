@@ -73,7 +73,7 @@ ufbt as well:
 | --- | --- |
 | [hello_flipper](examples/hello_flipper/) | The classic loop: view port, message queue fed by the input callback and a timer, mutex, notifications, a file in the app's data folder, an icon from `fap_icon_assets` |
 | [widgets_tour](examples/widgets_tour/) | A bigger app: ViewDispatcher and SceneManager, Submenu, VariableItemList (with a locked row), TextInput, Popup with a timeout, DialogEx, TextBox, Widget, a custom View with an animated icon, the file browser and a message box |
-| [hardware_tour](examples/hardware_tour/) | The GPIO header: an I2C scanner (pins 15 and 16) that names the sensors it knows from their identity register, the 5 V output of pin 1 switched through the power service, and a pulse counter on A7 (pin 2) with an interrupt callback that only counts. Back switches the 5 V off and removes the callback |
+| [hardware_tour](examples/hardware_tour/) | The GPIO header: an I2C scanner (pins 15 and 16) that names the sensors it knows from their identity register, the 5 V output of pin 1 switched through the power service, and a pulse counter on A7 (pin 2) with an interrupt callback that only counts, after pausing the firmware's Expansion service that shares its interrupt line. Back switches the 5 V off, removes the callback and turns the Expansion service back on |
 
 ### In the page
 
@@ -102,7 +102,7 @@ ufbt as well:
 | --- | --- |
 | furi | threads (`furi_thread_*`, flags, join), message queues, stream buffers (`FuriStreamBuffer`), mutexes (recursive too), semaphores, event flags, timers (one timer thread, as FreeRTOS), records, pubsub, `FuriString`, logs, `furi_delay_*`, `furi_get_tick` |
 | HAL | RTC and `DateTime`, random numbers, speaker, vibration motor, LEDs and backlight, battery and version information |
-| Hardware | the GPIO header (`furi_hal_gpio.h`, the `gpio_ext_*` pins of `furi_hal_resources.h`): pin modes, reads, writes and interrupt callbacks; the external I2C bus (`furi_hal_i2c.h`): acquire and release checked, 7-bit addresses shifted left by one, with a hint in the log when an address is not shifted; the 5 V output (OTG) from `furi_hal_power` or the power service (`power/power_service/power.h`); the Sub-GHz receiver (`furi_hal_subghz.h`, reception only): frequency, presets (`lib/subghz/devices/cc1101_configs.h`), RSSI and asynchronous capture. The devices on them are [simulated](#simulated-hardware) |
+| Hardware | the GPIO header (`furi_hal_gpio.h`, the `gpio_ext_*` pins of `furi_hal_resources.h`): pin modes, reads, writes and interrupt callbacks; the external I2C bus (`furi_hal_i2c.h`): acquire and release checked, 7-bit addresses shifted left by one, with a hint in the log when an address is not shifted; the 5 V output (OTG) from `furi_hal_power` or the power service (`power/power_service/power.h`); the Expansion service (`expansion/expansion.h`), which holds interrupt line 7 until `expansion_disable()`; the Sub-GHz receiver (`furi_hal_subghz.h`, reception only): frequency, presets (`lib/subghz/devices/cc1101_configs.h`), RSSI and asynchronous capture. The devices on them are [simulated](#simulated-hardware) |
 | GUI | `Gui` layers (Desktop, Window under the status bar, Fullscreen), view ports, canvas (fonts, alignment, frames, discs, triangles, XBM, icons, rotations, bitmap mode), `elements_*`, direct draw |
 | Views | `View` with models (`with_view_model`), `ViewDispatcher` (custom, navigation and tick events), `ViewHolder`, `SceneManager` |
 | Modules | Submenu, VariableItemList, TextInput (the firmware's keyboard), ByteInput (simplified), Popup, DialogEx, TextBox, Widget, Loading, EmptyScreen |
@@ -135,7 +135,13 @@ Differences worth knowing:
   (a stream buffer send does not wait). So do an I2C transfer without
   `furi_hal_i2c_acquire`, a bus acquired twice and the release of a bus not acquired.
   Hardware left on when the app exits (bus still acquired, interrupt callback still set, 5 V
-  output on, Sub-GHz reception running) is reported in the log.
+  output on, Sub-GHz reception running, Expansion service still disabled) is reported in the
+  log.
+- Interrupt lines are shared as on the STM32: one EXTI line per pin number, and the firmware
+  holds line 3 (OK button), line 6 (Down button) and line 7 (the Expansion service listening
+  on the UART RX, pin 14). `furi_hal_gpio_add_int_callback` on a line in use crashes the app
+  with the reason, as a real Flipper does: an interrupt on A7 needs `expansion_disable()`
+  first (`expansion/expansion.h`, record `RECORD_EXPANSION`) and `expansion_enable()` after.
 - Not there: vertical screen orientation, status bar icons, LED blinking (the colour stays
   on), backlight timeout.
 

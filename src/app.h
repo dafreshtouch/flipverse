@@ -1501,6 +1501,8 @@ uint8_t hw_i2c_scan(uint8_t* found, uint8_t max);
 bool hw_otg_on(void); // allume le 5 V (broche 1) s'il est eteint ; retient qu'on l'a allume
 void hw_otg_off(void); // l'eteint seulement si on l'a allume
 bool hw_otg_is_on(void);
+void hw_expansion_pause(void); // coupe le service Expansion (ligne EXTI 7, partagee avec A7)
+void hw_expansion_resume(void); // le relance avec les reglages de l'utilisateur
 
 /* bmp280.c : capteur de pression BMP280 / BME280 */
 typedef struct {

@@ -245,4 +245,14 @@ FW Marine, en `fap_version` 0.8 ou 0.9).
   amateur de CelesTrak en secours) ; le workflow hebdomadaire les enregistre et publie
   `tle_ham.txt` dans la release `data`.
 
+### Corrigé
+
+- Becquerel faisait planter le Flipper dès l'ouverture de Counter, History, Dose ou Wiring
+  (`furi_check failed`) : A7 partage la ligne d'interruption 7 avec l'UART RX (broche 14)
+  qu'écoute le service Expansion du firmware, actif par défaut. Becquerel, comme l'exemple
+  Hardware Tour, met désormais ce service en pause pendant le comptage
+  (`hw_expansion_pause` / `hw_expansion_resume` dans `src/hw.c`) et le relance en quittant.
+  L'émulateur partage les lignes EXTI comme le STM32, réserve celles du firmware (boutons,
+  service Expansion) et reproduit ce plantage, pour que les tests l'attrapent.
+
 [Non publié]: https://github.com/dafreshtouch/flipverse/commits/dev

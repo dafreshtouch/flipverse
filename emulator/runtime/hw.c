@@ -19,6 +19,7 @@
 
 #include <lib/subghz/devices/cc1101_configs.h>
 #include <power/power_service/power.h>
+#include <expansion/expansion.h>
 
 #include "runtime.h"
 #include "sim.h"
@@ -223,6 +224,48 @@ typedef struct {
 
 static PinState pins[8];
 
+/* Lignes d'interruption (EXTI) : le STM32 n'en a qu'une par numero de broche (A7, B7, C7...
+ * partagent la ligne 7), et le firmware en tient deja plusieurs : les boutons OK (H3) et Down
+ * (C6), Up, Left, Right et Back (lignes 10 a 13), et le service Expansion qui ecoute l'UART
+ * (RX = B7, broche 14) tant qu'on ne l'a pas desactive. Une seconde inscription sur une ligne
+ * prise fait planter le Flipper (furi_check dans furi_hal_gpio_add_int_callback) : on fait de
+ * meme. */
+static const uint8_t pin_exti[8] = {0, 1, 3, 2, 3, 4, 6, 7}; // C0 C1 C3 B2 B3 A4 A6 A7
+
+struct Expansion {
+    bool disabled;
+};
+static Expansion expansion_record;
+
+void expansion_enable(Expansion* instance) {
+    furi_check(instance);
+    instance->disabled = false;
+}
+
+void expansion_disable(Expansion* instance) {
+    furi_check(instance);
+    instance->disabled = true;
+}
+
+bool expansion_is_connected(Expansion* instance) {
+    furi_check(instance);
+    return false;
+}
+
+// Qui tient la ligne EXTI `line` dans le firmware (NULL : libre)
+static const char* firmware_exti_owner(uint8_t line) {
+    switch(line) {
+    case 3:
+        return "the OK button (H3)";
+    case 6:
+        return "the Down button (C6)";
+    case 7:
+        return expansion_record.disabled ? NULL : "the Expansion service (USART RX, pin 14): call expansion_disable() first";
+    default:
+        return line >= 10 && line <= 13 ? "a button" : NULL;
+    }
+}
+
 static PinState* pin_of(const GpioPin* gpio) {
     if(!gpio || gpio->port != &gpio_port || gpio->pin >= COUNT_OF(pins)) return NULL;
     return &pins[gpio->pin];
@@ -247,6 +290,17 @@ void furi_hal_gpio_add_int_callback(const GpioPin* gpio, GpioExtiCallback cb, vo
     PinState* p = pin_of(gpio);
     if(!p) return;
     if(p->callback) furi_crash("furi_hal_gpio_add_int_callback: this pin already has a callback");
+    static char why[200];
+    uint8_t line = pin_exti[gpio->pin];
+    const char* owner = firmware_exti_owner(line);
+    for(size_t i = 0; i < COUNT_OF(pins) && !owner; i++) {
+        if(pins[i].callback && pin_exti[i] == line) owner = "another pin of the app";
+    }
+    if(owner) {
+        snprintf(why, sizeof(why), "furi_check failed: EXTI line %u is used by %s (this crashes a real Flipper)",
+                 (unsigned)line, owner);
+        furi_crash(why);
+    }
     p->callback = cb;
     p->context = ctx;
     p->enabled = true;
@@ -548,6 +602,7 @@ static void hw_thread_start(void) {
 
 void emu_hw_boot(void) {
     furi_record_create(RECORD_POWER, &power_record);
+    furi_record_create(RECORD_EXPANSION, &expansion_record);
     sim_on_change = hw_changed;
 }
 
@@ -572,4 +627,8 @@ void emu_hw_app_exited(void) {
         radio.callback = NULL;
     }
     radio.rx = false;
+    if(expansion_record.disabled) {
+        emu_logf(FuriLogLevelWarn, "the Expansion service is still disabled after the app exit (call expansion_enable())");
+        expansion_record.disabled = false;
+    }
 }

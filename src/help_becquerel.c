@@ -25,6 +25,8 @@ static const char guide[] =
     "# Starting\n"
     "Opening Counter, History or Dose switches the 5 V output on (pin 1) and starts "
     "counting; it goes on on every screen until you quit the app, which switches it off.\n"
+    "While counting, expansion module detection (Settings, Expansion Modules) is paused: "
+    "pin A7 shares its interrupt with the UART it listens on. It comes back when you quit.\n"
     "\n"
     "# Safety\n"
     "A hobby instrument for natural radioactivity, not a dosimeter: its reading depends on "
@@ -74,7 +76,12 @@ static const char wiring[] =
     "a divider in between, 10 kOhm from the output to A7 and 20 kOhm from A7 to GND. An "
     "open collector output can go straight to A7 (the Flipper pulls it up).\n"
     "\n"
-    "The pulses are low going: Becquerel counts falling edges.";
+    "The pulses are low going: Becquerel counts falling edges.\n"
+    "\n"
+    "# Expansion modules\n"
+    "A7 shares its interrupt line with the UART RX (pin 14), where the Flipper listens for "
+    "expansion modules. Becquerel pauses that listening while it counts, so a module on the "
+    "UART cannot be used at the same time.";
 
 const HelpTopic help_topics[] = {
     {HelpGuide, 0, "BECQUEREL GUIDE", guide},

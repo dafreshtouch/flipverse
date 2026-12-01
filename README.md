@@ -1037,7 +1037,11 @@ divider if the module's output is at 5 V**: the Flipper's pins are rated 3.3 V (
 entry, or open **Guide**.
 
 Opening Counter, History or Dose switches the 5 V output on and starts counting; it goes on
-on every screen until you quit the app, which switches it off.
+on every screen until you quit the app, which switches it off. While it counts, Becquerel also
+pauses the detection of expansion modules (Settings > Expansion Modules): A7 shares its
+interrupt line with the UART RX (pin 14) that this detection listens on, and two interrupts on
+one line crash the Flipper. Your setting comes back when you quit; a module on the UART cannot
+be used at the same time.
 
 - **Counter**: the counts per minute over the last minute (`est.` before the first full
   minute), the dose rate in µSv/h and its statistical uncertainty (about 1 / √N: 100 counts
@@ -1167,10 +1171,17 @@ Wiring, with the pin numbers printed on the Flipper:
   between the output and A7, 10 kΩ from the output to A7 and 20 kΩ from A7 to GND. An open
   collector output can go straight to A7 (the Flipper pulls it up). Becquerel counts the
   falling edges.
+- **Interrupts**: the STM32 has one interrupt line per pin number (A7, B7, C7... share line
+  7), and the firmware already holds some of them: line 3 (the OK button, so B3 and C3), line 6
+  (the Down button, so A6), and line 7 while Expansion Modules listens on the USART (so A7).
+  An app that puts an interrupt on a line in use crashes the Flipper (`furi_check failed`). For
+  A7, call `expansion_disable()` first and `expansion_enable()` when done, as Becquerel and the
+  Hardware Tour example do.
 - Thermal and Richter look for their sensor every second and show what they found on their
   Wiring screen, so a sensor can be plugged in with the app open. Becquerel switches the 5 V
   output (OTG) on when it starts counting. On exit, each app switches off what it switched on
-  (5 V output, pulse interrupt, radio) and leaves the bus free.
+  (5 V output, pulse interrupt, radio), turns expansion module detection back on and leaves
+  the bus free.
 - The [emulator](#emulator) simulates these devices, so the apps can be tried without them.
 
 ## Development

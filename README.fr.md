@@ -1075,7 +1075,11 @@ Chaque écran s'explique sur le Flipper : maintenir **OK** sur son entrée du me
 **Guide**.
 
 Ouvrir Counter, History ou Dose allume la sortie 5 V et lance le comptage ; il continue sur
-tous les écrans jusqu'à ce qu'on quitte l'app, ce qui l'éteint.
+tous les écrans jusqu'à ce qu'on quitte l'app, ce qui l'éteint. Pendant le comptage,
+Becquerel met aussi en pause la détection des modules d'extension (Settings > Expansion
+Modules) : A7 partage sa ligne d'interruption avec l'UART RX (broche 14) qu'écoute cette
+détection, et deux interruptions sur une même ligne font planter le Flipper. Ton réglage
+revient quand tu quittes ; un module branché sur l'UART ne peut pas servir en même temps.
 
 - **Counter** : les coups par minute sur la dernière minute (`est.` avant la première minute
   complète), le débit de dose en µSv/h et son incertitude statistique (environ 1 / √N :
@@ -1216,10 +1220,17 @@ Branchement, avec les numéros de broches imprimés sur le Flipper :
   leur sortie à 5 V : place un pont diviseur entre la sortie et A7, 10 kΩ de la sortie à A7 et
   20 kΩ de A7 à GND. Une sortie à collecteur ouvert peut aller directement sur A7 (le Flipper
   la tire vers le haut). Becquerel compte les fronts descendants.
+- **Interruptions** : le STM32 n'a qu'une ligne d'interruption par numéro de broche (A7, B7,
+  C7… partagent la ligne 7), et le firmware en tient déjà plusieurs : la ligne 3 (le bouton
+  OK, donc B3 et C3), la ligne 6 (le bouton Down, donc A6), et la ligne 7 tant que Expansion
+  Modules écoute l'USART (donc A7). Une app qui pose une interruption sur une ligne prise fait
+  planter le Flipper (`furi_check failed`). Pour A7, appelle `expansion_disable()` avant et
+  `expansion_enable()` après, comme Becquerel et l'exemple Hardware Tour.
 - Thermal et Richter cherchent leur capteur chaque seconde et montrent ce qu'ils ont trouvé
   sur leur écran Wiring : on peut brancher un capteur app ouverte. Becquerel allume la sortie
   5 V (OTG) quand il commence à compter. En quittant, chaque app éteint ce qu'elle a allumé
-  (sortie 5 V, interruption des impulsions, radio) et libère le bus.
+  (sortie 5 V, interruption des impulsions, radio), relance la détection des modules
+  d'extension et libère le bus.
 - L'[émulateur](#émulateur) simule ces appareils : les apps s'essaient sans eux.
 
 ## Développement

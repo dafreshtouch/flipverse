@@ -5,7 +5,10 @@
  * Acces au materiel branche sur le connecteur GPIO du Flipper :
  * - le bus I2C externe (broche 16 SCL = C0, broche 15 SDA = C1, 3,3 V sur la broche 9) ;
  *   le firmware attend les adresses 7 bits decalees d'un bit vers la gauche ;
- * - la sortie 5 V de la broche 1 (OTG), qu'on n'eteint que si c'est nous qui l'avons allumee.
+ * - la sortie 5 V de la broche 1 (OTG), qu'on n'eteint que si c'est nous qui l'avons allumee ;
+ * - la pause du service Expansion : il ecoute l'UART (RX = B7, broche 14) avec une interruption
+ *   sur la ligne EXTI 7, que A7 partage ; une seconde interruption sur cette ligne fait planter
+ *   le Flipper. On le coupe le temps de la mesure, et expansion_enable() remet les reglages.
  * Chaque fonction prend le bus et le rend : une app ne doit jamais le garder en quittant.
  *
  * SPDX-FileCopyrightText: 2026 dafreshtouch
@@ -14,6 +17,7 @@
 
 #include "app.h"
 #include <furi_hal.h>
+#include <expansion/expansion.h>
 
 #define I2C_TIMEOUT 10 // ms
 
@@ -63,4 +67,19 @@ void hw_otg_off(void) {
 
 bool hw_otg_is_on(void) {
     return furi_hal_power_is_otg_enabled();
+}
+
+static Expansion* expansion;
+
+void hw_expansion_pause(void) {
+    if(expansion) return;
+    expansion = furi_record_open(RECORD_EXPANSION);
+    expansion_disable(expansion);
+}
+
+void hw_expansion_resume(void) {
+    if(!expansion) return;
+    expansion_enable(expansion);
+    furi_record_close(RECORD_EXPANSION);
+    expansion = NULL;
 }

@@ -11,7 +11,10 @@
  * - Wiring : le branchement.
  * L'interruption ne fait que compter (rien d'autre n'est permis dans une interruption) ; le
  * reste est fait a chaque tick. Une ligne par minute dans geiger.csv sur la carte SD.
- * En quittant : l'interruption est retiree et le 5 V coupe, s'il a ete allume ici.
+ * A7 partage la ligne d'interruption 7 avec l'UART (broche 14) qu'ecoute le service Expansion
+ * du firmware : il est coupe pendant la mesure (sinon le Flipper plante), puis relance.
+ * En quittant : l'interruption est retiree, Expansion relance et le 5 V coupe, s'il a ete
+ * allume ici.
  *
  * SPDX-FileCopyrightText: 2026 dafreshtouch
  * SPDX-License-Identifier: MIT
@@ -86,6 +89,8 @@ static void session_start(void) {
     if(gh.started) return;
     gh.started = true;
     gh.powered = hw_otg_on();
+    // A7 partage la ligne d'interruption 7 avec l'UART qu'ecoute le service Expansion
+    hw_expansion_pause();
     // Sortie du module : niveau haut au repos, une impulsion basse par coup
     furi_hal_gpio_init(&gpio_ext_pa7, GpioModeInterruptFall, GpioPullUp, GpioSpeedVeryHigh);
     furi_hal_gpio_add_int_callback(&gpio_ext_pa7, pulse_isr, NULL);
@@ -95,6 +100,7 @@ static void session_stop(void) {
     if(!gh.started) return;
     furi_hal_gpio_remove_int_callback(&gpio_ext_pa7);
     furi_hal_gpio_init_simple(&gpio_ext_pa7, GpioModeAnalog);
+    hw_expansion_resume();
     hw_otg_off();
     gh.started = false;
 }

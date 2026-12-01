@@ -7,9 +7,12 @@
  * - 5 V: switches the 5 V output of pin 1 (OTG) through the power service;
  * - Pulses: counts falling edges on pin A7 (pin 2) with an interrupt callback, for a Geiger
  *   counter for instance. The callback only counts: an interrupt must never wait, lock or log.
+ *   A7 shares interrupt line 7 with the UART RX (pin 14), where the firmware's Expansion service
+ *   listens for modules: the app calls expansion_disable() first, or the Flipper crashes.
  *
  * Left/Right: screen. OK: scan again (I2C) or switch the 5 V output. Back: quit, which also
- * switches the 5 V off and removes the callback: both would outlive the app otherwise.
+ * switches the 5 V off, removes the callback and turns the Expansion service back on: all three
+ * would outlive the app otherwise.
  *
  * In the emulator, a BMP280 and an MPU6050 answer on the bus and a Geiger tube pulses A7 when
  * the 5 V is on: change them in the Sensors panel of the page, or with sim:KEY=VALUE steps.
@@ -23,6 +26,7 @@
 #include <gui/gui.h>
 #include <input/input.h>
 #include <power/power_service/power.h>
+#include <expansion/expansion.h>
 #include <stdio.h>
 
 typedef enum {
@@ -137,6 +141,10 @@ int32_t hardware_tour_app(void* p) {
     FuriMessageQueue* queue = furi_message_queue_alloc(8, sizeof(InputEvent));
 
     i2c_scan(state);
+    // A7 partage la ligne d'interruption 7 avec l'UART (broche 14) qu'ecoute le service
+    // Expansion du firmware : il faut le couper avant, sinon le Flipper plante
+    Expansion* expansion = furi_record_open(RECORD_EXPANSION);
+    expansion_disable(expansion);
     // A7 en entree avec tirage vers le haut : la sortie du compteur tire vers le bas a chaque coup
     furi_hal_gpio_init(&gpio_ext_pa7, GpioModeInterruptFall, GpioPullUp, GpioSpeedVeryHigh);
     furi_hal_gpio_add_int_callback(&gpio_ext_pa7, pulse_isr, state);
@@ -177,9 +185,11 @@ int32_t hardware_tour_app(void* p) {
         view_port_update(view_port);
     }
 
-    // Tout ce qui survivrait a l'app : l'interruption et le 5 V
+    // Tout ce qui survivrait a l'app : l'interruption, le service Expansion coupe et le 5 V
     furi_hal_gpio_remove_int_callback(&gpio_ext_pa7);
     furi_hal_gpio_init_simple(&gpio_ext_pa7, GpioModeAnalog);
+    expansion_enable(expansion);
+    furi_record_close(RECORD_EXPANSION);
     if(state->otg_mine) power_enable_otg(state->power, false);
 
     gui_remove_view_port(gui, view_port);
