@@ -1,4 +1,5 @@
-# Keeps the GitHub Actions used by the workflows up to date (one pull request per update, to dev)
+# Keeps the GitHub Actions used by the workflows up to date. All updates of a month come in a
+# single pull request to dev, so that they don't conflict with each other.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -8,3 +9,6 @@ updates:
       interval: monthly
     commit-message:
       prefix: ci
+    groups:
+      github-actions:
+        patterns: ["*"]
