@@ -167,17 +167,18 @@ void becquerel_exit(App* app) {
 /* ---------- Ecrans ---------- */
 
 static void fmt_usv(char* out, size_t size, float usv) {
+    char num[12];
     if(usv >= 1000.0f) {
-        tools_fixed(out, size, usv / 1000.0f, 2);
-        strncat(out, " mSv", size - strlen(out) - 1);
+        tools_fixed(num, sizeof(num), usv / 1000.0f, 2);
+        snprintf(out, size, "%s mSv", num);
     } else {
-        tools_fixed(out, size, usv, usv >= 10.0f ? 1 : usv >= 1.0f ? 2 : 3);
-        strncat(out, " uSv", size - strlen(out) - 1);
+        tools_fixed(num, sizeof(num), usv, usv >= 10.0f ? 1 : usv >= 1.0f ? 2 : 3);
+        snprintf(out, size, "%s uSv", num);
     }
 }
 
 static void draw_counter(Canvas* canvas, App* app) {
-    char buf[40], a[16];
+    char buf[40], a[24];
     uint32_t counts;
     float cpm = cpm_now(&counts);
     float usv = cpm / cpm_per_usv(app);
@@ -257,7 +258,7 @@ static void draw_history(Canvas* canvas, App* app) {
 }
 
 static void draw_dose(Canvas* canvas, App* app) {
-    char buf[40], a[16];
+    char buf[48], a[24];
     float dose = gh.total / cpm_per_usv(app) / 60.0f; // uSv
     tools_header(canvas, app, "DOSE", "since start");
     canvas_set_font(canvas, FontPrimary);

@@ -193,6 +193,11 @@ typedef enum {
     ModeGeigerDose,
     ModeGeigerTube,
     ModeGeigerWiring,
+    // Uplink : satellites radioamateurs (uplink.c)
+    ModeUplinkSats,
+    ModeUplinkLive,
+    ModeUplinkPasses,
+    ModeUplinkFreqs,
     // Aide (help.c)
     ModeHelp,
 } Mode;
@@ -972,6 +977,11 @@ typedef struct {
 } ThermalPrefs;
 
 typedef struct {
+    uint8_t sel; // entree choisie dans la table des frequences
+    uint8_t exact; // 1 : frequences au hertz, 0 : canal FM le plus proche (pas de 5 kHz)
+} UplinkPrefs;
+
+typedef struct {
     uint8_t tube; // index dans la liste des tubes
     uint16_t custom_cpm; // tube "Custom" : coups par minute pour 1 uSv/h
     uint16_t alarm100; // alarme au-dessus de (centiemes de uSv/h)
@@ -1092,6 +1102,7 @@ typedef struct App {
         ThermalPrefs thermal;
         RichterPrefs richter;
         GeigerPrefs geiger;
+        UplinkPrefs uplink;
     } cfg;
 } App;
 
@@ -1555,6 +1566,13 @@ void thermal_draw(Canvas* canvas, App* app);
 void thermal_input(App* app, InputKey key, InputType type);
 void thermal_background(App* app);
 void thermal_exit(App* app);
+
+void uplink_prefs_init(App* app);
+void uplink_enter(App* app);
+void uplink_tick(App* app);
+void uplink_draw(Canvas* canvas, App* app);
+void uplink_input(App* app, InputKey key, InputType type);
+void uplink_background(App* app);
 
 void becquerel_prefs_init(App* app);
 void becquerel_enter(App* app);

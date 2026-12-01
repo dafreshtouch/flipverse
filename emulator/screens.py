@@ -143,6 +143,12 @@ APPS = {
         ("Tube & alarm", ["down", "down", "down", "ok"]),
         ("Wiring", ["down", "down", "down", "down", "ok", "wait:20"]),
     ]),
+    "uplink": ("Uplink", "amateur radio satellites", [
+        ("Next passes", ["ok", "wait:200"]),
+        ("SO-50 rising: Doppler", ["ok", "down", "down", "ok", "wait:7900"]),
+        ("Pass track", ["down", "down", "ok", "left", "left", "left", "left", "left", "left", "wait:400"]),
+        ("Frequencies", ["down", "down", "down", "ok"]),
+    ]),
     "ohm_sweet_ohm": ("Ohm Sweet Ohm", "electronics", [
         ("Menu", []),
         ("Resistor colors", ["ok"]),
@@ -170,10 +176,9 @@ def shoot(appid, keys, tmp, name):
     if not binary.exists():
         sys.exit(f"{binary} missing: run python3 emulator/build.py --native first")
     sd = tmp / f"sd-{appid}"
-    tle = ROOT / "data" / "tle.txt"
     (sd / "apps_data" / "flipverse").mkdir(parents=True, exist_ok=True)
-    if tle.exists():
-        (sd / "apps_data" / "flipverse" / "tle.txt").write_bytes(tle.read_bytes())
+    for tle in (ROOT / "data").glob("tle*.txt"):
+        (sd / "apps_data" / "flipverse" / tle.name).write_bytes(tle.read_bytes())
     for saved in (sd / "apps_data" / "flipverse").glob("*.bin"):
         saved.unlink()  # chaque capture part des reglages par defaut
     png = tmp / f"{name}.png"

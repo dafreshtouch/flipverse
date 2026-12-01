@@ -431,3 +431,29 @@ App(
     fap_author="dafreshtouch",
     fap_description="Geiger counter on the GPIO: counts per minute, dose rate, clicks and LED, history, dose since start, minute log on the SD card",
 )
+
+App(
+    appid="uplink",
+    name="Uplink",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="uplink_app",
+    sources=[
+        "src/main.c",
+        "src/core.c",
+        "src/help.c",
+        "src/help_uplink.c",
+        "src/gfx.c",
+        "src/zones.c",
+        "src/app_uplink.c",
+        "src/tools.c",
+        "src/sat.c",
+        "src/uplink.c",
+    ],
+    requires=["gui", "notification", "storage"],
+    stack_size=4 * 1024,
+    fap_category="Flipverse",
+    fap_icon="icons/icon_uplink.png",
+    fap_version="0.9",
+    fap_author="dafreshtouch",
+    fap_description="Amateur radio satellites: next passes, antenna pointing and Doppler corrected uplink and downlink frequencies, pass tracks in the sky",
+)

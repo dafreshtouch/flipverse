@@ -29,7 +29,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/tle.txt src/tle_builtin.inc
+          git add data/tle.txt src/tle_builtin.inc data/tle_ham.txt src/tle_ham.inc
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
@@ -50,8 +50,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete data --yes --cleanup-tag 2>/dev/null || true
-          gh release create data dist/*.fap data/tle.txt \
+          gh release create data dist/*.fap data/tle.txt data/tle_ham.txt \
             --title "Weekly data $(date -u +%Y-%m-%d)" \
-            --notes "Fresh satellite data (TLE) and apps rebuilt with it, every Monday. Copy tle.txt to SD Card/apps_data/flipverse/, or the .fap files to SD Card/apps/Flipverse/. Versioned releases are the vX.Y.Z ones." \
+            --notes "Fresh satellite data (TLE) and apps rebuilt with it, every Monday. Copy tle.txt and tle_ham.txt to SD Card/apps_data/flipverse/, or the .fap files to SD Card/apps/Flipverse/. Versioned releases are the vX.Y.Z ones." \
             --prerelease \
             --latest=false

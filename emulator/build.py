@@ -56,9 +56,8 @@ def git(*args):
 def sd_defaults():
     """Files copied to the emulated SD card on first launch (same place as on the Flipper)."""
     files = {}
-    tle = ROOT / "data" / "tle.txt"
-    if tle.exists():
-        files["/ext/apps_data/flipverse/tle.txt"] = base64.b64encode(tle.read_bytes()).decode()
+    for txt in sorted((ROOT / "data").glob("tle*.txt")):
+        files["/ext/apps_data/flipverse/" + txt.name] = base64.b64encode(txt.read_bytes()).decode()
     return files
 
 
@@ -150,10 +149,9 @@ COMPARE = ["wait:4", "dump:{out}/0.bin", "ok", "wait:10", "dump:{out}/1.bin", "d
 def fresh_sd(path):
     if path.exists():
         shutil.rmtree(path)
-    tle = ROOT / "data" / "tle.txt"
     (path / "apps_data" / "flipverse").mkdir(parents=True)
-    if tle.exists():
-        shutil.copy(tle, path / "apps_data" / "flipverse" / "tle.txt")
+    for txt in (ROOT / "data").glob("tle*.txt"):
+        shutil.copy(txt, path / "apps_data" / "flipverse" / txt.name)
 
 
 def smoke_test(spec, binary):
