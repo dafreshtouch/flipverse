@@ -175,6 +175,18 @@ typedef enum {
     ModeLandShort,
     // Slingshot : jeu d'assistance gravitationnelle (slingshot.c)
     ModeSlingshot,
+    // Thermal : variometre avec un BMP280 (thermal.c)
+    ModeVario,
+    ModeVarioGraph,
+    ModeVarioLog,
+    ModeVarioSetup,
+    ModeVarioWiring,
+    // Richter : sismographe avec un MPU6050 (richter.c)
+    ModeSeismo,
+    ModeQuakeDetect,
+    ModeQuakeLog,
+    ModeLevel,
+    ModeAccelWiring,
     // Aide (help.c)
     ModeHelp,
 } Mode;
@@ -391,6 +403,14 @@ typedef struct {
     uint8_t preview_n;
     int8_t preview_x[SLING_PREVIEW], preview_y[SLING_PREVIEW];
 } SlingState;
+
+/* Ecrans des apps a capteur (thermal.c, richter.c...) : le materiel vit hors de cet etat */
+typedef struct {
+    uint8_t field;
+    uint8_t view;
+    uint8_t sel, top;
+    uint32_t t0;
+} SensorScreenState;
 
 /* Aide : un sujet par ecran, par page de menu, plus le guide de l'app (help_*.c) */
 typedef enum {
@@ -938,6 +958,21 @@ typedef struct {
 #define SLING_LEVELS 12
 
 typedef struct {
+    uint16_t qnh10; // dixiemes de hPa
+    uint8_t climb_thr10; // bip de montee a partir de (dixiemes de m/s)
+    uint8_t sink_thr10; // alarme de descente sous moins (dixiemes de m/s)
+    uint8_t feet; // 1 : altitudes en pieds
+    uint8_t quiet_menu; // reserve
+} ThermalPrefs;
+
+typedef struct {
+    uint8_t threshold10; // declenchement STA/LTA (dixiemes)
+    uint8_t axis; // trace : 0 X, 1 Y, 2 Z, 3 ensemble
+    uint8_t alarm; // 1 : bip, LED et vibreur au declenchement
+    uint8_t gain; // trace : 0 automatique, sinon pleine echelle 2^gain mg
+} RichterPrefs;
+
+typedef struct {
     uint8_t stars[SLING_LEVELS]; // etoiles gagnees (0 : pas reussi)
     uint8_t level; // dernier niveau joue
 } SlingPrefs;
@@ -1007,6 +1042,7 @@ typedef struct App {
         LiftoffState liftoff;
         LandState land;
         SlingState sling;
+        SensorScreenState sensor;
     } s;
     // Outils marins : choix gardes d'un ecran a l'autre
     uint8_t tide_port;
@@ -1039,6 +1075,8 @@ typedef struct App {
         LiftoffPrefs liftoff;
         LandPrefs land;
         SlingPrefs sling;
+        ThermalPrefs thermal;
+        RichterPrefs richter;
     } cfg;
 } App;
 
@@ -1407,6 +1445,109 @@ void slingshot_enter(App* app);
 void slingshot_tick(App* app);
 void slingshot_draw(Canvas* canvas, App* app);
 void slingshot_input(App* app, InputKey key, InputType type);
+
+/* hw.c : bus I2C du connecteur GPIO (C0 SCL broche 16, C1 SDA broche 15) et sortie 5 V */
+bool hw_i2c_probe(uint8_t addr7);
+bool hw_i2c_read(uint8_t addr7, uint8_t reg, uint8_t* data, size_t len); // prend et rend le bus
+bool hw_i2c_write(uint8_t addr7, uint8_t reg, uint8_t value);
+uint8_t hw_i2c_scan(uint8_t* found, uint8_t max);
+bool hw_otg_on(void); // allume le 5 V (broche 1) s'il est eteint ; retient qu'on l'a allume
+void hw_otg_off(void); // l'eteint seulement si on l'a allume
+bool hw_otg_is_on(void);
+
+/* bmp280.c : capteur de pression BMP280 / BME280 */
+typedef struct {
+    uint16_t t1;
+    int16_t t2, t3;
+    uint16_t p1;
+    int16_t p2, p3, p4, p5, p6, p7, p8, p9;
+} Bmp280Calib;
+
+typedef struct {
+    bool ok;
+    uint8_t addr; // 7 bits
+    uint8_t chip; // 0x58 BMP280, 0x60 BME280
+    Bmp280Calib calib;
+} Bmp280;
+
+bool bmp280_begin(Bmp280* dev); // cherche a 0x76 puis 0x77, mode normal, 16x, filtre IIR 4
+bool bmp280_read(Bmp280* dev, float* pascal, float* celsius);
+int32_t bmp280_compensate_t(const Bmp280Calib* c, int32_t adc_t, int32_t* t_fine); // centiemes de degre
+uint32_t bmp280_compensate_p(const Bmp280Calib* c, int32_t adc_p, int32_t t_fine); // Pa x 256
+
+/* vario.c : altitude et vitesse verticale filtrees (Kalman) */
+typedef struct {
+    bool init;
+    float h, v; // m, m/s
+    float p00, p01, p11;
+} Vario;
+
+float vario_altitude(float pascal, float qnh_pa); // atmosphere standard
+float vario_qnh_for(float pascal, float altitude_m);
+void vario_update(Vario* k, float altitude_m, float dt);
+
+/* mpu6050.c : accelerometre MPU6050 par sa FIFO, 100 echantillons par seconde */
+typedef struct {
+    bool ok;
+    uint8_t addr;
+    uint8_t who;
+    uint32_t samples, resets;
+} Mpu6050;
+
+bool mpu6050_begin(Mpu6050* dev);
+// Lit au plus `max` echantillons (g) ; renvoie leur nombre, -1 si le capteur ne repond plus
+int32_t mpu6050_read(Mpu6050* dev, float (*out)[3], int32_t max);
+
+/* seismo.c : sismographe, sans affichage */
+#define SEISMO_RATE 100 // Hz
+#define QUAKE_MAX   8
+
+typedef struct {
+    uint32_t start; // UTC
+    uint16_t duration_s;
+    uint16_t pga_mg; // acceleration horizontale maximale
+    uint8_t freq10; // frequence dominante, dixiemes de Hz
+    uint8_t mmi10; // intensite de Mercalli x 10
+} Quake;
+
+typedef struct {
+    float base[3], hp[3], prev[3]; // gravite (passe-bas) et mouvement (passe-haut)
+    float sta, lta;
+    bool triggered;
+    uint32_t n; // echantillons recus
+    uint32_t trig_n;
+    float peak_h; // g
+    uint32_t crossings;
+    float last_x;
+    float swing; // plus grand ecart depuis le dernier passage par zero
+    uint32_t first_cross, last_cross; // echantillons du premier et du dernier passage compte
+    Quake current;
+    bool event_ready; // un seisme vient de finir
+} Seismo;
+
+void seismo_init(Seismo* s);
+// Un echantillon (g) ; renvoie true quand le detecteur se declenche
+bool seismo_push(Seismo* s, const float a[3], float threshold, uint32_t now_utc);
+float seismo_ratio(const Seismo* s);
+float seismo_mmi(float pga_g); // intensite de Mercalli (Wald 1999)
+const char* seismo_roman(float mmi);
+void seismo_tilt(const Seismo* s, float* x_deg, float* y_deg);
+
+void thermal_prefs_init(App* app);
+void thermal_enter(App* app);
+void thermal_tick(App* app);
+void thermal_draw(Canvas* canvas, App* app);
+void thermal_input(App* app, InputKey key, InputType type);
+void thermal_background(App* app);
+void thermal_exit(App* app);
+
+void richter_prefs_init(App* app);
+void richter_enter(App* app);
+void richter_tick(App* app);
+void richter_draw(Canvas* canvas, App* app);
+void richter_input(App* app, InputKey key, InputType type);
+void richter_background(App* app);
+void richter_exit(App* app);
 
 /* tools.c */
 void tools_load(App* app);

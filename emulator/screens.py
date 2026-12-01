@@ -120,6 +120,21 @@ APPS = {
         ("Aiming", ["ok", "ok", "wait:4"]),
         ("In flight", ["ok", "ok", "ok", "wait:45"]),
     ]),
+    "thermal": ("Thermal", "variometer, BMP280 sensor", [
+        ("Vario in a thermal", ["ok", "wait:300"]),
+        ("Two minutes of flight", ["wait:2400", "down", "ok"]),
+        ("Flight log", ["down", "down", "ok", "ok", "wait:400"]),
+        ("Setup", ["down", "down", "down", "ok", "wait:20"]),
+        ("Wiring", ["down", "down", "down", "down", "ok", "wait:20"]),
+        ("Sensor unplugged", ["sim:bmp280=0", "ok", "wait:30"]),
+    ]),
+    "richter": ("Richter", "seismograph, MPU6050 sensor", [
+        ("Drum: an earthquake", ["ok", "wait:330"]),
+        ("Detector", ["down", "ok", "wait:240"]),
+        ("Events", ["wait:900", "down", "down", "ok"]),
+        ("Bubble level", ["down", "down", "down", "ok", "wait:100"]),
+        ("Wiring", ["down", "down", "down", "down", "ok", "wait:20"]),
+    ]),
     "ohm_sweet_ohm": ("Ohm Sweet Ohm", "electronics", [
         ("Menu", []),
         ("Resistor colors", ["ok"]),

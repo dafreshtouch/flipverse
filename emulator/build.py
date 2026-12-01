@@ -139,7 +139,9 @@ def strict_check(specs):
     return ok
 
 
-SMOKE = ["shot:{shots}/{appid}.png", "fuzz:400", "restart", "fuzz:400"]
+# Le materiel simule est debranche puis rebranche en plein milieu : les apps a capteur doivent
+# s'en remettre (les autres ne le voient pas)
+SMOKE = ["shot:{shots}/{appid}.png", "fuzz:400", "restart", "sim:unplug=1", "fuzz:150", "sim:unplug=0", "fuzz:250"]
 # Parcours compare entre WebAssembly et natif : memes touches, memes horloges, meme hasard
 COMPARE = ["wait:4", "dump:{out}/0.bin", "ok", "wait:10", "dump:{out}/1.bin", "down", "down", "ok", "wait:20",
            "dump:{out}/2.bin", "fuzz:60", "dump:{out}/3.bin"]
