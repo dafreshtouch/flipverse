@@ -1427,6 +1427,10 @@ both READMEs, then turns the [Non publié] section of the CHANGELOG into a dated
 The tag triggers `release.yml`, which checks the version, builds the `.fap` files and the
 emulator, and creates the GitHub release with the CHANGELOG notes.
 
+Pushing the tag is optional: when `main` receives a `VERSION` that has no release yet,
+`release.yml` publishes it all the same and creates the `vX.Y.Z` tag on that commit of
+`main`. Merging `dev` into `main` after `tools/version.py release` is then enough.
+
 ### Automatic updates
 
 The Flipper has no internet access: automation happens on GitHub, and the files still have
@@ -1435,7 +1439,7 @@ to be copied to the SD card.
 | Workflow | When | What it does |
 | --- | --- | --- |
 | `build.yml` | Every push and pull request | Checks the version, builds the `.fap` files, tests the apps in the emulator, publishes the emulator as an artifact |
-| `release.yml` | `vX.Y.Z` tag | Publishes the release: SD card pack, `.fap` files, `tle.txt`, emulator, CHANGELOG notes |
+| `release.yml` | `vX.Y.Z` tag, or a push to `main` whose `VERSION` has no release yet (it then creates the tag) | Publishes the release: SD card pack, `.fap` files, `tle.txt`, emulator, CHANGELOG notes |
 | `update-data.yml` | Every Monday, or **Actions** > *Weekly data update* > *Run workflow* | Downloads fresh TLEs (`tools/update_tle.py`): from CelesTrak for Space Shuttle, saved to `data/tle.txt` and `src/tle_builtin.inc`; from AMSAT's `nasabare.txt` (CelesTrak's amateur group as a fallback) for Uplink, saved to `data/tle_ham.txt` and `src/tle_ham.inc`. Then rebuilds and refreshes the `data` release |
 
 Stable links to the week's data, worth bookmarking on your phone:

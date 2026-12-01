@@ -1,15 +1,24 @@
 name: Release
 
-# Publie une version quand un tag vX.Y.Z est pousse (voir README, section Versions et releases) :
-# verifie que le tag correspond a VERSION et au CHANGELOG, compile les .fap et l'emulateur,
+# Publie une version (voir README, section Versions et releases) dans deux cas :
+# - un tag vX.Y.Z est pousse ;
+# - main recoit un fichier VERSION dont le tag vX.Y.Z n'existe pas encore : la release cree
+#   alors le tag elle-meme, sur ce commit de main (utile quand on ne peut pas pousser de tag).
+# Verifie que la version correspond a VERSION et au CHANGELOG, compile les .fap et l'emulateur,
 # prepare le pack pour la carte SD, puis cree la release GitHub avec les notes du CHANGELOG.
 
 on:
   push:
     tags: ["v*.*.*"]
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -17,10 +26,31 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Version to publish
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            tag="$GITHUB_REF_NAME"
+          else
+            tag="v$(cat VERSION)"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          # Depuis main : rien a faire si cette version a deja sa release
+          if [ "$GITHUB_REF_TYPE" != "tag" ] && gh release view "$tag" > /dev/null 2>&1; then
+            echo "Release $tag already published: nothing to do"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Check version
-        run: python3 tools/version.py check --tag "$GITHUB_REF_NAME"
+        if: steps.version.outputs.publish == 'true'
+        run: python3 tools/version.py check --tag "${{ steps.version.outputs.tag }}"
 
       - name: Build with ufbt (Momentum SDK)
+        if: steps.version.outputs.publish == 'true'
         uses: flipperdevices/flipperzero-ufbt-action@v0.1
         id: build-app
         with:
@@ -28,6 +58,7 @@ jobs:
           sdk-index-url: https://up.momentum-fw.dev/firmware/directory.json
 
       - name: Build web emulator
+        if: steps.version.outputs.publish == 'true'
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q clang lld wasi-libc gcc-multilib binaryen "libclang-rt-$(clang -dumpversion | cut -d. -f1)-dev-wasm32"
@@ -35,9 +66,11 @@ jobs:
           python3 emulator/build.py --test
 
       - name: SD card pack
+        if: steps.version.outputs.publish == 'true'
         run: |
           # A decompresser a la racine de la carte SD : apps/Flipverse/ et apps_data/flipverse/
-          version="${GITHUB_REF_NAME#v}"
+          tag="${{ steps.version.outputs.tag }}"
+          version="${tag#v}"
           mkdir -p pack/apps/Flipverse pack/apps_data/flipverse/tides
           cp dist/*.fap pack/apps/Flipverse/
           cp data/tle.txt data/tle_ham.txt pack/apps_data/flipverse/
@@ -45,13 +78,21 @@ jobs:
           (cd pack && zip -r "../flipverse-$version-sd-card.zip" .)
 
       - name: Publish release
+        if: steps.version.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version="${GITHUB_REF_NAME#v}"
+          tag="${{ steps.version.outputs.tag }}"
+          version="${tag#v}"
           python3 tools/version.py notes "$version" > notes.md
-          gh release create "$GITHUB_REF_NAME" "flipverse-$version-sd-card.zip" dist/*.fap data/tle.txt data/tle_ham.txt emulator/dist/flipverse-emulator.html \
+          # Sur un tag pousse, il existe deja ; depuis main, la release le cree sur ce commit
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            target="--verify-tag"
+          else
+            target="--target=$GITHUB_SHA"
+          fi
+          gh release create "$tag" "flipverse-$version-sd-card.zip" dist/*.fap data/tle.txt data/tle_ham.txt emulator/dist/flipverse-emulator.html \
             --title "Flipverse $version" \
             --notes-file notes.md \
-            --verify-tag \
+            "$target" \
             --latest

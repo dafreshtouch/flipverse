@@ -11,6 +11,11 @@ dans le [README](README.fr.md#versions-et-releases), section *Versions et releas
 
 ## [Non publié]
 
+### Modifié
+
+- `release.yml` publie aussi la release quand `main` reçoit un `VERSION` sans release : il
+  crée alors lui-même le tag `vX.Y.Z` sur ce commit. Pousser le tag n'est plus nécessaire.
+
 ## [0.9.0] - 2026-12-01
 
 Première version suivie, et naissance de **Flipverse** : dix-huit apps, chacune avec son
