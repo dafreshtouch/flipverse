@@ -21,6 +21,10 @@ dans le [README](README.fr.md#versions-et-releases), section *Versions et releas
   les `.fap` de la 0.9.0, compilés pour Momentum seulement, donnent une erreur d'API sur les
   deux autres. Les notes de release donnent la version d'API de chaque build ; le README
   explique comment reconnaître son firmware.
+- La petite police 5x7 des apps (`FontBatteryPercent`, propre à Momentum et Unleashed) est
+  maintenant embarquée dans chaque `.fap` (`hh_font_small`, `src/gfx.c`) : le firmware
+  officiel ne l'a pas, et les apps ne compilaient pas pour lui. Rendu inchangé. L'exemple
+  Widgets Tour inclut `storage/storage.h` pour `EXT_PATH`, qui manquait sur l'officiel.
 - `build.yml` compile les apps et les exemples de l'émulateur pour les trois firmwares ; le
   nom de chaque artifact donne le firmware et sa version d'API. Le nouveau workflow
   réutilisable `fap.yml` fait la même compilation pour `release.yml` et `update-data.yml`.

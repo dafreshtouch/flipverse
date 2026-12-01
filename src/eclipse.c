@@ -259,7 +259,7 @@ static void draw_solar(Canvas* canvas, App* app, const Eclipse* ec) {
     hh_bg(canvas, app);
     canvas_draw_box(canvas, 0, 57, HH_W, 7); // la Lune peut descendre jusqu'ici
     hh_fg(canvas, app);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str(canvas, 0, 64, canvas_string_width(canvas, buf) <= HH_W ? buf : a);
     canvas_set_font(canvas, FontSecondary);
 }
@@ -330,7 +330,7 @@ static void draw_lunar(Canvas* canvas, App* app, const Eclipse* ec) {
     hh_bg(canvas, app);
     canvas_draw_box(canvas, 0, 57, HH_W, 7);
     hh_fg(canvas, app);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str(canvas, 0, 64, canvas_string_width(canvas, buf) <= HH_W ? buf : a);
     canvas_set_font(canvas, FontSecondary);
 }
@@ -537,7 +537,7 @@ static void draw_moon_orbit(Canvas* canvas, App* app) {
     if(x < 8) x = 8;
     if(x > 119) x = 119;
     canvas_draw_box(canvas, x - 1, 23, 3, 9);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str(canvas, 1, 30, "P");
     canvas_draw_str(canvas, 123, 30, "A");
     canvas_set_font(canvas, FontSecondary);
@@ -559,7 +559,7 @@ static void draw_moon_orbit(Canvas* canvas, App* app) {
     }
     // Pleine lune pres du perigee : la "super lune"
     if(s->perigee && labs((long)(s->next_full - s->perigee)) < 2 * DAY_S) {
-        canvas_set_font(canvas, FontBatteryPercent);
+        hh_font_small(canvas);
         canvas_draw_str_aligned(canvas, 64, 64, AlignCenter, AlignBottom, "* SUPERMOON *");
         canvas_set_font(canvas, FontSecondary);
     }

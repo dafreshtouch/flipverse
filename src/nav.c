@@ -130,7 +130,7 @@ static void draw_cts(Canvas* canvas, App* app) {
     snprintf(buf, sizeof(buf), "SOG %s kn, %s", a, b);
     canvas_draw_str(canvas, 2, 57, buf);
     float drift_angle = wrap360(r.heading - tb->cts_track + 180.0f) - 180.0f;
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     snprintf(buf, sizeof(buf), "ETA %s, %ld deg %s", eta, lroundf(fabsf(drift_angle)), drift_angle >= 0.0f ? "stbd" : "port");
     canvas_draw_str(canvas, 2, 63, buf);
 }
@@ -253,7 +253,7 @@ static void draw_lights(Canvas* canvas, App* app) {
     tools_fixed(a, sizeof(a), seen, 1);
     snprintf(buf, sizeof(buf), "Seen from %s NM", a);
     canvas_draw_str(canvas, 2, 56, buf);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str(canvas, 2, 63, geo < tb->light_nominal ? "limited by the horizon" : "limited by its brightness");
 }
 
@@ -306,7 +306,7 @@ static void draw_anchor(Canvas* canvas, App* app) {
     canvas_draw_str(canvas, 2, 57, buf);
     tools_fixed(a, sizeof(a), high - tb->anchor_free10 / 10.0f, 1);
     snprintf(buf, sizeof(buf), "at high water: %s m deep", a);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str(canvas, 2, 63, buf);
 }
 

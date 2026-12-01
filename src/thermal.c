@@ -254,7 +254,7 @@ static void draw_vario(Canvas* canvas, App* app) {
     fmt_climb(a, sizeof(a), th.avg20);
     snprintf(buf, sizeof(buf), "avg %s", a);
     canvas_draw_str_aligned(canvas, 126, 46, AlignRight, AlignBottom, buf);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     fmt_alt(app, a, sizeof(a), th.max_alt);
     tools_fixed(buf, sizeof(buf), th.temp, 1);
     char line[96];
@@ -300,7 +300,7 @@ static void draw_graph(Canvas* canvas, App* app) {
         if(c < 0) canvas_draw_line(canvas, x, 50, x, 50 - c);
     }
     for(int32_t x = 0; x < 128; x += 4) canvas_draw_dot(canvas, x, 50);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     fmt_alt(app, buf, sizeof(buf), hi);
     canvas_draw_str(canvas, 1, 19, buf);
     fmt_alt(app, buf, sizeof(buf), lo);
@@ -320,7 +320,7 @@ static void draw_log(Canvas* canvas, App* app) {
         tools_hint(canvas, app, th.have ? "OK: start recording" : "No sensor: check the wiring");
         return;
     }
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str(canvas, 2, 18, th.log_name);
     canvas_set_font(canvas, FontPrimary);
     snprintf(buf, sizeof(buf), "%lu:%02lu", (unsigned long)(th.log_seconds / 60), (unsigned long)(th.log_seconds % 60));
@@ -377,7 +377,7 @@ static void draw_wiring(Canvas* canvas, App* app) {
         canvas_draw_str(canvas, 90, y, chip[i]);
     }
     canvas_draw_frame(canvas, 86, 12, 38, 38);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str(canvas, 2, 56, "SDO: GND=0x76 3V3=0x77");
     if(th.bmp.ok) {
         snprintf(buf, sizeof(buf), "Found %s at 0x%02X", th.bmp.chip == 0x60 ? "BME280" : "BMP280", th.bmp.addr);

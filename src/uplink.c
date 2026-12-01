@@ -293,7 +293,7 @@ static void draw_sats(Canvas* canvas, App* app) {
 static void draw_pointing(Canvas* canvas, float az, float el, bool up) {
     int32_t cx = 22, cy = 37, r = 18;
     canvas_draw_circle(canvas, cx, cy, r);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str_aligned(canvas, cx, cy - r - 1, AlignCenter, AlignBottom, "N");
     float ex = sinf(az), ey = -cosf(az);
     canvas_draw_line(canvas, cx, cy, cx + lroundf(ex * (r - 2)), cy + lroundf(ey * (r - 2)));
@@ -341,14 +341,14 @@ static void draw_live(Canvas* canvas, App* app) {
     }
     tools_fixed(a, sizeof(a), uh.range_rate, 2);
     snprintf(buf, sizeof(buf), "%ld km  %s km/s", lroundf(uh.now.range), a);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str(canvas, x, 28, buf);
 
     // Frequences a regler, corrigees du Doppler
     bool exact = c->exact || ch->mode == HamLinear;
     uint32_t down = doppler(ch->down_hz, uh.range_rate, false);
     uint32_t upf = doppler(ch->up_hz, uh.range_rate, true);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str(canvas, x, 38, "RX");
     canvas_draw_str(canvas, x, 56, "TX");
     canvas_set_font(canvas, FontPrimary);
@@ -356,7 +356,7 @@ static void draw_live(Canvas* canvas, App* app) {
     canvas_draw_str(canvas, x + 11, 39, a);
     fmt_mhz(a, sizeof(a), upf, exact);
     canvas_draw_str(canvas, x + 11, 57, a);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     int32_t shift = (int32_t)down - (int32_t)ch->down_hz;
     snprintf(b, sizeof(b), "%+ld Hz", (long)shift);
     canvas_draw_str(canvas, x + 11, 47, b);
@@ -369,7 +369,7 @@ static void draw_track(Canvas* canvas, App* app, const Pass* p, uint8_t k) {
     canvas_draw_circle(canvas, cx, cy, r);
     canvas_draw_circle(canvas, cx, cy, r / 2);
     canvas_draw_dot(canvas, cx, cy);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str_aligned(canvas, cx, cy - r - 1, AlignCenter, AlignBottom, "N");
     int32_t px = 0, py = 0;
     for(int32_t i = 0; i <= TRACK_PTS; i++) {
@@ -411,7 +411,7 @@ static void draw_passes(Canvas* canvas, App* app) {
     canvas_draw_str(canvas, x, 20, buf);
     snprintf(buf, sizeof(buf), "max %d, %ld min", p->max_el, (long)((p->los - p->aos + 30) / 60));
     canvas_draw_str(canvas, x, 30, buf);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     fmt_hm(app, a, sizeof(a), p->aos);
     fmt_hm(app, b, sizeof(b), p->los);
     snprintf(buf, sizeof(buf), "AOS %s %u", a, p->az_aos);
@@ -442,7 +442,7 @@ static void draw_freqs(Canvas* canvas, App* app) {
         fmt_mhz(a, sizeof(a), ch->up_hz, false);
         fmt_mhz(b, sizeof(b), ch->down_hz, false);
         snprintf(buf, sizeof(buf), "up %s  down %s", a, b);
-        canvas_set_font(canvas, FontBatteryPercent);
+        hh_font_small(canvas);
         canvas_draw_str(canvas, 2, y + 15, buf);
         if(i < 2) {
             for(int32_t x = 0; x < 128; x += 2) canvas_draw_dot(canvas, x, y + 17);

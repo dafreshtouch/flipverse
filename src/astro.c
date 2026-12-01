@@ -125,7 +125,7 @@ static void header(Canvas* canvas, App* app, const char* left, const char* right
     canvas_draw_str(canvas, 2, 9, left);
     int32_t used = 2 + canvas_string_width(canvas, left);
     if(right) {
-        canvas_set_font(canvas, FontBatteryPercent);
+        hh_font_small(canvas);
         if(used + 4 + canvas_string_width(canvas, right) <= 126) {
             canvas_draw_str_aligned(canvas, 126, 8, AlignRight, AlignBottom, right);
         }
@@ -179,7 +179,7 @@ static void draw_orrery(Canvas* canvas, App* app, double jd) {
         canvas_draw_circle(canvas, cx, cy, (int32_t)(scale + 0.5f));
     }
     // Direction du point vernal (longitude 0)
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str(canvas, 59, cy + 3, ">");
 
     // Distances depuis la Terre et temps-lumiere
@@ -187,7 +187,7 @@ static void draw_orrery(Canvas* canvas, App* app, double jd) {
     planet_xyz(PLANET_EARTH, jd, &earth);
     char buf[32];
     int32_t row = 0;
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     for(uint8_t k = a->outer ? 4 : 0; k <= (a->outer ? 7 : 3); k++) {
         if(k == PLANET_EARTH) continue;
         Vec3 p;
@@ -220,7 +220,7 @@ static void draw_orrery(Canvas* canvas, App* app, double jd) {
 
 static void draw_tonight(Canvas* canvas, App* app, double jd) {
     char buf[40];
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str(canvas, 44, 18, "NOW");
     canvas_draw_str(canvas, 74, 18, "BEST TIME");
     canvas_draw_line(canvas, 0, 19, HH_W - 1, 19);
@@ -257,7 +257,7 @@ static void draw_tonight(Canvas* canvas, App* app, double jd) {
         int32_t y = 28 + row * 9;
         canvas_set_font(canvas, FontSecondary);
         canvas_draw_str(canvas, 1, y, planets[k].name);
-        canvas_set_font(canvas, FontBatteryPercent);
+        hh_font_small(canvas);
         if(alt > 0) {
             snprintf(buf, sizeof(buf), "%ld %s", (long)(alt / DEGF + 0.5f), compass8(az));
         } else {
@@ -297,7 +297,7 @@ static void planets_draw(Canvas* canvas, App* app) {
         header(canvas, app, title, date);
         draw_orrery(canvas, app, jd);
         if(a->offset_days) {
-            canvas_set_font(canvas, FontBatteryPercent);
+            hh_font_small(canvas);
             snprintf(title, sizeof(title), "%+ldd", (long)a->offset_days);
             canvas_draw_str(canvas, 1, 63, title);
         }
@@ -374,7 +374,7 @@ static void mars_draw(Canvas* canvas, App* app) {
     fmt_mars_time(hm, sizeof(hm), msd * D(24.0), true);
     canvas_set_font(canvas, FontBigNumbers);
     canvas_draw_str_aligned(canvas, 64, 29, AlignCenter, AlignBottom, hm);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     snprintf(buf, sizeof(buf), "MTC  sol %ld", (long)sat_dfloor(msd));
     canvas_draw_str_aligned(canvas, 64, 37, AlignCenter, AlignBottom, buf);
 
@@ -463,7 +463,7 @@ static void voyager_draw(Canvas* canvas, App* app) {
     snprintf(buf, sizeof(buf), "%llu", (unsigned long long)whole);
     canvas_set_font(canvas, FontBigNumbers);
     canvas_draw_str_aligned(canvas, 64, 29, AlignCenter, AlignBottom, buf);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     snprintf(buf, sizeof(buf), "km from Earth  %+.1f km/s", rate / 60.0);
     canvas_draw_str_aligned(canvas, 64, 37, AlignCenter, AlignBottom, buf);
 

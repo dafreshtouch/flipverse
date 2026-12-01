@@ -72,7 +72,7 @@ static void menu_draw(Canvas* canvas, App* app) {
     // L'entree choisie a une aide : on le signale dans le bandeau
     if(menu_item_help(&page->items[pos])) {
         uint16_t title_w = canvas_string_width(canvas, page->title);
-        canvas_set_font(canvas, FontBatteryPercent);
+        hh_font_small(canvas);
         const char* hint = title_w + 58 < HH_W ? "hold OK: ?" : "?";
         canvas_draw_str_aligned(canvas, HH_W - 3, 9, AlignRight, AlignBottom, hint);
     }

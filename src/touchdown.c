@@ -365,7 +365,7 @@ static void papi(const LandState* s, bool white[4]) {
 static void draw_hud(Canvas* canvas, App* app) {
     LandState* s = &app->s.land;
     char buf[24];
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     // PAPI en haut, du feu le plus loin de la piste au plus pres (vu de la gauche)
     bool white[4];
     papi(s, white);
@@ -412,7 +412,7 @@ static void draw_briefing(Canvas* canvas, App* app) {
     };
     canvas_set_font(canvas, FontSecondary);
     canvas_draw_str(canvas, 2, 21, winds[level]);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str(canvas, 2, 30, "Down: pull    Up: push");
     canvas_draw_str(canvas, 2, 37, "Left/Right: bank");
     canvas_draw_str(canvas, 2, 44, "Below 30 ft: rudder");
@@ -450,7 +450,7 @@ static void draw_result(Canvas* canvas, App* app) {
         canvas_draw_str(canvas, 2, 40, "Too high or too far:");
         canvas_draw_str(canvas, 2, 49, "power up and try again.");
     }
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str_aligned(canvas, 64, 63, AlignCenter, AlignBottom, "OK: again   Back: menu");
 }
 

@@ -22,6 +22,7 @@
 #include <gui/scene_manager.h>
 #include <gui/view_dispatcher.h>
 #include <notification/notification_messages.h>
+#include <storage/storage.h>
 
 #include "scenes/widgets_tour_scene.h"
 #include "widgets_tour_icons.h"

@@ -92,7 +92,7 @@ static void rain_tick(App* app) {
 static void rain_draw(Canvas* canvas, App* app) {
     RainState* r = &app->s.rain;
     char ch[2] = {0, 0};
-    canvas_set_font(canvas, FontBatteryPercent); // petite police 5x7
+    hh_font_small(canvas); // petite police 5x7
     for(uint8_t col = 0; col < RAIN_COLS; col++) {
         for(int8_t row = 0; row < RAIN_ROWS; row++) {
             if(row > r->head[col] || row <= r->head[col] - r->len[col]) continue;

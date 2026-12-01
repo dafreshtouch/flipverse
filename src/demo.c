@@ -378,7 +378,7 @@ static void lissajous_draw(Canvas* canvas, App* app) {
     }
 
     snprintf(ratio, sizeof(ratio), "%u:%u", (unsigned)a, (unsigned)b);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     hh_bg(canvas, app);
     canvas_draw_box(canvas, 106, 56, 21, 7);
     hh_fg(canvas, app);

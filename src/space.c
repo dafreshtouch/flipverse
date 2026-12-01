@@ -404,7 +404,7 @@ static void header(Canvas* canvas, App* app, const char* left, const char* right
     canvas_draw_str(canvas, 2, 9, left);
     int32_t used = 2 + canvas_string_width(canvas, left);
     if(right) {
-        canvas_set_font(canvas, FontBatteryPercent);
+        hh_font_small(canvas);
         if(used + 4 + canvas_string_width(canvas, right) <= 126) {
             canvas_draw_str_aligned(canvas, 126, 8, AlignRight, AlignBottom, right);
         }
@@ -617,7 +617,7 @@ static void draw_map(Canvas* canvas, App* app) {
     hh_fg(canvas, app);
     canvas_draw_box(canvas, 0, MAP_H, HH_W, 8);
     hh_bg(canvas, app);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     float lat = t->now.lat / DEGF, lon = t->now.lon / DEGF;
     char tag[8];
     tag_name(tag, sizeof(tag), &t->sat);
@@ -762,7 +762,7 @@ static void draw_passes(Canvas* canvas, App* app) {
         if(p->visible) canvas_draw_str(canvas, 116, y + 8, "*");
         hh_fg(canvas, app);
     }
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str(canvas, 1, 63, "max elev. deg  *visible");
     if(t->search.running) canvas_draw_str_aligned(canvas, 127, 63, AlignRight, AlignBottom, "...");
 }
@@ -792,7 +792,7 @@ static void draw_sky(Canvas* canvas, App* app) {
         if(a % 24 == 0) canvas_draw_dot(canvas, x, y);
     }
     canvas_draw_dot(canvas, SKY_CX, SKY_CY);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str_aligned(canvas, SKY_CX, 7, AlignCenter, AlignBottom, "N");
     canvas_draw_str_aligned(canvas, SKY_CX, 63, AlignCenter, AlignBottom, "S");
     canvas_draw_str(canvas, SKY_CX + SKY_R - 6, SKY_CY + 3, "E");
@@ -861,7 +861,7 @@ static void draw_sky(Canvas* canvas, App* app) {
     hh_bg(canvas, app);
     canvas_draw_str(canvas, right + 1, 56, buf);
     hh_fg(canvas, app);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str(canvas, right, 64, p->visible ? "VISIBLE" : "not visible");
 }
 
@@ -986,7 +986,7 @@ static void draw_globe_view(Canvas* canvas, App* app) {
     canvas_draw_str(canvas, x, 38, buf);
     snprintf(buf, sizeof(buf), "%.2f km/s", (double)t->now.speed);
     canvas_draw_str(canvas, x, 47, buf);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str(canvas, x, 56, t->now.sunlit ? "SUNLIT" : "IN SHADOW");
     canvas_draw_str(canvas, x, 64, t->zoom ? "OK: follow" : "OK: home");
 }

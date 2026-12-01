@@ -325,7 +325,7 @@ static void draw_table(Canvas* canvas, App* app) {
     snprintf(buf, sizeof(buf), "%u %s %s", (unsigned)c->z, sel->symbol, sel->name);
     canvas_draw_str(canvas, 2, 7, buf);
     canvas_draw_str_aligned(canvas, 127, 7, AlignRight, AlignBottom, mass);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str(canvas, cell_x(2) + 1, 16, short_names[sel->category < 10 ? sel->category : 0]);
     if(sel->en100) {
         char en[12];
@@ -352,7 +352,7 @@ static void draw_sheet(Canvas* canvas, App* app) {
 
     // La case de l'element, comme sur une affiche de classe
     canvas_draw_rframe(canvas, 2, 12, 30, 29, 2);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     snprintf(buf, sizeof(buf), "%u", (unsigned)c->z);
     canvas_draw_str(canvas, 5, 19, buf);
     fmt_mass(a, sizeof(a), e);
@@ -397,7 +397,7 @@ static void draw_sheet(Canvas* canvas, App* app) {
         canvas_draw_str(canvas, x, 49, "C");
     }
 
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     if(e->density > 0.0f) {
         fmt_sig(a, sizeof(a), e->density, 4);
         snprintf(b, sizeof(b), "%s", e->state == 2 ? "g/L" : "g/cm3");
@@ -485,7 +485,7 @@ static void draw_molar(Canvas* canvas, App* app) {
     if(s->view == 1) {
         // Choix de l'element d'une case dans le tableau
         draw_table(canvas, app);
-        canvas_set_font(canvas, FontBatteryPercent);
+        hh_font_small(canvas);
         hh_bg(canvas, app);
         canvas_draw_box(canvas, 90, 0, 38, 8);
         hh_fg(canvas, app);
@@ -519,7 +519,7 @@ static void draw_molar(Canvas* canvas, App* app) {
             canvas_draw_str(canvas, x, 22, sym);
             x += canvas_string_width(canvas, sym) + 1;
             if(c->slot_n[i] > 1) {
-                canvas_set_font(canvas, FontBatteryPercent);
+                hh_font_small(canvas);
                 snprintf(a, sizeof(a), "%u", c->slot_n[i]);
                 canvas_draw_str(canvas, x, 24, a);
                 x += canvas_string_width(canvas, a) + 1;
@@ -534,7 +534,7 @@ static void draw_molar(Canvas* canvas, App* app) {
     }
 
     // Ce que le curseur montre, et ce que font les touches
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     if(s->field == POS_PRESET) {
         snprintf(buf, sizeof(buf), "Up/Down: formulas");
     } else if(s->field == POS_GRAMS) {
@@ -554,7 +554,7 @@ static void draw_molar(Canvas* canvas, App* app) {
     canvas_draw_str(canvas, 2, 43, buf);
 
     // Composition en masse, chaque element une seule fois
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     buf[0] = '\0';
     if(m > 0.0f) {
         for(uint8_t i = 0; i < MOLAR_SLOTS; i++) {
@@ -671,7 +671,7 @@ static void draw_constants(Canvas* canvas, App* app) {
         }
         canvas_set_font(canvas, FontSecondary);
         canvas_draw_str(canvas, 3, y + 8, k->name);
-        canvas_set_font(canvas, FontBatteryPercent);
+        hh_font_small(canvas);
         canvas_draw_str(canvas, 3, y + 15, k->value);
     }
     hh_fg(canvas, app);
@@ -711,7 +711,7 @@ static void draw_units(Canvas* canvas, App* app) {
 
     float v = c->unit_value10 / 10.0f * powf(10.0f, (float)c->unit_exp);
     float si = unit_to_si(c->unit_cat, c->unit_from, v);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     uint8_t k = 0;
     for(uint8_t u = 0; u < cat->count; u++) {
         if(u == c->unit_from) continue;

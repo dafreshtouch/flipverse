@@ -162,7 +162,7 @@ static void draw_resistor(Canvas* canvas, App* app) {
     }
 
     // Codes des couleurs, la bague choisie en inverse
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     int32_t x = 4;
     for(uint8_t b = 0; b < bands; b++) {
         int32_t w = canvas_string_width(canvas, color_code[tb->res_band[b]]) + 3;
@@ -179,7 +179,7 @@ static void draw_resistor(Canvas* canvas, App* app) {
     snprintf(buf, sizeof(buf), "%s  %s", val, tolerance_text[tb->res_band[bands - 1]]);
     canvas_set_font(canvas, FontPrimary);
     canvas_draw_str(canvas, 2, 53, buf);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str_aligned(canvas, 126, 53, AlignRight, AlignBottom, color_name[tb->res_band[t->field]]);
     tools_hint(canvas, app, "<> band  ^v color  OK 4/5");
 }
@@ -261,7 +261,7 @@ static void draw_led(Canvas* canvas, App* app) {
     canvas_set_font(canvas, FontPrimary);
     snprintf(buf, sizeof(buf), "R = %s", val);
     canvas_draw_str(canvas, 2, 41, buf);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str_aligned(canvas, 126, 41, AlignRight, AlignBottom, "E24");
     canvas_set_font(canvas, FontSecondary);
     tools_si(val, sizeof(val), exact, "ohm");
@@ -334,7 +334,7 @@ static void draw_divider(Canvas* canvas, App* app) {
 
     Divider d = divider_best(vin, vout);
     // Schema : IN -[R1]-+-[R2]- GND, la sortie au point milieu
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str(canvas, 0, 36, "IN");
     canvas_draw_str_aligned(canvas, 127, 36, AlignRight, AlignBottom, "GND");
     canvas_draw_line(canvas, 11, 32, 109, 32);
@@ -513,7 +513,7 @@ static void draw_bases(Canvas* canvas, App* app) {
     tools_header(canvas, app, "NUMBER BASES", tb->base_wide ? "16 bit" : "8 bit");
     snprintf(buf, sizeof(buf), "%u", (unsigned)v);
     hh_big_text(canvas, 2, 13, buf, 2);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     int32_t sv = tb->base_wide ? (int16_t)v : (int8_t)v;
     snprintf(buf, sizeof(buf), "signed %ld", (long)sv);
     canvas_draw_str_aligned(canvas, 126, 19, AlignRight, AlignBottom, buf);
@@ -555,7 +555,7 @@ static void draw_bases(Canvas* canvas, App* app) {
         x += cw;
         if(b % 4 == 0) x += cw / 2;
     }
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     snprintf(buf, sizeof(buf), "bit %u = %u", (unsigned)tb->base_bit, (unsigned)(1u << tb->base_bit));
     canvas_draw_str(canvas, 2, 56, buf);
     canvas_draw_str_aligned(canvas, 126, 56, AlignRight, AlignBottom, tb->base_wide ? "long OK: 8 bit" : "long OK: 16 bit");

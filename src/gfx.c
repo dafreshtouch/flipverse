@@ -12,6 +12,23 @@
 
 #include "app.h"
 
+// Petite police 5x7 (X11 misc-fixed, domaine public ; donnees u8g2 de u8g2_font_5x7_tf,
+// voir THIRD_PARTY_NOTICES.md). C'est la police FontBatteryPercent de Momentum et
+// d'Unleashed, que le firmware officiel n'a pas : l'embarquer donne le meme rendu partout.
+static const uint8_t hh_font_5x7[1612] =
+  "\277\0\2\2\3\3\3\4\4\5\7\0\377\6\377\6\0\1\12\2\26\6/ \5\0\275\1!\6\261\261"
+  "\31)\42\7[\267IV\0#\12-\261\253\206\252\206\252\0$\11-\261[\365Ni\1%\10\64\261"
+  "\311\261w\0&\11,\261\213)V\61\5'\5\231\267\31(\7r\261S\315\0)\10r\261\211\251R"
+  "\0*\7k\261I\325j+\12-\261\315(\16\231Q\4,\7[\257S%\0-\6\14\265\31\1."
+  "\6R\261\31\1/\7$\263\217m\0\60\10s\261\253\134\25\0\61\7s\261K\262\65\62\11\64\261S"
+  "\61\307r\4\63\12\64\261\31\71i$\223\2\64\12\64\261\215\252\32\61'\0\65\12\64\261\31z#\231"
+  "\24\0\66\12\64\261SyE\231\24\0\67\12\64\261\31\71\346\230#\0\70\12\64\261S\61\251(\223\2"
+  "\71\12\64\261SQ\246\235\24\0:\7j\261\31q\4;
+
+void hh_font_small(Canvas* canvas) {
+    canvas_set_custom_u8g2_font(canvas, hh_font_5x7);
+}
+
 /* ---------- Theme ---------- */
 
 void hh_fg(Canvas* canvas, const App* app) {

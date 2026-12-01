@@ -153,6 +153,11 @@ void canvas_set_font(Canvas* canvas, Font font) {
     }
 }
 
+void canvas_set_custom_u8g2_font(Canvas* canvas, const uint8_t* font) {
+    u8g2_SetFontMode(&canvas->fb, 1);
+    u8g2_SetFont(&canvas->fb, font);
+}
+
 void canvas_set_bitmap_mode(Canvas* canvas, bool alpha) {
     u8g2_SetBitmapMode(&canvas->fb, alpha ? 1 : 0);
 }
