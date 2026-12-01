@@ -7,12 +7,17 @@
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-1b130b)](LICENSE)
 ![Flipper Zero](https://img.shields.io/badge/Flipper%20Zero-Momentum%20%7C%20officiel-1b130b)
 
-**Flipverse** est un écosystème d'apps pour Flipper Zero : une app par domaine, avec un nom
-qui dit ce qu'elle fait. Le cinéma avec **Flippywood**, la radio avec **Skywave**, l'espace
-avec **Space Shuttle**, la mer avec **Marlin**, le ciel et la navigation astronomique avec
-**Sextant**, les écrans de veille avec **Afterglow**, les horloges avec **Chronoflip** et
-l'électronique avec **Ohm Sweet Ohm**. Tout est dessiné en
-1 bit, 128 × 64, et calculé sur le Flipper, sans internet.
+**Flipverse** est un écosystème de 18 apps pour Flipper Zero : chaque app a son domaine et un
+nom qui dit ce qu'elle fait. Le cinéma avec **Flippywood**, la radio avec **Skywave**,
+l'espace avec **Space Shuttle**, la mer avec **Marlin**, le ciel et la navigation
+astronomique avec **Sextant**, les écrans de veille avec **Afterglow**, les horloges avec
+**Chronoflip**, l'électronique avec **Ohm Sweet Ohm**, le calculateur de vol des pilotes avec
+**Squawk**, la chimie avec **Mendeleev**, la fusée modèle réduit avec **Liftoff**, les
+satellites radioamateurs avec **Uplink** et les ballons-sondes météo avec **Sonde Hunter**.
+Deux jeux, **Touchdown** (poser un avion) et **Slingshot** (l'assistance gravitationnelle),
+et trois instruments à brancher sur le connecteur GPIO : un variomètre (**Thermal**), un
+sismographe (**Richter**) et un compteur Geiger (**Becquerel**). Tout est dessiné en 1 bit,
+128 × 64, et calculé sur le Flipper, sans internet.
 
 Les apps s'installent ensemble ou une par une, se rangent dans le même dossier
 (`Apps > Flipverse`) et partagent leurs réglages. Pour les essayer sans Flipper,
@@ -24,7 +29,11 @@ l'**émulateur** fait tourner leur vrai code dans un navigateur, et il fait auss
 - [Les apps](#les-apps) · [Installation](#installation) · [Réglages et carte SD](#réglages-et-carte-sd) · [Commandes](#commandes)
 - Apps en détail : [Flippywood](#flippywood) · [Skywave](#skywave) ·
   [Space Shuttle](#space-shuttle) · [Marlin](#marlin) · [Sextant](#sextant) ·
-  [Afterglow](#afterglow) · [Chronoflip](#chronoflip) · [Ohm Sweet Ohm](#ohm-sweet-ohm)
+  [Afterglow](#afterglow) · [Chronoflip](#chronoflip) · [Ohm Sweet Ohm](#ohm-sweet-ohm) ·
+  [Squawk](#squawk) · [Mendeleev](#mendeleev) · [Liftoff](#liftoff) · [Touchdown](#touchdown) ·
+  [Slingshot](#slingshot) · [Thermal](#thermal) · [Richter](#richter) ·
+  [Becquerel](#becquerel) · [Uplink](#uplink) · [Sonde Hunter](#sonde-hunter)
+- [Matériel](#matériel) : les modules à brancher pour Thermal, Richter et Becquerel
 - [Développement](#développement) : [dépôt](#organisation-du-dépôt) ·
   [code](#organisation-du-code) · [compilation](#compiler) · [émulateur](#émulateur) ·
   [versions et releases](#versions-et-releases) · [mises à jour automatiques](#mises-à-jour-automatiques)
@@ -32,9 +41,9 @@ l'**émulateur** fait tourner leur vrai code dans un navigateur, et il fait auss
 
 ## Les apps
 
-Une app par domaine, pour que chacune reste légère en mémoire et qu'on installe seulement
-ce qui sert. Elles partagent le même moteur, les mêmes réglages et la même version (voir
-[CHANGELOG.md](CHANGELOG.md)).
+Chaque app s'en tient à son domaine, pour rester légère en mémoire et qu'on installe
+seulement ce qui sert. Elles partagent le même moteur, les mêmes réglages et la même version
+(voir [CHANGELOG.md](CHANGELOG.md)).
 
 | App | Domaine | Fichier | Contenu | .fap |
 | --- | --- | --- | --- | --- |
@@ -46,6 +55,16 @@ ce qui sert. Elles partagent le même moteur, les mêmes réglages et la même v
 | **Afterglow** | Écrans de veille | `afterglow.fap` | 15 écrans de veille rétro, démoscène et spatiaux | 46 Ko |
 | **Chronoflip** | Horloges | `chronoflip.fap` | Horloges binaire, Nixie, à palettes, analogique, chronomètre, Pomodoro, calendrier, lune, soleil | 37 Ko |
 | **Ohm Sweet Ohm** | Électronique | `ohm_sweet_ohm.fap` | Code couleur des résistances, résistance de LED, pont diviseur, NE555, bases | 28 Ko |
+| **Squawk** | Aviation | `squawk.fap` | Calculateur de vol des pilotes (E6B) : triangle des vitesses dessiné, vent de travers, altitude-pression et altitude-densité, vitesse vraie, carburant, atmosphère standard ; alphabet OACI avec le morse, codes transpondeur, signaux lumineux de la tour sur la LED | 51 Ko |
+| **Mendeleev** | Chimie | `mendeleev.fap` | Les 118 éléments sur un seul écran avec une fiche pour chacun, masse molaire avec des formules toutes faites, constantes CODATA 2022, convertisseur d'unités | 46 Ko |
+| **Liftoff** | Fusée modèle réduit | `liftoff.fap` | 13 moteurs certifiés Estes et AeroTech avec leur courbe de poussée, simulateur d'apogée avec retard d'éjection, taille du parachute, distances de sécurité de la NAR, compte à rebours | 34 Ko |
+| **Touchdown** | Jeu d'atterrissage | `touchdown.fap` | Approche finale vue du cockpit : piste en perspective, PAPI à l'écran et sur la LED, 4 niveaux, arrondi au palonnier, note sur 1000 | 31 Ko |
+| **Slingshot** | Jeu de réflexion | `slingshot.fap` | 12 niveaux d'assistance gravitationnelle : planètes fixes ou en orbite, visée en pointillés, poussées, trois étoiles par niveau | 29 Ko |
+| **Thermal** | Variomètre | `thermal.fap` | Capteur de pression BMP280 sur le GPIO : bips de montée, altitude, moyenne de la thermique, graphique sur 2 minutes, journal de vol CSV | 33 Ko |
+| **Richter** | Sismographe | `richter.fap` | Accéléromètre MPU6050 sur le GPIO : tambour qui défile, détecteur STA/LTA avec alarme, accélération maximale et intensité de Mercalli, journal des séismes, niveau à bulle | 31 Ko |
+| **Becquerel** | Compteur Geiger | `becquerel.fap` | Module à tube Geiger sur le GPIO : coups par minute, µSv/h, clics et LED, alarme, historique, dose depuis le début, journal minute par minute | 28 Ko |
+| **Uplink** | Satellites radioamateurs | `uplink.fap` | ISS, SO-50, AO-91, PO-101, RS-44, AO-07, FO-29 : prochains passages, pointage de l'antenne, fréquences corrigées de l'effet Doppler, trace des passages dans le ciel, table des fréquences | 55 Ko |
+| **Sonde Hunter** | Ballons-sondes | `sonde_hunter.fap` | **Expérimental.** Reçoit les radiosondes RS41 (400 à 406 MHz) avec la radio intégrée : cap et distance, vent par tranche d'altitude, point de chute prévu | 39 Ko |
 
 La dernière colonne donne la taille du fichier compilé pour Momentum. Des captures d'écran
 et une fiche par app (pour la charte graphique et la promo) sont dans
@@ -55,8 +74,9 @@ et une fiche par app (pour la charte graphique et la promo) sont dans
 
 **Tout l'écosystème** : télécharge `flipverse-X.Y.Z-sd-card.zip` dans la
 [dernière release](https://github.com/dafreshtouch/flipverse/releases/latest) et décompresse-le à la racine de la carte SD du
-Flipper. Il contient `apps/Flipverse/` (les huit apps) et `apps_data/flipverse/tle.txt`
-(les orbites à jour pour Space Shuttle).
+Flipper. Il contient `apps/Flipverse/` (les dix-huit apps), `apps_data/flipverse/tle.txt`
+(les orbites à jour pour Space Shuttle) et `apps_data/flipverse/tle_ham.txt` (les orbites à
+jour pour Uplink).
 
 **Une app** : télécharge seulement son `.fap` dans la release et copie-le dans
 `SD Card/apps/Flipverse/` (application mobile Flipper en Bluetooth, qFlipper, ou lecteur de
@@ -75,9 +95,11 @@ officiel).
 Réglages dans le menu de chaque app : **Sound** (bips et vibreur, à couper pendant une prise
 son), **Theme** (Dark = texte allumé sur écran éteint, Light = l'inverse) et **Home zone** (la
 ville où se trouve le Flipper, voir [Horloge binaire et fuseaux
-horaires](#horloge-binaire-et-fuseaux-horaires) ; Afterglow et Ohm Sweet Ohm n'en ont pas
-besoin). Les réglages sont **partagés par toutes les apps** : la ville choisie dans l'une vaut
-pour les autres.
+horaires](#horloge-binaire-et-fuseaux-horaires) ; seulement dans les apps qui s'en servent :
+Flippywood, Skywave, Space Shuttle, Marlin, Sextant, Chronoflip, Uplink et Sonde Hunter). Les
+réglages sont **partagés par toutes les apps** : la ville choisie dans l'une vaut pour les
+autres. Les valeurs saisies dans les apps plus récentes (de Squawk à Sonde Hunter) sont
+gardées dans un fichier par app.
 
 Le rétroéclairage reste allumé tant que l'app est ouverte.
 
@@ -90,6 +112,11 @@ Tous les fichiers sont dans `SD Card/apps_data/flipverse/` :
 | `tools.bin` | Numéros du clap, méridienne et valeurs des outils de Flippywood, d'Ohm Sweet Ohm et de la navigation de Marlin | Flippywood, Ohm Sweet Ohm, Sextant, Marlin |
 | `terminal.txt` | Texte personnalisé du Hacker terminal (facultatif) | Toi, voir [Movie props](#movie-props) |
 | `tle.txt` | Éléments orbitaux à jour pour Space Shuttle (facultatif) | Toi, le pack SD ou la [mise à jour hebdomadaire](#mises-à-jour-automatiques) |
+| `squawk.bin`, `mendeleev.bin`, `liftoff.bin`, `touchdown.bin`, `slingshot.bin`, `thermal.bin`, `richter.bin`, `becquerel.bin`, `uplink.bin`, `sondehunter.bin` | Réglages des apps plus récentes, un fichier chacune : valeurs des calculateurs, meilleurs scores, étoiles, réglages des capteurs, tube, position | Chaque app, une seconde après un changement et à la fermeture |
+| `tle_ham.txt` | Éléments orbitaux à jour pour Uplink (facultatif) | Toi, le pack SD ou la [mise à jour hebdomadaire](#mises-à-jour-automatiques) |
+| `thermal_AAAAMMJJ_HHMM.csv` | Journal de vol de Thermal, une ligne par seconde : heure, altitude, vitesse verticale, pression, température | Thermal, **Flight log** |
+| `richter.csv` | Séismes détectés par Richter : heure de début, secondes, mg, Hz, intensité | Richter |
+| `geiger.csv` | Comptage de Becquerel, une ligne par minute : date, coups par minute, µSv/h | Becquerel |
 
 Avant Flipverse (version 0.8), ce dossier s'appelait `apps_data/flippywood/`. Au premier
 lancement, les apps recopient ses fichiers dans `apps_data/flipverse/`, sans rien écraser ;
@@ -100,7 +127,7 @@ l'ancien dossier peut ensuite être supprimé.
 | Écran | Touches |
 | --- | --- |
 | Partout | **Retour** : revenir au menu (quitter depuis le menu principal) |
-| Menu de Marlin et de Space Shuttle | **Maintenir OK** sur une entrée : son guide, ce que montre l'écran et comment s'en servir (**Haut / Bas** défilement, **Gauche / Droite** page, **OK** ouvre l'écran). L'entrée **Guide** explique l'app |
+| Menu de Space Shuttle, Marlin, Squawk, Mendeleev, Liftoff, Touchdown, Slingshot, Thermal, Richter, Becquerel, Uplink et Sonde Hunter | **Maintenir OK** sur une entrée : son guide, ce que montre l'écran et comment s'en servir (**Haut / Bas** défilement, **Gauche / Droite** page, **OK** ouvre l'écran). L'entrée **Guide** explique l'app |
 | Hacker terminal | **OK** : auto / manuel. Auto : **Haut / Bas** = vitesse. Manuel : chaque appui sur une flèche tape du texte, l'acteur peut marteler les touches |
 | Access granted / denied, Download bar | **OK** : rejouer |
 | Countdown | Réglage : **Haut / Bas** = 10 s, **Gauche / Droite** = 1 min, **OK** = lancer. Ensuite **OK** = pause, puis retour au réglage à la fin |
@@ -127,6 +154,30 @@ l'ancien dossier peut ensuite être supprimé.
 | Noon sight, outils de navigation et d'électronique | **Haut / Bas** : champ. **Gauche / Droite** : valeur (maintenir pour aller plus vite) |
 | Meteor showers | **Gauche / Droite** : essaim. **OK** : le prochain |
 | Shortwave radio | **Gauche / Droite** : station précédente / suivante. **OK** : couper / remettre le son. **Bas** : récepteur → décodeur → horaires → fiche ; dans les horaires et la fiche, **Haut / Bas** font défiler le texte, puis passent à la vue voisine |
+| Calculateurs de Squawk, Liftoff et Mendeleev | **Haut / Bas** : champ. **Gauche / Droite** : valeur (maintenir pour aller plus vite). **OK** : le dessin (Wind triangle), la courbe d'altitude (Apogee & delay) |
+| Standard atmosphere | **Haut / Bas** ou **Gauche / Droite** : altitude, par 500 ft (maintenir : 5000 ft) |
+| ICAO alphabet | **Gauche / Droite** ou **Haut / Bas** : lettre, puis les chiffres. **OK** : jouer le morse sur le buzzer et la LED verte |
+| Transponder codes | **Gauche / Droite** : chiffre. **Haut / Bas** : le changer (0 à 7). **OK** : IDENT |
+| Light signals | **Haut / Bas** : signal |
+| Periodic table | **Flèches** : se déplacer. **OK** : la fiche de l'élément ; sur la fiche, **Gauche / Droite** : élément précédent / suivant, **OK** : retour au tableau |
+| Molar mass | **Gauche / Droite** : se déplacer sur la ligne (formules toutes faites, chaque élément, la masse). **Haut / Bas** : changer la formule, le nombre d'atomes (0 retire l'élément) ou la masse. **OK** : choisir un autre élément dans le tableau, ou en ajouter un (sur **+**) |
+| Constants, Frequencies (Uplink) | **Haut / Bas** : défilement |
+| Motors | **Gauche / Droite** ou **Haut / Bas** : moteur |
+| Range safety | **Gauche / Droite** : classe de moteur |
+| Countdown de Liftoff | **Haut / Bas** : secondes. **OK** : lancer, **OK** à nouveau pour interrompre |
+| Touchdown | **Bas** : tirer (le nez monte). **Haut** : pousser (le nez descend). **Gauche / Droite** : incliner, puis palonnier sous 30 ft. **OK** : remise des gaz ; après l'atterrissage, recommencer |
+| Slingshot | Grille des niveaux : **flèches** et **OK**. Visée : **Gauche / Droite** tournent le lanceur (maintenir : plus vite), **Haut / Bas** la puissance, **OK** lance. En vol : **OK** donne une poussée. À la fin : **OK** = niveau suivant, ou nouvel essai |
+| Setup (Thermal, Sonde Hunter), Detector (Richter), Tube & alarm (Becquerel) | **Haut / Bas** (ou **OK**) : champ. **Gauche / Droite** : valeur |
+| Vario et Graph (Thermal), Drum, Detector et Level (Richter), Counter (Becquerel) | Sans capteur (pour Becquerel : avant la première impulsion), **OK** ouvre l'écran Wiring |
+| Wiring (Thermal, Richter) | **OK** : chercher le capteur tout de suite |
+| Flight log | **OK** : lancer / arrêter l'enregistrement |
+| Drum | **Gauche / Droite** ou **OK** : axe X, Y, Z ou les trois. **Haut / Bas** : échelle fixe (**Bas** jusqu'au bout : échelle automatique) |
+| Events | **Haut / Bas** : séisme |
+| History (Becquerel) | **OK** : dernière minute / deux dernières heures |
+| Satellites (Uplink) | **Haut / Bas** : satellite. **OK** : Live |
+| Live: Doppler & antenna | **Gauche / Droite** : satellite. **OK** : fréquences exactes / canaux de 5 kHz |
+| Passes (Uplink) | **Haut / Bas** : passage. **Gauche / Droite** : satellite |
+| Receiver (Sonde Hunter) | **Gauche / Droite** : 10 kHz (maintenir : plus vite). **Haut / Bas** : 1 MHz. **OK** : balayer de 400 à 406 MHz, puis **OK** à nouveau se cale sur le signal le plus fort |
 
 ## Flippywood
 
@@ -624,6 +675,397 @@ Les calculs suivent les formules usuelles : hyperfocale H = f² / (N × c) + f ;
 temps haut 0,693 × (R1 + R2) × C, temps bas 0,693 × R2 × C. Les résultats sont indicatifs :
 vérifie la fiche technique des composants.
 
+## Squawk
+
+`squawk.fap` : l'aviation. Le calculateur de vol des pilotes, cousin électronique de l'E6B,
+avec un aide-mémoire pour la radio et la tour. Tout est calculé sur le Flipper. Chaque écran
+s'explique sur le Flipper : maintenir **OK** sur son entrée du menu, ou ouvrir **Guide**
+(textes en anglais, comme l'interface). Les unités sont celles des cartes : pieds, nœuds,
+milles nautiques, hectopascals, degrés Celsius. Les valeurs restent sur la carte SD
+(`squawk.bin`).
+
+**Une aide à la formation et à la préparation**, pas un instrument certifié : vérifie les
+résultats avec le manuel de vol et les documents officiels avant de voler.
+
+### Calculateur de vol
+
+**Haut / Bas** : champ. **Gauche / Droite** : valeur (maintenir pour aller plus vite).
+
+- **Wind triangle** : le triangle des vitesses. À partir de la route tracée sur la carte, de
+  la vitesse vraie, du vent (d'où il vient, et sa force), de la longueur de la branche et de
+  la déclinaison magnétique : le cap à tenir, vrai et magnétique, la dérive, la vitesse sol
+  et la durée de la branche. **OK** dessine le triangle : le vecteur air plus le vent donne
+  le vecteur sol.
+- **Crosswind** : le vent de face (ou arrière) et le vent de travers sur une piste, à partir
+  de son numéro et du vent donné par la tour ou l'ATIS, aussi dans les rafales ou pour
+  l'autre sens de piste. À comparer avec le vent de travers maximal démontré de ton avion.
+- **Airspeed & density alt** : à partir de l'altitude, du QNH, de la température extérieure
+  et de la vitesse indiquée : l'altitude-pression, l'écart avec l'atmosphère standard,
+  l'altitude-densité (celle que ressentent les ailes et le moteur : une journée chaude sur un
+  terrain en altitude ajoute des milliers de pieds), la vitesse vraie (formule
+  compressible) et le nombre de Mach. Les erreurs d'instrument et de position sont ignorées.
+- **Fuel** : l'autonomie, le temps de vol et la distance avant d'entamer la réserve finale
+  (45 min est courant en VFR), la quantité de réserve et la consommation aux 100 NM, en
+  litres ou en gallons US.
+- **Standard atmosphere** : l'atmosphère standard OACI du niveau de la mer au FL650, par pas
+  de 500 ft : température, pression en hPa et en pouces de mercure, masse volumique et son
+  rapport à celle du niveau de la mer, vitesse du son.
+
+Vérifié par `emulator/tests/squawk_test.py` : l'atmosphère contre la table de l'OACI
+(Doc 7488), les autres formules contre une version indépendante écrite d'après les manuels.
+
+### Aide-mémoire
+
+- **ICAO alphabet** : l'alphabet et les chiffres de la radiotéléphonie (TREE, FIFE, NINER),
+  avec les syllabes accentuées et le code morse. **OK** joue le morse sur le buzzer et la LED
+  verte, à 12 mots par minute.
+- **Transponder codes** : un transpondeur à régler (en octal : 4096 codes) avec son bouton
+  **IDENT**, et le sens des codes spéciaux : 7500 détournement, 7600 panne radio,
+  7700 urgence, 7000 VFR en Europe, 1200 en Amérique du Nord.
+- **Light signals** : les signaux lumineux de la tour, utilisés en cas de panne radio,
+  montrés par la LED, fixes ou clignotants, avec la façon d'y répondre.
+
+## Mendeleev
+
+`mendeleev.fap` : la chimie. Le tableau périodique, un calculateur de masse molaire, les
+constantes physiques et un convertisseur d'unités. Chaque écran s'explique sur le Flipper :
+maintenir **OK** sur son entrée du menu, ou ouvrir **Guide**. Les choix restent sur la carte
+SD (`mendeleev.bin`).
+
+- **Periodic table** : les 118 éléments sur un seul écran, une case chacun, les lanthanides
+  et les actinides sur les deux lignes du bas. Chaque famille a son motif (plein : métal
+  alcalin, rayures : alcalino-terreux, points : métalloïde, cadre : non-métal, cadre avec un
+  point : gaz noble… ; le guide les donne tous). **OK** ouvre la fiche de l'élément : numéro
+  atomique, symbole, masse molaire (ou nombre de masse de l'isotope le plus stable), famille,
+  groupe et période, état à 20 °C, électronégativité de Pauling, températures de fusion et
+  d'ébullition, masse volumique, année de découverte et configuration électronique.
+- **Molar mass** : une formule de 6 parties au plus (pour Ca(OH)2, saisir Ca, O2, H2), ou
+  l'une des 17 formules toutes faites (eau, glucose, caféine, aspirine…) : sa masse molaire,
+  sa composition en masse, et le nombre de moles dans une masse donnée.
+- **Constants** : 25 constantes physiques, valeurs CODATA 2022. Depuis 2019 le SI fixe
+  exactement c, h, e, k et NA : les constantes qui en découlent sont exactes elles aussi.
+- **Unit converter** : une valeur dans toutes les autres unités de sa grandeur (longueur,
+  masse, température, pression, énergie, vitesse, volume, puissance), avec une puissance de
+  dix pour les très grands et les très petits nombres.
+
+Masses atomiques de l'IUPAC, autres données du paquet Python `mendeleev`, écrites dans
+`src/elements.inc` par `tools/gen_elements.py`. Vérifié par `emulator/tests/mendeleev_test.py` :
+la disposition du tableau, des éléments bien connus, et les masses molaires de composés
+courants.
+
+## Liftoff
+
+`liftoff.fap` : la fusée modèle réduit. Une trousse de terrain : les données des moteurs, un
+simulateur de vol, la taille du parachute, les distances de sécurité et un compte à rebours.
+Chaque écran s'explique sur le Flipper : maintenir **OK** sur son entrée du menu, ou ouvrir
+**Guide**. Les valeurs restent sur la carte SD (`liftoff.bin`).
+
+**Liftoff n'allume jamais rien.** Sers-toi d'un boîtier de lancement avec clé de sécurité, et
+respecte le code de sécurité de ton association nationale et les règles locales.
+
+- **Motors** : 13 moteurs certifiés courants (Estes A3, A8, B4, B6, C6, C11, D12, E9, E12,
+  F15 ; AeroTech F39, G40, G80) avec leur courbe de poussée : impulsion totale et classe,
+  poussée moyenne et maximale, durée de combustion, diamètre, masse chargée et retards
+  d'éjection vendus. Un code comme C6-5 se lit : classe C (5 à 10 N·s), 6 N de poussée
+  moyenne, éjection 5 s après la fin de la combustion.
+- **Apogee & delay** : simule le vol jusqu'au point le plus haut, pour un moteur, la masse de
+  la fusée sans moteur, son diamètre, son coefficient de traînée et la longueur de la tige de
+  lancement. Donne l'apogée en mètres et en pieds, le retard d'éjection à choisir (le plus
+  proche du temps entre la fin de la combustion et l'apogée), la vitesse maximale, la vitesse
+  en sortie de tige (sous 14 m/s environ, la fusée peut se mettre dans le vent ou culbuter)
+  et le rapport poussée / poids. **OK** montre la courbe d'altitude. Le vol est vertical,
+  sans vent, dans l'atmosphère standard : un vrai vol monte un peu moins haut.
+- **Parachute** : le diamètre d'un parachute rond pour une vitesse de descente (3,5 à 5 m/s
+  pour une fusée modèle réduit), la durée depuis l'apogée et la dérive par un vent de 4 m/s.
+- **Range safety** : la taille minimale du terrain et la distance des spectateurs pour une
+  classe de moteur, d'après le Model Rocket Safety Code de la NAR. Les règles nationales et
+  locales passent avant.
+- **Countdown** : des bips et la LED rouge, puis LIFTOFF en vert. Il n'allume pas le moteur :
+  appuie sur le bouton de ton boîtier de lancement à zéro.
+
+Les données des moteurs viennent des certifications publiées par thrustcurve.org, écrites
+dans `src/motors.inc` par `tools/gen_motors.py`. Vérifié par `emulator/tests/liftoff_test.py` :
+chaque courbe de poussée donne l'impulsion totale certifiée, et les apogées correspondent à
+une intégration de Runge-Kutta indépendante.
+
+## Touchdown
+
+`touchdown.fap` : un jeu d'atterrissage. Aux commandes d'un avion léger en approche finale,
+avec la piste en perspective et un horizon qui s'incline : pose-toi le plus doucement, le plus
+droit et le plus près du point d'aboutissement possible.
+
+- **Bas** : tirer, le nez monte. **Haut** : pousser, le nez descend. **Gauche / Droite** :
+  incliner, l'avion tourne.
+- Sous 30 ft, le moteur passe au ralenti et **Gauche / Droite** deviennent le palonnier :
+  aligne le nez sur l'axe de piste juste avant de toucher.
+- **OK** : remise des gaz (recommencer).
+
+Le **PAPI**, quatre feux en haut de l'écran, montre le plan de descente : deux blancs et deux
+rouges sur le plan de 3°, plus de blancs trop haut, plus de rouges trop bas. La LED le répète :
+verte sur le plan, rouge trop bas.
+
+| Niveau | Conditions |
+| --- | --- |
+| **Calm day** | Pas de vent : apprendre l'image, environ 65 kt, arrondi à 30 ft en tirant doucement |
+| **Crosswind** | Vent de travers régulier de 12 kt : voler en crabe, puis coup de palonnier à l'arrondi |
+| **Gusty** | Vent de travers de 10 kt avec rafales et turbulence |
+| **Short field** | Piste de 550 m : toucher tôt, dans le premier tiers, et lentement |
+
+La note, sur 1000, tient compte de la vitesse verticale au toucher, du toucher dans la zone
+prévue (de 150 à 450 m), de l'écart à l'axe et de l'alignement du nez. Les meilleurs scores
+restent sur la carte SD (`touchdown.bin`).
+
+## Slingshot
+
+`slingshot.fap` : un jeu de réflexion sur l'assistance gravitationnelle. Lance une sonde
+depuis la rampe carrée et atteins le cercle cible en courbant sa trajectoire autour des
+planètes, avec le moins de carburant possible.
+
+- **Grille des niveaux** : 12 niveaux, de *First light* à *Deep space*. Un niveau s'ouvre
+  quand le précédent est gagné.
+- **Visée** : **Gauche / Droite** tournent le lanceur (maintenir : plus vite), **Haut / Bas**
+  règlent la puissance, **OK** lance. Les pointillés montrent le début de la trajectoire.
+- **En vol** : **OK** donne une poussée dans le sens de la marche, quand le niveau en offre
+  (3 de carburant). Un vol s'arrête au bout de 15 secondes.
+
+Chaque planète attire la sonde selon l'inverse du carré de la distance. Une planète en orbite
+bouge pendant qu'on vise : passe derrière elle au bon moment et elle projette la sonde en
+avant, comme Jupiter avec Voyager. Le carburant, c'est la puissance du tir plus les poussées :
+trois étoiles au par plus 2 ou moins. Le par est la plus petite puissance qui gagne, trouvée
+par `emulator/tests/slingshot_test.py`, qui essaie tous les tirs et vérifie que chaque niveau
+se gagne sans poussée. Les étoiles restent sur la carte SD (`slingshot.bin`).
+
+## Thermal
+
+`thermal.fap` : un variomètre pour le parapente, le delta ou le planeur, avec un capteur de
+pression BMP280 (environ 3 euros) sur le connecteur GPIO. Quatre fils, sans soudure sur la
+plupart des cartes : 3V3 (broche 9), GND (broche 18), SDA (broche 15), SCL (broche 16) ;
+détails dans [Matériel](#matériel). Chaque écran s'explique sur le Flipper : maintenir **OK**
+sur son entrée du menu, ou ouvrir **Guide**.
+
+Le capteur mesure la pression de l'air 23 fois par seconde. La pression baisse d'environ
+12 Pa par mètre de montée ; un filtre de Kalman transforme l'altitude bruitée en une vitesse
+verticale lisse. Air qui monte : des bips, plus aigus et plus rapides quand ça monte fort.
+Descente rapide : un son grave. La mesure et le journal de vol tournent sur tous les écrans ;
+le son ne se fait entendre que dans Vario et Graph, et le réglage global **Sound** le coupe.
+
+- **Vario** : la vitesse verticale en gros chiffres, avec une barre de −5 à +5 m/s ;
+  l'altitude, la montée moyenne des 20 dernières secondes (la force de la thermique),
+  l'altitude maximale, la température du capteur, les meilleure et pire vitesses verticales.
+- **Graph** : les deux dernières minutes, un point par seconde : l'altitude en haut, la
+  vitesse verticale en barres en dessous. Spiraler dans une thermique dessine un escalier
+  qui monte.
+- **Flight log** : **OK** lance ou arrête l'enregistrement, une ligne CSV par seconde (heure,
+  altitude, vitesse verticale, pression, température) dans
+  `SD Card/apps_data/flipverse/thermal_AAAAMMJJ_HHMM.csv`, qui s'ouvre dans n'importe quel
+  tableur. L'enregistrement continue sur les autres écrans et s'arrête quand on quitte l'app.
+- **Setup** : le QNH du jour (de l'aérodrome, du METAR ou d'une app météo), ou l'altitude du
+  décollage, et Thermal en déduit le QNH ; le seuil des bips de montée (0,2 m/s) et celui du
+  son de descente (−2 m/s) ; mètres ou pieds. Gardé dans `thermal.bin`.
+- **Wiring** : le branchement, et ce que le Flipper trouve sur le bus.
+
+**Un instrument de loisir** : garde ton vario et ton altimètre certifiés. Protège le capteur
+du vent et du soleil, dans une petite boîte percée d'un trou. Vérifié par
+`emulator/tests/thermal_test.py` : la compensation du BMP280 sur l'exemple de la fiche
+technique et à travers le modèle de capteur de l'émulateur de 300 à 1100 hPa, l'atmosphère
+standard et son inverse pour le QNH, le retard et le bruit du filtre de Kalman.
+
+## Richter
+
+`richter.fap` : un sismographe. Un accéléromètre MPU6050 (environ 3 euros) sur le connecteur
+GPIO sent le sol bouger, 100 fois par seconde, lu par sa FIFO pour ne perdre aucune mesure.
+Les mêmes quatre fils que Thermal : 3V3 (broche 9), GND (broche 18), SDA (broche 15), SCL
+(broche 16) ; détails dans [Matériel](#matériel). Chaque écran s'explique sur le Flipper :
+maintenir **OK** sur son entrée du menu, ou ouvrir **Guide**.
+
+Visse ou colle le capteur au sol ou à un mur, loin des passages et des machines. Laisse le
+Flipper allumé et immobile : le détecteur apprend d'abord le bruit de fond, puis il veille sur
+tous les écrans.
+
+- **Drum** : le tracé qui défile comme sur le tambour d'un sismographe, 12,8 secondes de
+  large, un repère par seconde, gravité retirée. **Gauche / Droite** ou **OK** : axe X, Y, Z
+  ou les trois. **Haut / Bas** : échelle fixe (**Bas** jusqu'au bout : échelle automatique).
+  Le bandeau donne la pleine échelle en mg (millièmes de g).
+- **Detector** : le détecteur STA/LTA des stations sismiques : l'énergie moyenne de la
+  dernière seconde (STA) sur celle des 30 dernières secondes (LTA). Il se déclenche au-dessus
+  du seuil (4 pour commencer ; plus bas, il attrape plus de pas), et le séisme se termine
+  quand le rapport retombe sous 1,5. **Alarm** : bip, LED rouge et vibreur.
+- **Events** : les 8 derniers séismes, du plus récent au plus ancien : l'intensité en chiffres
+  romains, la date, l'accélération horizontale maximale en mg et en cm/s², la durée et la
+  fréquence dominante. Chacun est ajouté à `richter.csv` sur la carte SD (heure de début,
+  secondes, mg, Hz, intensité).
+- **Level** : un niveau à bulle tiré de la gravité mesurée, inclinaison autour de X et de Y en
+  degrés, pour poser le capteur à plat avant un long enregistrement.
+- **Wiring** : le branchement, et ce que le Flipper trouve sur le bus.
+
+**Pourquoi pas la magnitude de Richter ?** La magnitude demande la distance du séisme et des
+instruments étalonnés dans plusieurs stations. Un seul capteur mesure ce que fait le sol là où
+tu es : l'accélération maximale du sol (PGA), traduite en intensité sur l'échelle de Mercalli
+(I à X) par la relation de Wald et al. (1999). III est ressenti à l'intérieur, V par presque
+tout le monde, VII et plus abîme les bâtiments. Les pas et les portes font aussi trembler le
+sol. Vérifié par `emulator/tests/richter_test.py` : les tranches d'intensité de l'échelle
+ShakeMap de l'USGS, un détecteur qui reste muet pendant dix minutes de bruit et se déclenche
+en moins d'une seconde sur un séisme synthétique.
+
+## Becquerel
+
+`becquerel.fap` : un compteur Geiger. Un module à tube Geiger-Müller (environ 25 euros, comme
+la carte RadiationD avec un tube J305 ou M4011) sur le connecteur GPIO : le Flipper l'alimente
+par sa sortie 5 V, compte ses impulsions sur la broche A7 avec une interruption, fait des
+clics, et les traduit en débit de dose. Trois fils : 5V (broche 1), GND (broche 8), et la
+sortie des impulsions vers A7 (broche 2), **à travers un pont diviseur si la sortie du module
+est en 5 V** : les broches du Flipper sont prévues pour 3,3 V (voir [Matériel](#matériel)).
+Chaque écran s'explique sur le Flipper : maintenir **OK** sur son entrée du menu, ou ouvrir
+**Guide**.
+
+Ouvrir Counter, History ou Dose allume la sortie 5 V et lance le comptage ; il continue sur
+tous les écrans jusqu'à ce qu'on quitte l'app, ce qui l'éteint.
+
+- **Counter** : les coups par minute sur la dernière minute (`est.` avant la première minute
+  complète), le débit de dose en µSv/h et son incertitude statistique (environ 1 / √N :
+  100 coups donnent ±10 %), sur une barre logarithmique. Le bruit de fond naturel est
+  d'environ 0,05 à 0,3 µSv/h, selon les roches et l'altitude ; au-dessus de 1 µSv/h, c'est
+  élevé. Un clic et un éclair vert à chaque coup ; LED rouge et bips au-dessus du seuil
+  d'alarme.
+- **History** : les coups en barres, par seconde sur la dernière minute ou par minute sur les
+  deux dernières heures (**OK** bascule). Chaque minute est écrite dans `geiger.csv` sur la
+  carte SD (date, coups par minute, µSv/h).
+- **Dose** : la dose reçue depuis le début du comptage, comparée à des doses de la vie
+  courante : une banane (0,1 µSv), une radio dentaire (5 µSv), un vol Paris-New York
+  (40 µSv), un scanner du thorax (7 mSv). La dose annuelle d'origine naturelle est d'environ
+  2 à 3 mSv.
+- **Tube & alarm** : la sensibilité du tube, en coups par minute pour 1 µSv/h (césium 137) :
+  J305 123, M4011 151, SBM-20 et STS-5 175, ou une valeur personnalisée tirée de la fiche
+  technique ; le seuil d'alarme ; les clics et l'éclair de la LED. Gardé dans
+  `becquerel.bin`.
+- **Wiring** : le branchement et le niveau du signal.
+
+**Un instrument de loisir** pour la radioactivité naturelle, pas un dosimètre : sa mesure
+dépend du type et de l'énergie du rayonnement. N'ouvre jamais une source, ne mange jamais un
+échantillon.
+
+## Uplink
+
+`uplink.fap` : les satellites radioamateurs. Quand ils passent, où pointer l'antenne, et
+quelles fréquences régler sur la radio, corrigées de l'effet Doppler. Chaque écran s'explique
+sur le Flipper : maintenir **OK** sur son entrée du menu, ou ouvrir **Guide**. Le lieu est la
+**Home zone**.
+
+Les satellites : l'ISS (relais vocal FM et APRS), SO-50, AO-91 et PO-101 (FM), RS-44, AO-07 et
+FO-29 (transpondeurs linéaires, BLU et CW). Les fréquences viennent de l'AMSAT ; les
+satellites vieillissent et changent : vérifie sur amsat.org avant un passage.
+
+- **Satellites** : le prochain passage de chacun au-dessus de la Home zone, le temps avant
+  son lever (AOS) et son élévation maximale ; les passages au-dessus de 30° sont les plus
+  faciles. **OK** : Live.
+- **Live: Doppler & antenna** : l'azimut sur une rose des vents (nord en haut) et l'élévation
+  sur une barre, pour suivre le satellite avec l'antenne. RX : la fréquence à écouter
+  maintenant ; TX : celle sur laquelle émettre pour que le satellite entende la sienne. Le
+  décalage va de + (il approche) à − (il s'éloigne), jusqu'à 10 kHz sur 70 cm. Pour les
+  satellites FM, les fréquences sont arrondies aux canaux de 5 kHz de la plupart des radios,
+  et un bip court dit quand changer de canal (**OK** : fréquences exactes). Un bip long quand
+  le satellite se lève.
+- **Passes** : les passages des trois prochains jours et la trace de chacun dans le ciel
+  (horizon sur le cercle, zénith au centre, nord en haut, un point là où il se lève).
+- **Frequencies** : la montée, la descente et le sous-ton d'accès (CTCSS) de chaque satellite.
+  LIN : transpondeur linéaire inverseur, milieu de la bande passante ; PKT : paquets APRS.
+
+Les orbites sont calculées sur le Flipper avec SGP4 (`src/sat.c`, comme dans Space Shuttle), à
+partir d'éléments intégrés à l'app et mis à jour chaque semaine dans les sources. Pour des
+éléments plus récents, copie `tle_ham.txt` de la [release data](#mises-à-jour-automatiques)
+(ou le `nasabare.txt` de l'AMSAT, renommé) dans `SD Card/apps_data/flipverse/`. Vérifié contre
+PyEphem par `emulator/tests/uplink_test.py` : vitesse radiale à 5 m/s près (le décalage
+Doppler), heures de passage à la seconde.
+
+Émettre demande une licence de radioamateur, une radio bibande (VHF et UHF) et une petite
+antenne à main, comme une Arrow ou une Yagi faite maison. Écouter ne demande pas de licence.
+
+## Sonde Hunter
+
+`sonde_hunter.fap` : les ballons-sondes météo. **Expérimental.** Deux fois par jour, des
+centaines de stations lâchent une radiosonde qui mesure l'atmosphère jusqu'à 30 km et envoie
+sa position GPS chaque seconde, entre 400 et 406 MHz. Puis le ballon éclate et la sonde
+retombe sous un petit parachute : des chasseurs partent la retrouver. Sonde Hunter décode la
+Vaisala RS41, la sonde la plus courante en Europe, avec la radio CC1101 et l'antenne du
+Flipper : rien à brancher. Chaque écran s'explique sur le Flipper : maintenir **OK** sur son
+entrée du menu, ou ouvrir **Guide**.
+
+**Testé dans l'émulateur seulement**, contre une RS41 simulée (voir [Émulateur](#émulateur))
+et les trames de `emulator/tests/rs41_test.py` : il faut une vraie sonde pour le confirmer.
+Raconte-nous comment il s'en sort. La petite antenne entend une sonde haut dans le ciel à des
+dizaines de km, une sonde posée à quelques centaines de mètres.
+
+- **Receiver** : la fréquence, la force du signal et les trames décodées (numéro de série de
+  la sonde, numéro de trame, une par seconde), avec un tic à chaque trame correcte.
+  **Gauche / Droite** : 10 kHz (maintenir : plus vite). **Haut / Bas** : 1 MHz. **OK** :
+  balayer de 400 à 406 MHz, le signal le plus fort apparaît comme un pic, et **OK** à nouveau
+  s'y cale.
+- **Track** : où est la sonde par rapport à toi : flèche et cap (nord en haut : tourne-toi
+  pour que le haut du Flipper pointe vers le nord), distance, altitude, montée ou descente,
+  vitesse à laquelle le vent l'emporte, et âge de la position.
+- **Data** : tout ce qu'a dit la dernière trame : numéro de trame, heure GPS, latitude,
+  longitude, altitude, satellites GPS, vitesses est, nord et verticale ; les trames décodées,
+  l'altitude maximale, et BURST quand la sonde commence à tomber.
+- **Landing** : le vent mesuré par la sonde pendant la montée (une barre par tranche de 2 km),
+  et l'endroit où elle va tomber : elle monte à sa vitesse actuelle jusqu'à l'altitude
+  d'éclatement de Setup, puis redescend sous son parachute à travers les mêmes vents, plus
+  vite là où l'air est rare ; une fois qu'elle tombe, la descente mesurée prend le relais.
+  La prévision s'affine à mesure que la sonde descend.
+- **Setup** : ma position (la Home zone, ou une latitude et une longitude saisies ici),
+  l'altitude d'éclatement (en général 25 à 35 km), la vitesse de chute au sol (5 m/s est
+  typique pour une RS41), les bips de chasse (un bip par seconde, plus aigu quand le signal
+  est plus fort). Gardé dans `sondehunter.bin`.
+
+Ouvrir n'importe quel écran sauf Setup lance le récepteur ; les trames sont décodées sur tous
+les écrans jusqu'à ce qu'on quitte l'app. Sous le capot : le préréglage 2-FSK 4800 bauds du
+firmware avec un filtre de réception plus étroit, la capture asynchrone, et un décodeur
+(`src/rs41.c`) qui cherche l'en-tête dans les deux polarités, retire le masque XOR, vérifie le
+CRC des blocs 0x79, 0x7C et 0x7B, et transforme la position ECEF en latitude, longitude et
+altitude (WGS84).
+
+**Réception seulement.** Recevoir est légal dans la plupart des pays ; Sonde Hunter n'émet
+jamais. N'entre pas sur un terrain privé pour récupérer une sonde, et rends-la au service
+météo si son étiquette le demande. Heures de lancement et fréquences : SondeHub
+(sondehub.org) et radiosondy.info ; en Belgique, Uccle lance vers 11 h et 23 h UTC.
+
+## Matériel
+
+Thermal, Richter et Becquerel ont besoin d'un petit module sur le connecteur GPIO du Flipper.
+Sonde Hunter se sert de la radio du Flipper ; les autres apps n'ont besoin de rien.
+
+| App | Module | Prix |
+| --- | --- | --- |
+| **Thermal** | Carte capteur de pression BMP280 ou BME280, en 3,3 V | environ 3 euros |
+| **Richter** | Carte accéléromètre MPU6050 (GY-521) ; les cartes MPU6500 et MPU9250 marchent aussi | environ 3 euros |
+| **Becquerel** | Module à tube Geiger-Müller, comme la carte RadiationD avec un tube J305 ou M4011 | environ 25 euros |
+| **Sonde Hunter** | Aucun : la radio CC1101 intégrée et son antenne | |
+
+Branchement, avec les numéros de broches imprimés sur le Flipper :
+
+| Broche du Flipper | Thermal (BMP280) | Richter (MPU6050) | Becquerel (Geiger) |
+| --- | --- | --- | --- |
+| 1 (5V) | | | 5V ou VCC |
+| 2 (A7) | | | sortie des impulsions (OUT, VIN ou INT) |
+| 8 (GND) | | | GND |
+| 9 (3V3) | VCC | VCC | |
+| 15 (C1) | SDA | SDA | |
+| 16 (C0) | SCL | SCL | |
+| 18 (GND) | GND | GND | |
+
+- **Adresses I2C** : BMP280 en 0x76 (SDO à GND) ou 0x77 (SDO à 3V3) ; sur les cartes qui ont
+  une broche CSB, CSB à 3V3 choisit l'I2C. MPU6050 en 0x68 (AD0 à GND) ou 0x69 (AD0 à 3V3).
+  Les apps essaient les deux adresses.
+- **3,3 V seulement** : les broches du Flipper sont prévues pour 3,3 V. Alimente les capteurs
+  par la broche 9 (3V3), pas par la broche 1, qui donne 5 V. Beaucoup de modules Geiger tirent
+  leur sortie à 5 V : place un pont diviseur entre la sortie et A7, 10 kΩ de la sortie à A7 et
+  20 kΩ de A7 à GND. Une sortie à collecteur ouvert peut aller directement sur A7 (le Flipper
+  la tire vers le haut). Becquerel compte les fronts descendants.
+- Thermal et Richter cherchent leur capteur chaque seconde et montrent ce qu'ils ont trouvé
+  sur leur écran Wiring : on peut brancher un capteur app ouverte. Becquerel allume la sortie
+  5 V (OTG) quand il commence à compter. En quittant, chaque app éteint ce qu'elle a allumé
+  (sortie 5 V, interruption des impulsions, radio) et libère le bus.
+- L'[émulateur](#émulateur) simule ces appareils : les apps s'essaient sans eux.
+
 ## Développement
 
 ### Organisation du dépôt
@@ -639,10 +1081,14 @@ flipverse/
 ├── CONTRIBUTING.md         comment contribuer
 ├── src/                    code C des apps (voir le tableau ci-dessous)
 ├── icons/                  icônes 10 × 10 des apps (icon_<appid>.png)
-├── data/                   fichiers pour la carte SD : tle.txt, exemple de terminal.txt
+├── data/                   fichiers pour la carte SD : tle.txt, tle_ham.txt, exemple de
+│                           terminal.txt
 ├── docs/                   fiche des apps et captures d'écran
-├── emulator/               émulateur : runtime Flipper, flipemu.py, page, exemples, tests
-├── tools/                  update_tle.py (TLE), gen_stars.py (étoiles), gen_moon.py (séries de la Lune), version.py (versions)
+├── emulator/               émulateur : runtime Flipper, matériel simulé, flipemu.py, page,
+│                           exemples, tests
+├── tools/                  update_tle.py (TLE), gen_stars.py (étoiles), gen_moon.py (séries
+│                           de la Lune), gen_elements.py (éléments), gen_motors.py (moteurs
+│                           de fusée), version.py (versions)
 ├── .editorconfig           réglages des éditeurs (UTF-8, LF, indentation)
 └── .github/                workflows (build, release, update-data), modèles d'issue et de PR,
                             Dependabot
@@ -655,10 +1101,10 @@ Chaque fichier de `src/` commence par un en-tête : son rôle et les apps qui le
 | Fichier | Rôle | Apps |
 | --- | --- | --- |
 | `app.h` | En-tête unique : modes, état de chaque écran, menus, modules, prototypes | toutes |
-| `main.c` | Glue Flipper : écran, timer, son, LED, vibreur, carte SD, réglages, reprise de l'ancien dossier | toutes |
+| `main.c` | Glue Flipper : écran, timer, son, LED, vibreur, carte SD, réglages, reprise de l'ancien dossier, fichiers de données (`hh_append_data_file`, `hh_read_data_lines`), clic du compteur Geiger (`hh_click`) | toutes |
 | `core.c` | Moteur de menu et aiguillage des modes | toutes |
 | `help.c` | Écrans d'aide : texte replié et défilant, ouvert depuis le menu (maintenir OK) | toutes |
-| `help_marlin.c`, `help_space_shuttle.c` | Textes d'aide de Marlin et de Space Shuttle (`help_none.c` : les apps qui n'en ont pas encore) | Marlin, Space Shuttle |
+| `help_<appid>.c` | Textes d'aide de Space Shuttle, de Marlin et des dix apps de Squawk à Sonde Hunter (`help_none.c` : les apps qui n'en ont pas encore) | chacune de ces apps |
 | `gfx.c` | Thème, rectangles rognés, gros texte, sprites, tramage, framebuffer, mini terminal | toutes |
 | `zones.c` | Fuseaux horaires, heure d'été, calendrier, coordonnées des villes | toutes |
 | `app_flippywood.c` | Point d'entrée, menus et modules de Flippywood | Flippywood |
@@ -671,10 +1117,10 @@ Chaque fichier de `src/` commence par un en-tête : son rôle et les apps qui le
 | `props.c` | Accessoires de film | Flippywood |
 | `boot.c` | Simulateur de boot (moteur de script + bureau) | Flippywood |
 | `onset.c` | Clap, timelapse, filtre ND, profondeur de champ | Flippywood |
-| `tools.c` | Outils : bandeau, champs, formats, séries E, réglages `tools.bin` | Flippywood, Ohm Sweet Ohm, Sextant, Marlin |
+| `tools.c` | Outils : bandeau, champs, formats, séries E, réglages `tools.bin` ; réglages des apps plus récentes dans leur propre fichier (`prefs_open`, `prefs_touch`, `prefs_background`, `prefs_flush`) | toutes sauf Skywave, Afterglow et Chronoflip |
 | `bench.c` | Code couleur, résistance de LED, pont diviseur, NE555, bases | Ohm Sweet Ohm |
 | `radio.c` | Stations ondes courtes : données, grilles horaires, sons simulés, récepteur, décodeur, fiches | Skywave |
-| `sat.c` | Calculs orbitaux : TLE, SGP4, repères, Soleil, recherche des passages | Space Shuttle |
+| `sat.c` | Calculs orbitaux : TLE, SGP4, repères, Soleil, recherche des passages | Space Shuttle, Uplink |
 | `space.c` | Traceur de satellites (carte, données, passages, ciel, globe) | Space Shuttle |
 | `astro.c` | Planètes, heure de Mars, Voyager | Space Shuttle |
 | `moon.c` | Lune et Soleil précis, parallaxe, nouvelles et pleines lunes, éclipses avec circonstances locales | Space Shuttle |
@@ -696,23 +1142,56 @@ Chaque fichier de `src/` commence par un en-tête : son rôle et les apps qui le
 | `stars.inc` | Les 57 étoiles de navigation et Polaris, générées par `tools/gen_stars.py` | Sextant |
 | `clocks.c` | Horloges, chronomètre, Pomodoro, calendrier | Chronoflip |
 | `sky.c` | Lune et soleil (phase, lever, coucher, golden hour) | Flippywood, Space Shuttle, Marlin, Sextant, Chronoflip |
+| `app_squawk.c`, `squawk.c` | Point d'entrée et menus ; triangle des vitesses, vent de travers, vitesses, carburant, atmosphère, alphabet OACI, transpondeur, signaux lumineux | Squawk |
+| `aero.c` | Formules de l'aviation sans affichage : triangle des vitesses, composantes du vent sur une piste, atmosphère standard OACI, altitude-pression et altitude-densité, vitesse vraie (testées) | Squawk, Liftoff |
+| `app_mendeleev.c`, `mendeleev.c` | Point d'entrée et menu ; tableau périodique et fiche d'élément, masse molaire, constantes, convertisseur d'unités | Mendeleev |
+| `elements.c` | Tableau périodique sans affichage : disposition, données des éléments, masse molaire d'une formule (testés) | Mendeleev |
+| `elements.inc` | Les 118 éléments, générés par `tools/gen_elements.py` | Mendeleev |
+| `app_liftoff.c`, `liftoff.c` | Point d'entrée et menu ; moteurs, apogée, parachute, sécurité, compte à rebours | Liftoff |
+| `rocket.c` | Vol d'une fusée sans affichage : courbes de poussée, vol vertical jusqu'à l'apogée, classes et distances de sécurité de la NAR (testés) | Liftoff |
+| `motors.inc` | 13 moteurs certifiés et leurs courbes de poussée, générés par `tools/gen_motors.py` | Liftoff |
+| `app_touchdown.c`, `touchdown.c` | Point d'entrée et menu ; le jeu d'atterrissage | Touchdown |
+| `app_slingshot.c`, `slingshot.c` | Point d'entrée et menu ; grille des niveaux, visée, vol, étoiles | Slingshot |
+| `sling.c` | Physique du jeu sans affichage : niveaux, planètes fixes ou en orbite, intégration de la sonde (chaque niveau résolu par les tests) | Slingshot |
+| `hw.c` | Connecteur GPIO : bus I2C externe (pris et rendu à chaque appel), sortie 5 V (OTG) | Thermal, Richter, Becquerel |
+| `app_thermal.c`, `thermal.c` | Point d'entrée et menu ; vario, graphique, journal de vol, réglages, branchement | Thermal |
+| `bmp280.c` | Pilote du BMP280 / BME280 (I2C) | Thermal |
+| `vario.c` | Altitude d'après la pression et le QNH, filtre de Kalman de la vitesse verticale | Thermal |
+| `app_richter.c`, `richter.c` | Point d'entrée et menu ; tambour, détecteur, séismes, niveau, branchement | Richter |
+| `mpu6050.c` | Pilote du MPU6050 (I2C, FIFO à 100 Hz) | Richter |
+| `seismo.c` | Sismographe sans affichage : gravité et mouvement, détecteur STA/LTA, accélération maximale, intensité de Mercalli (testés) | Richter |
+| `app_becquerel.c`, `becquerel.c` | Point d'entrée et menu ; compteur, historique, dose, tube, branchement ; impulsions sur A7 comptées par une interruption | Becquerel |
+| `app_uplink.c`, `uplink.c` | Point d'entrée et menu ; satellites, pointage et Doppler en direct, passages, fréquences | Uplink |
+| `tle_ham.inc` | TLE intégrés des satellites radioamateurs, générés par `tools/update_tle.py` | Uplink |
+| `app_sonde_hunter.c`, `sonde.c` | Point d'entrée et menu ; récepteur et balayage de la bande, suivi, données, point de chute, réglages ; réception Sub-GHz asynchrone | Sonde Hunter |
+| `rs41.c` | Décodeur RS41 sans affichage : recherche de l'en-tête, masque XOR, blocs à CRC, ECEF vers WGS84 (testé) | Sonde Hunter |
 
 Chaque écran est un **module** (`enter`, `tick`, `draw`, `input`) déclaré dans `app.h` et
 branché dans le `app_*.c` de son app. Le timer appelle `tick` 20 fois par seconde
-(`HH_TICK_MS` = 50 ms).
+(`HH_TICK_MS` = 50 ms). Chaque `app_*.c` a aussi trois crochets : `app_init` (une fois au
+lancement, après la lecture des réglages communs), `app_background` (à chaque tick, quel que
+soit l'écran : les capteurs et les journaux de Thermal, Richter et Becquerel, le décodeur de
+Sonde Hunter) et `app_exit` (en quittant : coupe le matériel et enregistre les réglages en
+attente).
 
 Quelques recettes :
 
 - **Ajouter une machine au simulateur de boot** : un tableau `BootStep` dans `src/boot.c` et
   une ligne de menu dans `src/app_flippywood.c`.
-- **Ajouter une app à l'écosystème** : un `src/app_<appid>.c` (menus et modules), une icône
+- **Ajouter une app à l'écosystème** : un `src/app_<appid>.c` (menus, modules et les trois
+  crochets), ses textes d'aide dans `src/help_<appid>.c` (ou `src/help_none.c`), une icône
   `icons/icon_<appid>.png` et un bloc `App(...)` dans `application.fam` avec
-  `fap_category="Flipverse"`. L'émulateur, les tests et les releases la prennent
-  automatiquement.
+  `fap_category="Flipverse"`. Ses réglages vont dans leur propre fichier avec `prefs_open`
+  (`src/tools.c`). L'émulateur, les tests et les releases la prennent automatiquement.
 - **Ajouter une ville** : une ligne au tableau `zones` de `src/zones.c` (avec ses
   coordonnées) et `ZONE_COUNT` dans `src/app.h`.
 - **Mettre à jour une grille radio** : les tableaux `sched_…` en haut de `src/radio.c`.
-- **Suivre d'autres satellites** : la liste `SATELLITES` de `tools/update_tle.py`.
+- **Suivre d'autres satellites** : la liste `SATELLITES` de `tools/update_tle.py` (Space
+  Shuttle) ; pour Uplink, la liste `HAM` du même fichier et la table des fréquences en haut de
+  `src/uplink.c`, dans le même ordre.
+- **Changer les moteurs de Liftoff** ou **les données des éléments de Mendeleev** : la liste
+  `MOTORS` de `tools/gen_motors.py` (qui lit thrustcurve.org), ou `tools/gen_elements.py` (il
+  faut `pip install mendeleev`), puis le lancer.
 - **Changer le catalogue d'étoiles** : la liste `STARS` de `tools/gen_stars.py`, puis le
   lancer (il faut PyEphem).
 
@@ -727,7 +1206,7 @@ Avec [ufbt](https://pypi.org/project/ufbt/), pour le firmware Momentum :
 ```sh
 pip install ufbt
 ufbt update --index-url=https://up.momentum-fw.dev/firmware/directory.json
-ufbt                                  # les huit .fap arrivent dans dist/
+ufbt                                  # les dix-huit .fap arrivent dans dist/
 ufbt launch APPID=space_shuttle       # compile, envoie et lance une app (Flipper en USB)
 ```
 
@@ -767,14 +1246,26 @@ python3 emulator/flipemu.py build chemin/vers/mon_app   # une page et un .wasm �
 python3 emulator/flipemu.py run chemin/vers/mon_app ok down shot:menu.png   # natif, sanitizers, captures
 ```
 
-Deux apps d'exemple dans `emulator/examples/` (Hello Flipper, Widgets Tour) servent de modèles
-pour démarrer ; la CI les compile aussi avec ufbt.
+Trois apps d'exemple dans `emulator/examples/` (Hello Flipper, Widgets Tour, Hardware Tour)
+servent de modèles pour démarrer ; la CI les compile aussi avec ufbt.
+
+**Matériel** : le connecteur GPIO et la radio sont simulés, registre par registre : un capteur
+de pression BMP280 qui suit un planeur dans les thermiques, un accéléromètre MPU6050 secoué
+de temps en temps par un séisme, un tube Geiger sur A7 (quand la sortie 5 V est allumée) et
+une radiosonde RS41 en vol. Dès qu'une app y touche, un panneau **Capteurs** apparaît dans la
+page, avec des curseurs, des interrupteurs et les mesures en direct ; l'exécution native prend
+des étapes `sim:CLÉ=VALEUR` (`sim:cpm=500`, `sim:unplug=1`). Hardware Tour montre l'API :
+scanner I2C, interrupteur 5 V, compteur d'impulsions par interruption.
 
 **Tests** : `python3 emulator/build.py --test` compile chaque source comme ufbt (32 bits,
-`-Werror`), vérifie les calculs du ciel de Sextant contre PyEphem (`pip install ephem`), fait
-tourner chaque app en natif avec AddressSanitizer et UBSan sous des appuis au hasard, et
-vérifie que WebAssembly et natif dessinent des images identiques. `python3 emulator/screens.py`
-régénère ensuite les captures de `docs/screens/`.
+`-Werror`), lance chaque `emulator/tests/*_test.py` (les calculs des apps contre des
+références : PyEphem pour Sextant, Space Shuttle et Uplink avec `pip install ephem`, la table
+de l'OACI pour Squawk, des masses molaires publiées, les impulsions certifiées des moteurs,
+chaque niveau de Slingshot résolu, la fiche technique du BMP280, l'échelle ShakeMap, des
+trames RS41), fait tourner chaque app en natif avec AddressSanitizer et UBSan sous des appuis
+au hasard, en débranchant le matériel simulé en cours de route, et vérifie que WebAssembly et
+natif dessinent des images identiques. `python3 emulator/screens.py` régénère ensuite les
+captures de `docs/screens/`.
 
 Tout le reste (API prise en charge, limites, architecture, API de runtime.js) est dans
 [emulator/README.fr.md](emulator/README.fr.md) ([in English](emulator/README.md)).
@@ -819,12 +1310,14 @@ copier les fichiers sur la carte SD.
 | --- | --- | --- |
 | `build.yml` | Chaque push et pull request | Vérifie la version, compile les `.fap`, teste les apps dans l'émulateur, publie l'émulateur en artifact |
 | `release.yml` | Tag `vX.Y.Z` | Publie la release : pack pour la carte SD, `.fap`, `tle.txt`, émulateur, notes du CHANGELOG |
-| `update-data.yml` | Chaque lundi, ou **Actions** > *Weekly data update* > *Run workflow* | Télécharge les TLE à jour sur CelesTrak (`tools/update_tle.py`), les enregistre dans `data/tle.txt` et `src/tle_builtin.inc`, recompile et remet à jour la release `data` |
+| `update-data.yml` | Chaque lundi, ou **Actions** > *Weekly data update* > *Run workflow* | Télécharge les TLE à jour (`tools/update_tle.py`) : sur CelesTrak pour Space Shuttle, enregistrés dans `data/tle.txt` et `src/tle_builtin.inc` ; dans le `nasabare.txt` de l'AMSAT (à défaut, le groupe amateur de CelesTrak) pour Uplink, enregistrés dans `data/tle_ham.txt` et `src/tle_ham.inc`. Puis recompile et remet à jour la release `data` |
 
 Liens stables vers les données de la semaine, à garder en favori sur le téléphone :
-[`…/releases/download/data/tle.txt`](https://github.com/dafreshtouch/flipverse/releases/download/data/tle.txt) et
-[`…/releases/download/data/space_shuttle.fap`](https://github.com/dafreshtouch/flipverse/releases/download/data/space_shuttle.fap).
-`tle.txt` va dans `SD Card/apps_data/flipverse/`, les `.fap` dans `SD Card/apps/Flipverse/`.
+[`…/releases/download/data/tle.txt`](https://github.com/dafreshtouch/flipverse/releases/download/data/tle.txt),
+[`…/releases/download/data/tle_ham.txt`](https://github.com/dafreshtouch/flipverse/releases/download/data/tle_ham.txt) et
+[`…/releases/download/data/space_shuttle.fap`](https://github.com/dafreshtouch/flipverse/releases/download/data/space_shuttle.fap)
+(de même pour `uplink.fap`). `tle.txt` et `tle_ham.txt` vont dans
+`SD Card/apps_data/flipverse/`, les `.fap` dans `SD Card/apps/Flipverse/`.
 
 Les marées, les planètes, Mars et Voyager n'ont pas besoin de mise à jour. Les grilles radio
 se mettent à jour à la main, par une modification du dépôt ; la compilation suit

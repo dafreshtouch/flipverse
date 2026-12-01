@@ -8,7 +8,8 @@ the firmware does (threads, timers, the GUI and its modules, notifications, the 
 an app runs unchanged, with its real `main` loop:
 
 - **in a browser**, compiled to WebAssembly, on a page with the screen, the keys, the LED,
-  the sound, the SD card, the clock and the app's logs;
+  the sound, the SD card, the clock and the app's logs, and the simulated sensors when the
+  app uses the GPIO header or the Sub-GHz radio;
 - **natively**, with AddressSanitizer and UBSan, driven by a key script that saves
   screenshots: for tests and CI.
 
@@ -50,10 +51,12 @@ python3 flipverse/emulator/flipemu.py run path/to/my_app ok down down ok wait:20
 builds the app natively with the sanitizers and plays the keys: `up`, `down`, `left`,
 `right`, `ok`, `back` (short press), `long:ok`, `hold:right:2000` (held 2 s, with
 repeats), `wait:20` (20 × 50 ms), `shot:file.png`, `dump:file.bin` (raw frame buffer),
-`fuzz:500` (random presses), `restart`. Options: `--time "2026-12-24 21:00:00"` for the
-clock, `--sd folder` for the SD card (default: `my_app/build/emulator/<appid>/sd`). A crash,
-a memory error or undefined behaviour stops the run with a non-zero exit code, which makes
-it a test for CI:
+`fuzz:500` (random presses), `restart`, `sim:KEY=VALUE` (a parameter of the
+[simulated hardware](#simulated-hardware), such as `sim:cpm=500` or `sim:unplug=1`; the
+WebAssembly runner `tests/wasm_run.js` takes the same steps). Options:
+`--time "2026-12-24 21:00:00"` for the clock, `--sd folder` for the SD card (default:
+`my_app/build/emulator/<appid>/sd`). A crash, a memory error or undefined behaviour stops the
+run with a non-zero exit code, which makes it a test for CI:
 
 ```yaml
 - run: sudo apt-get install -y clang lld wasi-libc binaryen "libclang-rt-$(clang -dumpversion | cut -d. -f1)-dev-wasm32"
@@ -63,13 +66,14 @@ it a test for CI:
 
 When `application.fam` holds several apps, choose one with `--appid`.
 
-The two apps of [examples/](examples/) are templates to start from, and they build with ufbt
-as well:
+The three apps of [examples/](examples/) are templates to start from, and they build with
+ufbt as well:
 
 | Example | Shows |
 | --- | --- |
 | [hello_flipper](examples/hello_flipper/) | The classic loop: view port, message queue fed by the input callback and a timer, mutex, notifications, a file in the app's data folder, an icon from `fap_icon_assets` |
 | [widgets_tour](examples/widgets_tour/) | A bigger app: ViewDispatcher and SceneManager, Submenu, VariableItemList (with a locked row), TextInput, Popup with a timeout, DialogEx, TextBox, Widget, a custom View with an animated icon, the file browser and a message box |
+| [hardware_tour](examples/hardware_tour/) | The GPIO header: an I2C scanner (pins 15 and 16) that names the sensors it knows from their identity register, the 5 V output of pin 1 switched through the power service, and a pulse counter on A7 (pin 2) with an interrupt callback that only counts. Back switches the 5 V off and removes the callback |
 
 ### In the page
 
@@ -81,6 +85,11 @@ as well:
   and deleted. `/data` and `/assets` are the app's folders, as on the Flipper.
 - **Clock**: the computer's local time, or a chosen time that runs at × 1 to × 3600.
 - **Run**: sound (a square wave, like the piezo), pause, steps of 50 ms, restart, screenshots.
+- **Sensors**: a fourth panel that appears as soon as the app touches the hardware (I2C bus,
+  GPIO interrupts, 5 V output, Sub-GHz radio), with the [parameters](#simulated-hardware) of
+  the devices it uses: sliders and switches for the world they measure (the glider's climb,
+  the earthquakes, the radiation, the sonde…), a switch that unplugs everything, and live
+  readings (altitude, pulses, the sonde's altitude and distance, the signal level).
 - A crash (`furi_crash`, `furi_check`, a WebAssembly trap) shows its message on the screen,
   with the C function names in the browser console.
 
@@ -88,8 +97,9 @@ as well:
 
 | Part | In the emulator |
 | --- | --- |
-| furi | threads (`furi_thread_*`, flags, join), message queues, mutexes (recursive too), semaphores, event flags, timers (one timer thread, as FreeRTOS), records, pubsub, `FuriString`, logs, `furi_delay_*`, `furi_get_tick` |
+| furi | threads (`furi_thread_*`, flags, join), message queues, stream buffers (`FuriStreamBuffer`), mutexes (recursive too), semaphores, event flags, timers (one timer thread, as FreeRTOS), records, pubsub, `FuriString`, logs, `furi_delay_*`, `furi_get_tick` |
 | HAL | RTC and `DateTime`, random numbers, speaker, vibration motor, LEDs and backlight, battery and version information |
+| Hardware | the GPIO header (`furi_hal_gpio.h`, the `gpio_ext_*` pins of `furi_hal_resources.h`): pin modes, reads, writes and interrupt callbacks; the external I2C bus (`furi_hal_i2c.h`): acquire and release checked, 7-bit addresses shifted left by one, with a hint in the log when an address is not shifted; the 5 V output (OTG) from `furi_hal_power` or the power service (`power/power_service/power.h`); the Sub-GHz receiver (`furi_hal_subghz.h`, reception only): frequency, presets (`lib/subghz/devices/cc1101_configs.h`), RSSI and asynchronous capture. The devices on them are [simulated](#simulated-hardware) |
 | GUI | `Gui` layers (Desktop, Window under the status bar, Fullscreen), view ports, canvas (fonts, alignment, frames, discs, triangles, XBM, icons, rotations, bitmap mode), `elements_*`, direct draw |
 | Views | `View` with models (`with_view_model`), `ViewDispatcher` (custom, navigation and tick events), `ViewHolder`, `SceneManager` |
 | Modules | Submenu, VariableItemList, TextInput (the firmware's keyboard), ByteInput (simplified), Popup, DialogEx, TextBox, Widget, Loading, EmptyScreen |
@@ -99,8 +109,8 @@ as well:
 | Icons | PNG files of `fap_icon_assets` become `I_<name>`, folders of frames with `frame_rate` become `A_<name>`, as with fbt |
 | libc | wasi-libc in the browser, glibc natively; `rand()` is newlib's, the Flipper's, so a seed gives the same numbers everywhere |
 
-**Not emulated**: GPIO, Sub-GHz, NFC, RFID, infrared, iButton, Bluetooth, USB, the loader,
-the CLI, `FlipperFormat` and streams. Their calls still link: they log
+**Not emulated**: SPI, NFC, RFID, infrared, iButton, Bluetooth, USB, radio transmission, the
+loader, the CLI, `FlipperFormat` and the toolbox streams. Their calls still link: they log
 `… is not emulated` once and return 0, and the app goes on (a `FlipperFormat` file does not
 open, so the app keeps its defaults). A header the emulator does not have stops the build,
 and the compiler names it: `sdk/` has the headers of the parts above, and
@@ -117,8 +127,45 @@ Differences worth knowing:
   are bigger than ARM ones. Stack overflows are therefore not caught.
 - In the browser, time is the page's time; natively it is virtual and runs from wait to
   wait, so a run takes milliseconds and gives the same frames every time.
+- GPIO interrupt callbacks and the Sub-GHz capture callback run in **interrupt mode**, as on
+  a Flipper: a blocking call, a mutex or a `FURI_LOG_*` there crashes the app with a message
+  (a stream buffer send does not wait). So do an I2C transfer without
+  `furi_hal_i2c_acquire`, a bus acquired twice and the release of a bus not acquired.
+  Hardware left on when the app exits (bus still acquired, interrupt callback still set, 5 V
+  output on, Sub-GHz reception running) is reported in the log.
 - Not there: vertical screen orientation, status bar icons, LED blinking (the colour stays
   on), backlight timeout.
+
+### Simulated hardware
+
+The devices answer register by register, as the real chips do:
+
+- a **BMP280** pressure sensor at I2C 0x76 (`runtime/sim_bmp280.c`): its raw values are the
+  exact inverse of the datasheet's compensation, so an app gets back the simulated pressure
+  and temperature to the pascal. It follows a glider flying thermals, or a steady climb;
+- an **MPU6050** accelerometer at I2C 0x68 (`runtime/sim_mpu6050.c`), with its FIFO: lying a
+  bit tilted, with some ground noise, and an earthquake now and then (a P wave, then the
+  stronger S wave);
+- a **Geiger tube** on A7: random (Poisson) pulses at the chosen rate, only while the 5 V
+  output is on;
+- an **RS41 radiosonde** (`runtime/sim_rs41.c`): launched from Uccle 35 minutes before the
+  emulator started, it climbs at 5 m/s, bursts at 30 km and comes down under its parachute,
+  drifting with the jet stream. Its frames are encoded byte by byte, one per second, and sent
+  in GFSK with bit errors that depend on the signal level at the receiver; tuned elsewhere,
+  the receiver hears noise.
+
+Everything is computed from the virtual clock with its own maths and random numbers
+(`runtime/sim.c`), so a native run and a WebAssembly run see the same values. The parameters
+are set in the page's Sensors panel, with `sim:KEY=VALUE` steps, or from JavaScript:
+
+| Keys | Set |
+| --- | --- |
+| `unplug` | 1 unplugs every device (the smoke test does it halfway) |
+| `bmp280`, `vario`, `climb`, `alt0`, `qnh`, `temp` | the pressure sensor (0: absent), a steady climb instead of thermals, its rate (m/s), the start altitude (m), the sea level pressure (hPa), the air temperature (°C) |
+| `mpu6050`, `pga`, `quake_every`, `noise`, `tilt_x`, `tilt_y` | the accelerometer, the peak ground acceleration of the earthquakes (g) and their period (s), the ground noise (mg), the tilt (°) |
+| `geiger`, `cpm` | the Geiger tube, the radiation (counts per minute) |
+| `sonde`, `sonde_mhz` | the radiosonde and its frequency (MHz) |
+| `otg`, `alt`, `pulses`, `sonde_alt`, `sonde_km`, `rssi` | read only: the 5 V output, the glider's altitude, the pulses so far, the sonde's altitude and distance from Brussels, the signal at the Flipper (dBm) |
 
 ## Flipverse apps
 
@@ -135,10 +182,29 @@ python3 emulator/screens.py          # docs/screens/*.png from the native runner
 `--test` runs:
 
 1. a **strict compile** of every source like ufbt (32 bits, `-Werror`, `-Wdouble-promotion`…);
-2. `tests/celestial_test.py` and `tests/moon_test.py`: Sextant's sky maths, and the Moon, Sun
-   and eclipses of Space Shuttle, against PyEphem (`pip install ephem`) and NASA's eclipse catalogue;
+2. every `tests/*_test.py`: the maths of the apps against references, each test compiling the
+   app's code with its `*_driver.c` and skipping itself when a dependency is missing:
+   - `celestial_test.py` and `moon_test.py`: Sextant's sky maths, and the Moon, Sun and
+     eclipses of Space Shuttle, against PyEphem (`pip install ephem`) and NASA's eclipse
+     catalogue;
+   - `uplink_test.py`: Uplink's azimuth, elevation, range rate (the Doppler shift) and passes
+     against PyEphem;
+   - `squawk_test.py`: the standard atmosphere against the ICAO table, the wind triangle, the
+     runway components and the airspeeds of Squawk;
+   - `mendeleev_test.py`: the layout of the periodic table and the molar masses of common
+     compounds;
+   - `liftoff_test.py`: each thrust curve against its certified impulse, the apogees against a
+     Runge-Kutta integration;
+   - `slingshot_test.py`: every level of Slingshot can be won, and its par is the least power
+     that wins;
+   - `thermal_test.py`: the BMP280 compensation and the sensor model, the altitude and the
+     Kalman filter of Thermal;
+   - `richter_test.py`: the intensity bands of the ShakeMap scale, the STA/LTA detector on
+     noise and on a synthetic earthquake;
+   - `rs41_test.py`: the RS41 decoder of Sonde Hunter on frames encoded from the published
+     format, with jitter, noise and bit errors, and the emulator's own encoder;
 3. a **smoke test** of each app: 800 random key presses natively, three seeds, with
-   AddressSanitizer and UBSan;
+   AddressSanitizer and UBSan, the simulated hardware unplugged and plugged back halfway;
 4. a **comparison**: the same key script in WebAssembly (Node, `tests/wasm_run.js`) and
    natively must give identical frames, bit for bit.
 
@@ -163,14 +229,16 @@ and input callbacks run where the firmware runs them.
 | --- | --- |
 | `flipemu.py` | Builds an app (WebAssembly, native), generates its icons, serves it |
 | `build.py` | Flipverse apps and examples: page, native runners, tests |
-| `sdk/` | The SDK headers an app includes (`furi.h`, `gui/…`, `notification/…`, `storage/storage.h`…), same names and signatures |
+| `sdk/` | The SDK headers an app includes (`furi.h`, `furi_hal_gpio.h`, `furi_hal_i2c.h`, `furi_hal_subghz.h`, `gui/…`, `notification/…`, `storage/storage.h`…), same names and signatures |
 | `runtime/` | The runtime: `sched.c` threads, `sync.c` queues and mutexes, `timer.c`, `string.c`, `hal.c`, `canvas.c`, `elements.c`, `gui.c` (GUI and input services), `view.c`, `modules/`, `notification.c`, `storage.c`, `dialogs.c`, `app.c` |
+| `runtime/hw.c` | The hardware: GPIO and interrupt callbacks, external I2C bus, 5 V output, Sub-GHz receiver, checks at app exit |
+| `runtime/sim*.c` | The simulated devices: `sim.c` (parameters, maths and random numbers, the vario scenario), `sim_bmp280.c`, `sim_mpu6050.c`, `sim_rs41.c` |
 | `runtime/host.h` | The line between the runtime and its host (browser or native) |
 | `web/runtime.js` | Browser host: Asyncify scheduler, SD card, imports; also runs in Node |
 | `web/index.html` | The page |
-| `native/run.c` | Native host: coroutines, virtual clock, key script, PNG |
+| `native/run.c` | Native host: coroutines, virtual clock, key script (with `sim:` steps), PNG |
 | `examples/` | Example apps |
-| `tests/` | `wasm_run.js` (headless WebAssembly runner), `celestial_test.py`, `moon_test.py` and their drivers |
+| `tests/` | `wasm_run.js` (headless WebAssembly runner), the `*_test.py` and their `*_driver.c` |
 | `screens.py` | The screenshots of `docs/screens/` |
 | `third_party/u8g2/` | u8g2 2.35.30 (BSD-2-Clause), cut down to the files and the five fonts used |
 
@@ -184,6 +252,10 @@ const app = await FlipEmu.FlipperApp.load(wasmBytes, {
 });
 requestAnimationFrame(function loop(t) { app.step(16); requestAnimationFrame(loop); });
 app.key(FlipEmu.Key.Ok, true); app.key(FlipEmu.Key.Ok, false);
+
+app.simParams();     // simulated hardware: [{key, label, unit, group, min, max, step, ro, value}, …]
+app.sim("cpm", 500); // sets a parameter (false if the key is unknown)
+app.simUsed();       // what the app has touched, bits: 1 I2C, 2 GPIO interrupts, 4 5 V output, 8 Sub-GHz
 ```
 
 The emulator is under the MIT licence like the rest of Flipverse. The runtime was written

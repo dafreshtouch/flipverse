@@ -11,7 +11,8 @@ dans le [README](README.fr.md#versions-et-releases), section *Versions et releas
 
 ## [Non publié]
 
-Première version suivie, et naissance de **Flipverse** : huit apps, une par domaine, toutes rangées dans `Apps > Flipverse`. Avant elle, il y avait
+Première version suivie, et naissance de **Flipverse** : dix-huit apps, chacune avec son
+domaine, toutes rangées dans `Apps > Flipverse`. Avant elle, il y avait
 cinq apps sans version publiée (Flippywood, FW Screensavers, FW Space & Clock, FW Docking,
 FW Marine, en `fap_version` 0.8 ou 0.9).
 
@@ -52,10 +53,68 @@ FW Marine, en `fap_version` 0.8 ou 0.9).
 - **Ohm Sweet Ohm** (électronique, nouvelle) : code couleur des résistances à 4 ou 5 bagues
   avec la série E, résistance de LED, meilleure paire E24 pour un pont diviseur, NE555 en
   astable (avec écoute sur le haut-parleur), bases numériques sur 8 ou 16 bits.
-- Aide sur le Flipper pour Marlin et Space Shuttle : maintenir OK sur une entrée du menu
-  explique l'écran (ce qu'il montre, les touches, comment lire le résultat, les limites et la
-  précision), puis OK l'ouvre ; une entrée **Guide** présente l'app. Moteur commun
-  (`src/help.c`), textes dans `src/help_marlin.c` et `src/help_space_shuttle.c`.
+- **Squawk** (aviation, nouvelle) : le calculateur de vol des pilotes (E6B) : triangle des
+  vitesses dessiné, vent de travers sur une piste, altitude-pression, altitude-densité,
+  vitesse vraie et Mach, carburant et réserve, atmosphère standard OACI ; aide-mémoire avec
+  l'alphabet OACI et son morse joué au buzzer et sur la LED, un transpondeur et ses codes
+  spéciaux, les signaux lumineux de la tour sur la LED. Réglages dans `squawk.bin`.
+- **Mendeleev** (chimie, nouvelle) : les 118 éléments sur un seul écran, un motif par
+  famille, et la fiche de chaque élément ; masse molaire d'une formule ou de 17 formules toutes
+  faites, composition, grammes en moles ; 25 constantes CODATA 2022 ; convertisseur d'unités.
+  Données tirées du paquet Python `mendeleev` par `tools/gen_elements.py`
+  (`src/elements.inc`). Réglages dans `mendeleev.bin`.
+- **Liftoff** (fusée modèle réduit, nouvelle) : 13 moteurs certifiés Estes et AeroTech avec
+  leur courbe de poussée (thrustcurve.org, par `tools/gen_motors.py` vers `src/motors.inc`),
+  simulateur d'apogée avec traînée et retard d'éjection conseillé, courbe de vol, taille du
+  parachute, distances de sécurité de la NAR (taille du terrain par classe, distance des
+  spectateurs), compte à rebours avec la LED et le buzzer, qui n'allume jamais rien.
+  Réglages dans `liftoff.bin`.
+- **Touchdown** (jeu d'atterrissage, nouvelle) : approche finale vue du cockpit, piste en
+  perspective, PAPI à l'écran et sur la LED, quatre niveaux (calme, vent de travers, rafales,
+  piste courte), arrondi où les flèches deviennent le palonnier, note sur 1000, meilleurs
+  scores dans `touchdown.bin`.
+- **Slingshot** (jeu de réflexion, nouvelle) : 12 niveaux d'assistance gravitationnelle,
+  planètes fixes ou en orbite, visée en pointillés, poussées en vol, trois étoiles par niveau ;
+  un solveur dans les tests vérifie chaque niveau et son par. Étoiles dans `slingshot.bin`.
+- **Thermal** (variomètre, nouvelle) : capteur de pression BMP280 ou BME280 sur l'I2C du GPIO
+  (broches 9 3V3, 18 GND, 15 SDA, 16 SCL ; adresse 0x76 ou 0x77), filtre de Kalman, bips de
+  montée et son de descente, moyenne de la thermique, graphique sur 2 minutes, journal de vol
+  CSV `thermal_AAAAMMJJ_HHMM.csv`, QNH ou altitude connue, mètres ou pieds, écran de
+  branchement. Réglages dans `thermal.bin`.
+- **Richter** (sismographe, nouvelle) : accéléromètre MPU6050 sur l'I2C (adresse 0x68 ou
+  0x69), lu par sa FIFO à 100 Hz ; tambour qui défile, détecteur STA/LTA avec alarme,
+  accélération maximale du sol et intensité de Mercalli (Wald et al. 1999), séismes ajoutés à
+  `richter.csv`, niveau à bulle, branchement. L'app explique pourquoi un seul capteur ne donne
+  pas la magnitude de Richter. Réglages dans `richter.bin`.
+- **Becquerel** (compteur Geiger, nouvelle) : module à tube alimenté par la sortie 5 V
+  (broche 1, OTG), impulsions sur A7 (broche 2) comptées par une interruption ; coups par
+  minute, µSv/h selon le tube (J305 123, M4011 151, SBM-20 et STS-5 175 CPM par µSv/h, ou
+  valeur personnalisée), incertitude, clics, LED, alarme, historique (60 s et 2 h), dose
+  depuis le début avec des comparaisons, une ligne par minute dans `geiger.csv`. Les broches
+  du Flipper sont prévues pour 3,3 V : un pont diviseur (10 kΩ / 20 kΩ) est expliqué pour les
+  modules à sortie 5 V. Réglages dans `becquerel.bin`.
+- **Uplink** (satellites radioamateurs, nouvelle) : ISS (relais vocal, APRS), SO-50, AO-91,
+  PO-101, RS-44, AO-07, FO-29 ; prochains passages au-dessus de la Home zone, pointage de
+  l'antenne en direct (azimut, élévation), fréquences de réception et d'émission corrigées de
+  l'effet Doppler, arrondies aux canaux FM de 5 kHz avec un bip au changement de canal, trace
+  des passages dans le ciel, table des fréquences avec les sous-tons CTCSS. Orbites par SGP4
+  (`src/sat.c`) depuis les éléments intégrés (`src/tle_ham.inc`) ou un `tle_ham.txt` plus
+  récent sur la carte SD ; vérifié contre PyEphem (vitesse radiale à 5 m/s près, passages à la
+  seconde). Réglages dans `uplink.bin`.
+- **Sonde Hunter** (ballons-sondes météo, nouvelle, **expérimentale**) : reçoit les
+  radiosondes Vaisala RS41 entre 400 et 406 MHz avec le CC1101 du Flipper (préréglage 2-FSK
+  4800 bauds du firmware avec un filtre plus étroit, capture asynchrone) ; décodeur
+  `src/rs41.c` (recherche de l'en-tête dans les deux polarités, masque XOR, blocs à CRC 0x79,
+  0x7C et 0x7B, ECEF vers WGS84) ; écrans Receiver (avec balayage de la bande), Track (cap,
+  distance, altitude, montée, dérive), Data, Landing (vent par tranche, altitude
+  d'éclatement, prévision de la descente sous parachute) et Setup (ma position = Home zone ou
+  saisie, altitude d'éclatement, vitesse de chute, bips de chasse). Testée seulement dans
+  l'émulateur : il reste à la valider sur une vraie sonde. Réception seulement. Réglages dans
+  `sondehunter.bin`.
+- Aide sur le Flipper pour Space Shuttle, Marlin et les dix nouvelles apps : maintenir OK sur
+  une entrée du menu explique l'écran (ce qu'il montre, les touches, comment lire le résultat,
+  les limites et la précision), puis OK l'ouvre ; une entrée **Guide** présente l'app. Moteur
+  commun (`src/help.c`), textes dans `src/help_<appid>.c`.
 - Réglages partagés par toutes les apps sur la carte SD : son, thème, Home zone (12 villes,
   heure d'été comprise).
 - Émulateur (`emulator/`) : le vrai code C des apps compilé en WebAssembly sur un runtime
@@ -71,10 +130,35 @@ FW Marine, en `fap_version` 0.8 ou 0.9).
   Flipper** à partir de son dossier (`application.fam`), comme ufbt. `serve` recompile et
   recharge la page à chaque sauvegarde, `build` produit une page et un `.wasm` à déposer sur
   n'importe quelle page de l'émulateur, `run` l'exécute en natif avec un script de touches.
-  Icônes de `fap_icon_assets` générées comme fbt ; les fonctions non émulées (GPIO, radio,
-  NFC…) se lient, écrivent dans le journal et renvoient 0.
+  Icônes de `fap_icon_assets` générées comme fbt ; les fonctions non émulées (NFC,
+  infrarouge, émission radio…) se lient, écrivent dans le journal et renvoient 0.
 - Deux apps d'exemple, modèles pour démarrer : Hello Flipper (boucle classique) et Widgets
   Tour (ViewDispatcher, SceneManager et tous les modules), compilées aussi par ufbt en CI.
+- Matériel simulé dans l'émulateur : nouveaux en-têtes du SDK (`furi_hal_gpio.h`,
+  `furi_hal_resources.h` avec les broches `gpio_ext_*`, `furi_hal_i2c.h`, `furi_hal_subghz.h`
+  pour la réception, `lib/subghz/devices/cc1101_configs.h`, `power/power_service/power.h`,
+  sortie 5 V dans `furi_hal.h`, `FuriStreamBuffer` dans `furi.h`). `runtime/hw.c` : bus I2C
+  externe (prise et libération vérifiées, adresses 7 bits décalées, avec un indice quand une
+  adresse ne l'est pas), GPIO avec callbacks d'interruption, sortie 5 V, capture asynchrone
+  Sub-GHz ; les callbacks d'interruption tournent en « mode interruption », où un appel
+  bloquant, un mutex ou un `FURI_LOG` plantent comme sur un Flipper ; le matériel resté
+  allumé à la fin de l'app est signalé. Appareils simulés registre par registre : BMP280
+  (valeurs brutes inverses exactes de la compensation de la fiche technique, qui suit un
+  planeur dans les thermiques), MPU6050 (FIFO, inclinaison, bruit du sol, séismes), tube
+  Geiger sur A7 (impulsions de Poisson, seulement avec le 5 V allumé), radiosonde RS41 (lâchée
+  d'Uccle, montée à 5 m/s, éclatement à 30 km, dérive dans le courant-jet, trames encodées
+  octet par octet, GFSK avec erreurs de bits selon le niveau du signal). Tout est déterministe
+  (calculs et hasard maison, `runtime/sim.c`) : natif et WebAssembly donnent la même chose.
+  Paramètres réglables dans un quatrième panneau de la page, **Capteurs**, qui apparaît
+  quand l'app touche au matériel, par des étapes `sim:CLÉ=VALEUR` dans les exécutions native
+  et WebAssembly, et en JavaScript (`app.simParams()`, `app.sim()`, `app.simUsed()`).
+- Troisième app d'exemple, Hardware Tour : scanner I2C, interrupteur de la sortie 5 V,
+  compteur d'impulsions sur A7 par interruption ; compilée aussi par ufbt en CI.
+- Tests des nouvelles apps, lancés par `python3 emulator/build.py --test` (qui lance
+  désormais chaque `emulator/tests/*_test.py`) : `squawk_test.py`, `mendeleev_test.py`,
+  `liftoff_test.py`, `slingshot_test.py`, `thermal_test.py`, `richter_test.py`,
+  `uplink_test.py` et `rs41_test.py`, chacun avec son pilote C. Le test de fumée débranche le
+  matériel simulé en cours de route.
 - Versionnage : fichier `VERSION`, ce changelog, `tools/version.py` pour vérifier et préparer
   une version, workflow `release.yml` qui publie à chaque tag `vX.Y.Z` un pack prêt pour la
   carte SD, les `.fap` et l'émulateur.
@@ -105,5 +189,15 @@ FW Marine, en `fap_version` 0.8 ou 0.9).
   `flippywood` redirigent).
 - Mise à jour hebdomadaire des TLE : une seule release `data` remise à jour chaque lundi, au
   lieu d'une nouvelle release par semaine.
+- Moteur commun : chaque app a ses crochets `app_init` et `app_exit` ; en quittant, le
+  matériel est coupé et les réglages en attente sont enregistrés. Les nouvelles apps gardent
+  leurs réglages dans leur propre fichier (`prefs_open`, `prefs_touch`, `prefs_background`,
+  `prefs_flush` dans `src/tools.c`). Nouveaux services : `hh_append_data_file`,
+  `hh_read_data_lines`, `hh_click`, la LED blanche (`HhLedWhite`), et `src/hw.c` pour l'I2C
+  et la sortie 5 V.
+- `tools/update_tle.py` met aussi à jour les satellites radioamateurs d'Uplink :
+  `data/tle_ham.txt` et `src/tle_ham.inc`, depuis le `nasabare.txt` de l'AMSAT (le groupe
+  amateur de CelesTrak en secours) ; le workflow hebdomadaire les enregistre et publie
+  `tle_ham.txt` dans la release `data`.
 
 [Non publié]: https://github.com/dafreshtouch/flipverse/commits/dev
