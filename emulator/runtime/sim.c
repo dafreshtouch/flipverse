@@ -26,7 +26,7 @@ typedef struct {
 static SimDef defs[SimCount] = {
     [SimUnplug] = {"unplug", "Unplug every device", "", "all", 0, 1, 1, 0, false},
     [SimBmp280] = {"bmp280", "BMP280 pressure sensor, I2C 0x76", "", "i2c", 0, 1, 1, 1, false},
-    [SimVario] = {"vario", "Air: 0 thermals, 1 steady climb", "", "i2c", 0, 1, 1, 0, false},
+    [SimVario] = {"vario", "Steady climb instead of thermals", "", "i2c", 0, 1, 1, 0, false},
     [SimClimb] = {"climb", "Steady climb", "m/s", "i2c", -5, 5, 0.1, 0, false},
     [SimAlt0] = {"alt0", "Start altitude", "m", "i2c", 0, 4000, 10, 500, false},
     [SimQnh] = {"qnh", "Sea level pressure (QNH)", "hPa", "i2c", 950, 1050, 0.5, 1013.25, false},

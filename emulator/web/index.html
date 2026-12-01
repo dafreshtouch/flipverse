@@ -118,6 +118,13 @@ textarea{width:100%;min-height:130px;font:13px/1.45 ui-monospace,Menlo,monospace
 .shots{display:flex;flex-wrap:wrap;gap:8px}
 .shots img{width:128px;image-rendering:pixelated;border-radius:3px}
 .note{font-size:14px;color:var(--muted)}
+.sensors{grid-column:1/-1}
+.simgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px 24px}
+.sim{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;font-size:14px}
+.sim input[type=range]{grid-column:1/-1;width:100%;padding:0;accent-color:var(--orange)}
+.sim input[type=checkbox]{accent-color:var(--orange);width:18px;height:18px}
+.sim output{font-variant-numeric:tabular-nums;color:var(--orange);font-size:14px}
+.sim.ro span{color:var(--muted)}
 .kit{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;margin-top:28px;align-items:stretch}
 .steps{margin:0;padding:0;list-style:none;display:grid;gap:12px}
 .steps li{display:grid;gap:6px}
@@ -202,7 +209,7 @@ pre{margin:0;background:#0e0a07;border:1px solid var(--line);border-radius:7px;p
     <div class="cols">
       <div class="box bracket">
         <div class="row" style="justify-content:space-between"><h3 data-t="logs">Logs</h3><button class="btn" id="l-clear" data-t="clear">Clear</button></div>
-        <p data-t="logs-p">FURI_LOG lines of the app, and every SDK call the emulator does not do (GPIO, radio, NFC…).</p>
+        <p data-t="logs-p">FURI_LOG lines of the app, and every SDK call the emulator does not do (NFC, infrared, radio transmission…).</p>
         <ol class="log" id="log" aria-live="polite"></ol>
       </div>
       <div class="box bracket">
@@ -234,6 +241,11 @@ pre{margin:0;background:#0e0a07;border:1px solid var(--line);border-radius:7px;p
         <div class="row"><button class="btn hot" id="b-shot" data-t="shot">Screenshot</button></div>
         <div class="shots" id="shots"></div>
       </div>
+      <div class="box bracket sensors" id="sensors" hidden>
+        <h3 data-t="sensors">Sensors</h3>
+        <p data-t="sensors-p">The app talks to the GPIO header or the radio: these simulated devices answer, register by register. Change the world they measure, or unplug them.</p>
+        <div class="simgrid" id="sim-list"></div>
+      </div>
     </div>
 
     <div class="kit" id="kit">
@@ -246,8 +258,8 @@ pre{margin:0;background:#0e0a07;border:1px solid var(--line);border-radius:7px;p
           <li><b data-t="s4">4. Or test headless, with sanitizers and screenshots</b><pre>python3 flipverse/emulator/flipemu.py run path/to/my_app ok down shot:menu.png</pre></li>
         </ol>
         <div class="emulated">
-          <div><b data-t="em-yes">Emulated</b><br><span data-t="em-yes-l">threads, queues, mutexes, timers, strings, view ports, ViewDispatcher, SceneManager, Submenu, VariableItemList, TextInput, Popup, DialogEx, TextBox, Widget, notifications, storage, dialogs, icons from fap_icon_assets</span></div>
-          <div><b data-t="em-no">Not emulated</b><br><span data-t="em-no-l">GPIO, Sub-GHz, NFC, RFID, infrared, Bluetooth, USB: the calls link, do nothing, return 0 and show up in the logs</span></div>
+          <div><b data-t="em-yes">Emulated</b><br><span data-t="em-yes-l">threads, queues, mutexes, timers, strings, view ports, ViewDispatcher, SceneManager, Submenu, VariableItemList, TextInput, Popup, DialogEx, TextBox, Widget, notifications, storage, dialogs, icons from fap_icon_assets; GPIO, I2C, 5 V output and Sub-GHz reception with simulated devices (BMP280, MPU6050, Geiger tube, RS41 radiosonde)</span></div>
+          <div><b data-t="em-no">Not emulated</b><br><span data-t="em-no-l">SPI, NFC, RFID, infrared, Bluetooth, USB, radio transmission: the calls link, do nothing, return 0 and show up in the logs</span></div>
         </div>
       </div>
       <div class="drop bracket" id="drop">
@@ -279,14 +291,15 @@ const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { 
 const FR = {
   sub: "Les vraies apps Flipper Zero, leur propre code C compilé en WebAssembly, sur un runtime qui fait ce que fait le firmware.",
   open: "Lancer ton app", 'k-dpad': "Croix directionnelle", 'k-back': "Retour", 'k-hold': "Maintenir", 'k-long': "Appui long à 300 ms, puis une répétition toutes les 150 ms",
-  rack: "Les cartouches", logs: "Journal", clear: "Effacer", 'logs-p': "Les lignes FURI_LOG de l'app, et chaque appel du SDK que l'émulateur ne fait pas (GPIO, radio, NFC…).",
+  rack: "Les cartouches", logs: "Journal", clear: "Effacer", 'logs-p': "Les lignes FURI_LOG de l'app, et chaque appel du SDK que l'émulateur ne fait pas (NFC, infrarouge, émission radio…).",
+  sensors: "Capteurs", 'sensors-p': "L'app parle au connecteur GPIO ou à la radio : ces appareils simulés lui répondent, registre par registre. Change le monde qu'ils mesurent, ou débranche-les.",
   sd: "Carte SD", 'sd-p': "Partagée par toutes les apps, gardée dans ce navigateur. Le /data d'une app est /ext/apps_data/<appid>.",
   save: "Enregistrer", delete: "Supprimer", upload: "Ajouter un fichier", wipe: "Vider la carte", 'sd-note': "Les apps relisent leurs fichiers au démarrage.",
   run: "Exécution", 'sound-off': "Son coupé", 'sound-on': "Son actif", pause: "Pause", resume: "Reprendre", restart: "Relancer l'app",
   'clock-p': "L'horloge du Flipper : l'heure locale de l'ordinateur, ou une heure choisie.", 'clk-real': "Heure de l'ordinateur", 'clk-custom': "Heure choisie", speed: "Vitesse de l'horloge", shot: "Capture d'écran",
   kit: "Ton app dans l'émulateur", s1: "1. Récupère l'émulateur", s2: "2. Sers ton app : recompilée et rechargée à chaque sauvegarde", s3: "3. Ou fabrique une page et un .wasm à partager", s4: "4. Ou teste sans écran, avec sanitizers et captures",
-  'em-yes': "Émulé", 'em-yes-l': "threads, files de messages, mutex, timers, chaînes, view ports, ViewDispatcher, SceneManager, Submenu, VariableItemList, TextInput, Popup, DialogEx, TextBox, Widget, notifications, stockage, dialogues, icônes de fap_icon_assets",
-  'em-no': "Non émulé", 'em-no-l': "GPIO, Sub-GHz, NFC, RFID, infrarouge, Bluetooth, USB : les appels se lient, ne font rien, renvoient 0 et apparaissent dans le journal",
+  'em-yes': "Émulé", 'em-yes-l': "threads, files de messages, mutex, timers, chaînes, view ports, ViewDispatcher, SceneManager, Submenu, VariableItemList, TextInput, Popup, DialogEx, TextBox, Widget, notifications, stockage, dialogues, icônes de fap_icon_assets ; GPIO, I2C, sortie 5 V et réception Sub-GHz avec des appareils simulés (BMP280, MPU6050, tube Geiger, radiosonde RS41)",
+  'em-no': "Non émulé", 'em-no-l': "SPI, NFC, RFID, infrarouge, Bluetooth, USB, émission radio : les appels se lient, ne font rien, renvoient 0 et apparaissent dans le journal",
   drop: "Dépose un .wasm ici", 'drop-p': "Fabriqué par flipemu.py, il démarre aussitôt. Rien ne quitte ton ordinateur.", choose: "Choisir un fichier",
   foot: "Flipverse, © 2026 dafreshtouch, licence MIT, écrit avec Claude (Anthropic).",
   running: "en marche", paused: "en pause", closed: "fermée", crashed: "plantée", threads: "threads",
@@ -318,7 +331,7 @@ function applyLang() {
   $('b-lang').textContent = lang === 'fr' ? 'EN' : 'FR';
   $('b-sound').textContent = t(soundOn ? 'sound-on' : 'sound-off');
   $('b-pause').textContent = t(paused ? 'resume' : 'pause');
-  renderRack(); showApp(); renderFiles();
+  renderRack(); showApp(); renderFiles(); renderSensors(true);
 }
 
 /* ---------- SD card, audio ---------- */
@@ -412,7 +425,7 @@ let launching = 0;
 async function launch(e, push) {
   const id = ++launching;
   releaseAll(); tone(0, 0); setLed(0, 0, 0);
-  app = null; cur = e; exitCode = null; crash = null; lit = true; frame = new Uint8Array(1024); dirty = true;
+  app = null; cur = e; exitCode = null; crash = null; lit = true; frame = new Uint8Array(1024); dirty = true; simShown = -1; $('sensors').hidden = true;
   renderRack(); showApp(); overlay();
   addLog('sep', `▶ ${e.name}${e.version ? ' v' + e.version : ''}`);
   if (push && !e.yours) history.replaceState(null, '', '#' + e.id.replace(/_/g, '-'));
@@ -494,8 +507,56 @@ function loop(now) {
     const th = app ? app.threads.size : 0;
     $('status').textContent = `${state} · ${th} ${t('threads')} · ${clockText(unixNow())}` + (held.size ? ' · ' + [...held].map(k => ['Up', 'Down', 'Right', 'Left', 'OK', 'Back'][k]).join('+') : '');
     $('clockmark').textContent = clockText(unixNow()).slice(11, 16);
+    renderSensors(false);
+    refreshSensors();
   }
   requestAnimationFrame(loop);
+}
+
+/* ---------- Simulated hardware (runtime/sim.c) ---------- */
+const SIM_FR = {
+  unplug: 'Tout débrancher', bmp280: 'Capteur de pression BMP280, I2C 0x76', vario: 'Montée constante au lieu des thermiques',
+  climb: 'Montée constante', alt0: 'Altitude de départ', qnh: 'Pression au niveau de la mer (QNH)', temp: "Air au départ",
+  mpu6050: 'Accéléromètre MPU6050, I2C 0x68', pga: 'Séisme : accélération maximale', quake_every: 'Un séisme toutes les',
+  noise: 'Bruit du sol', tilt_x: 'Inclinaison X', tilt_y: 'Inclinaison Y', geiger: 'Compteur Geiger sur A7, alimenté en 5 V',
+  cpm: 'Radioactivité', sonde: 'Radiosonde RS41 en vol', sonde_mhz: 'Sa fréquence', otg: 'Sortie 5 V (OTG)',
+  alt: 'Altitude du planeur', pulses: 'Impulsions Geiger', sonde_alt: 'Altitude de la sonde', sonde_km: 'Distance depuis Bruxelles',
+  rssi: 'Signal au Flipper',
+};
+const SIM_GROUPS = { all: 15, i2c: 1, gpio: 6, subghz: 8 };
+let simShown = -1;
+const simLabel = p => (lang === 'fr' && SIM_FR[p.key]) || p.label;
+function simValue(p) {
+  if (p.min === 0 && p.max === 1 && p.step === 1) return p.value > 0.5 ? (lang === 'fr' ? 'oui' : 'on') : (lang === 'fr' ? 'non' : 'off');
+  const dec = p.step >= 1 ? 0 : Math.min(3, Math.ceil(-Math.log10(p.step) - 1e-9));
+  return p.value.toFixed(dec) + (p.unit ? ' ' + p.unit : '');
+}
+function renderSensors(force) {
+  const used = app && app.simUsed ? app.simUsed() : 0;
+  if (used === simShown && !force) return;
+  simShown = used;
+  $('sensors').hidden = !used;
+  if (!used) return;
+  const params = app.simParams().filter(p => SIM_GROUPS[p.group] & used);
+  $('sim-list').innerHTML = params.map(p => {
+    const label = esc(simLabel(p));
+    if (p.ro) return `<div class="sim ro"><span>${label}</span><output data-sim-val="${p.key}">${esc(simValue(p))}</output></div>`;
+    if (p.min === 0 && p.max === 1 && p.step === 1) {
+      return `<label class="sim"><span>${label}</span><input type="checkbox" data-sim="${p.key}"${p.value > 0.5 ? ' checked' : ''}></label>`;
+    }
+    return `<label class="sim"><span>${label}</span><output data-sim-val="${p.key}">${esc(simValue(p))}</output>` +
+      `<input type="range" data-sim="${p.key}" min="${p.min}" max="${p.max}" step="${p.step}" value="${p.value}"></label>`;
+  }).join('');
+  $('sim-list').querySelectorAll('[data-sim]').forEach(el => {
+    el.oninput = () => { if (app) app.sim(el.dataset.sim, el.type === 'checkbox' ? (el.checked ? 1 : 0) : +el.value); refreshSensors(); };
+  });
+}
+function refreshSensors() {
+  if (!app || $('sensors').hidden) return;
+  for (const p of app.simParams()) {
+    const out = document.querySelector(`[data-sim-val="${p.key}"]`);
+    if (out) out.textContent = simValue(p);
+  }
 }
 
 /* ---------- Panels ---------- */

@@ -40,7 +40,7 @@ jobs:
           version="${GITHUB_REF_NAME#v}"
           mkdir -p pack/apps/Flipverse pack/apps_data/flipverse
           cp dist/*.fap pack/apps/Flipverse/
-          cp data/tle.txt pack/apps_data/flipverse/
+          cp data/tle.txt data/tle_ham.txt pack/apps_data/flipverse/
           (cd pack && zip -r "../flipverse-$version-sd-card.zip" .)
 
       - name: Publish release
@@ -49,7 +49,7 @@ jobs:
         run: |
           version="${GITHUB_REF_NAME#v}"
           python3 tools/version.py notes "$version" > notes.md
-          gh release create "$GITHUB_REF_NAME" "flipverse-$version-sd-card.zip" dist/*.fap data/tle.txt emulator/dist/flipverse-emulator.html \
+          gh release create "$GITHUB_REF_NAME" "flipverse-$version-sd-card.zip" dist/*.fap data/tle.txt data/tle_ham.txt emulator/dist/flipverse-emulator.html \
             --title "Flipverse $version" \
             --notes-file notes.md \
             --verify-tag \
