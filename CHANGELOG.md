@@ -13,6 +13,26 @@ dans le [README](README.fr.md#versions-et-releases), section *Versions et releas
 
 ### Modifié
 
+- **Une build par firmware** : chaque release publie un pack carte SD et un jeu de `.fap`
+  pour le firmware officiel, Unleashed et Momentum
+  (`flipverse-X.Y.Z-<firmware>-sd-card.zip`, `<app>-<firmware>.fap`, avec `official`,
+  `unleashed` ou `momentum`). Un `.fap` ne se lance que sur un firmware de la même version
+  d'API, et Momentum (API 87) n'en est pas au même point que l'officiel et Unleashed (API 88) :
+  les `.fap` de la 0.9.0, compilés pour Momentum seulement, donnent une erreur d'API sur les
+  deux autres. Les notes de release donnent la version d'API de chaque build ; le README
+  explique comment reconnaître son firmware.
+- La petite police 5x7 des apps (`FontBatteryPercent`, propre à Momentum et Unleashed) est
+  maintenant embarquée dans chaque `.fap` (`hh_font_small`, `src/gfx.c`) : le firmware
+  officiel ne l'a pas, et les apps ne compilaient pas pour lui. Rendu inchangé. L'exemple
+  Widgets Tour inclut `storage/storage.h` pour `EXT_PATH` et n'a plus de ligne verrouillée
+  (`variable_item_set_locked`, absent du firmware officiel).
+- `build.yml` compile les apps et les exemples de l'émulateur pour les trois firmwares ; le
+  nom de chaque artifact donne le firmware et sa version d'API. Le nouveau workflow
+  réutilisable `fap.yml` fait la même compilation pour `release.yml` et `update-data.yml`.
+- La release `data` hebdomadaire publie elle aussi les `.fap` des trois firmwares : le lien
+  stable de Space Shuttle devient `…/releases/download/data/space_shuttle-<firmware>.fap`
+  (de même pour Uplink).
+
 - `release.yml` publie aussi la release quand `main` reçoit un `VERSION` sans release : il
   crée alors lui-même le tag `vX.Y.Z` sur ce commit. Pousser le tag n'est plus nécessaire.
 - Les jobs qui construisent l'émulateur (`build.yml`, `release.yml`) tournent sur Ubuntu

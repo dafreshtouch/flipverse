@@ -636,7 +636,7 @@ static void calendar_draw(Canvas* canvas, App* app) {
     canvas_draw_str_aligned(canvas, 126, 8, AlignRight, AlignBottom, ">");
 
     hh_fg(canvas, app);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str(canvas, 1, 17, "Wk");
     for(int32_t col = 0; col < 7; col++) {
         canvas_draw_str_aligned(canvas, 23 + col * 15, 17, AlignCenter, AlignBottom, heads[col]);

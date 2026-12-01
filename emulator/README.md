@@ -72,7 +72,7 @@ ufbt as well:
 | Example | Shows |
 | --- | --- |
 | [hello_flipper](examples/hello_flipper/) | The classic loop: view port, message queue fed by the input callback and a timer, mutex, notifications, a file in the app's data folder, an icon from `fap_icon_assets` |
-| [widgets_tour](examples/widgets_tour/) | A bigger app: ViewDispatcher and SceneManager, Submenu, VariableItemList (with a locked row), TextInput, Popup with a timeout, DialogEx, TextBox, Widget, a custom View with an animated icon, the file browser and a message box |
+| [widgets_tour](examples/widgets_tour/) | A bigger app: ViewDispatcher and SceneManager, Submenu, VariableItemList, TextInput, Popup with a timeout, DialogEx, TextBox, Widget, a custom View with an animated icon, the file browser and a message box |
 | [hardware_tour](examples/hardware_tour/) | The GPIO header: an I2C scanner (pins 15 and 16) that names the sensors it knows from their identity register, the 5 V output of pin 1 switched through the power service, and a pulse counter on A7 (pin 2) with an interrupt callback that only counts, after pausing the firmware's Expansion service that shares its interrupt line. Back switches the 5 V off, removes the callback and turns the Expansion service back on |
 
 ### In the page

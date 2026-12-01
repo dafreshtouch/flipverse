@@ -10,13 +10,14 @@ mentions que leurs licences demandent.
 | Police Helvetica Bold 8 (`helvB08`) | `emulator/third_party/u8g2/u8g2_fonts.c` | Adobe Systems, Digital Equipment Corporation | Licence X11 d'Adobe et DEC |
 | Police HaxrCorp 4089 | idem | sahwar | CC BY-SA 3.0 |
 | Polices ProFont 11 et 22 | idem | Carl Osterwald, Stephen C. Gilardi, Andrew Welch | MIT |
-| Police 5x7 (X11 misc-fixed) | idem | projet X11 | Domaine public |
+| Police 5x7 (X11 misc-fixed) | idem, et `src/gfx.c` | projet X11 | Domaine public |
 | Masque terre / mer | `src/worldmap.c` | Todd Karin (global-land-mask), d'après les données GLOBE de la NOAA | MIT |
 | Constantes de marée des ports européens (adaptées) | `src/tide_ports.inc`, `data/tide_ports.json`, `data/tides/Example.csv` | Michael G. Hart-Davis, Denise Dettmering, Florian Seitz (DGFI-TUM), TICON-3 | CC BY 4.0 |
 
 Les cinq polices sont celles du firmware du Flipper Zero. Les `.fap` ne les contiennent pas
-(le firmware les fournit) ; seul l'émulateur les embarque, dans ses sources et dans la page
-HTML qu'il produit.
+(le firmware les fournit), sauf la 5x7 : le firmware officiel ne l'a pas (Momentum et
+Unleashed l'appellent `FontBatteryPercent`), donc chaque `.fap` l'embarque (`src/gfx.c`).
+L'émulateur les embarque toutes, dans ses sources et dans la page HTML qu'il produit.
 
 ## u8g2
 

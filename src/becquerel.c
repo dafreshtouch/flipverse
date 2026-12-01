@@ -218,7 +218,7 @@ static void draw_counter(Canvas* canvas, App* app) {
         int32_t mx = x0 + (int32_t)(mark * (w - 2));
         canvas_draw_line(canvas, mx, y - 2, mx, y + 7);
     }
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str(canvas, 2, 63, "natural");
     canvas_draw_str(canvas, 58, 63, "raised");
     canvas_draw_str_aligned(canvas, 126, 63, AlignRight, AlignBottom, "high");
@@ -256,7 +256,7 @@ static void draw_history(Canvas* canvas, App* app) {
         if(h) canvas_draw_box(canvas, x, 58 - h, bar, h);
     }
     canvas_draw_line(canvas, 0, 58, 127, 58);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     snprintf(buf, sizeof(buf), "max %u%s", top, minutes ? "/min" : "/s");
     canvas_draw_str_aligned(canvas, 64, 64, AlignCenter, AlignBottom, buf);
     canvas_draw_str(canvas, 2, 64, minutes ? "-2 h" : "-60 s");
@@ -283,7 +283,7 @@ static void draw_dose(Canvas* canvas, App* app) {
     } refs[] = {
         {"a banana", 0.1f}, {"a dental X-ray", 5.0f}, {"a flight Paris-NY", 40.0f}, {"a chest CT scan", 7000.0f},
     };
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     for(uint8_t i = 0; i < COUNT_OF(refs); i++) {
         float r = dose / refs[i].usv;
         if(r >= 1.0f) {
@@ -327,7 +327,7 @@ static void draw_wiring(Canvas* canvas, App* app) {
         canvas_draw_str(canvas, 90, y, board[i]);
     }
     canvas_draw_frame(canvas, 86, 12, 38, 34);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str(canvas, 2, 53, "5V signal: use 10k/20k");
     snprintf(buf, sizeof(buf), "5 V %s, %lu pulses", hw_otg_is_on() ? "on" : "off", (unsigned long)gh.total);
     canvas_draw_str(canvas, 2, 61, buf);

@@ -1158,7 +1158,7 @@ static void draw_depth(Canvas* canvas, App* app) {
     } else {
         verdict = "TOO SHALLOW NOW";
     }
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_box(canvas, 0, 48, HH_W, 8);
     hh_bg(canvas, app);
     canvas_draw_str(canvas, 2, 55, verdict);
@@ -1242,7 +1242,7 @@ static void header(Canvas* canvas, App* app, const char* left, const char* right
     canvas_set_font(canvas, FontPrimary);
     canvas_draw_str(canvas, 2, 9, left);
     int32_t used = 2 + canvas_string_width(canvas, left);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     if(right && used + 4 + canvas_string_width(canvas, right) <= 126) {
         canvas_draw_str_aligned(canvas, 126, 8, AlignRight, AlignBottom, right);
     }
@@ -1278,7 +1278,7 @@ static void draw_table(Canvas* canvas, App* app) {
         }
     }
     if(!has_heights(app->tide_port) && port_family(app->tide_port) == FamilyTable) {
-        canvas_set_font(canvas, FontBatteryPercent);
+        hh_font_small(canvas);
         if(!t->event_count) canvas_draw_str(canvas, 2, 46, "No tide this day in your table");
         canvas_draw_str(canvas, 2, 55, "Times from your table");
         canvas_draw_str(canvas, 2, 63, "No heights in the file");
@@ -1286,7 +1286,7 @@ static void draw_table(Canvas* canvas, App* app) {
     }
     if(!has_heights(app->tide_port)) {
         const TidePort* p = &tide_ports[app->tide_port];
-        canvas_set_font(canvas, FontBatteryPercent);
+        hh_font_small(canvas);
         snprintf(
             buf,
             sizeof(buf),
@@ -1303,7 +1303,7 @@ static void draw_table(Canvas* canvas, App* app) {
 
     // Aujourd'hui : niveau actuel et sens de la maree
     int32_t local = local_now(app);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     if(local / 1440 == t->day) {
         int32_t minute = local % 1440, i = minute / 6;
         int32_t cm = t->curve[i] + (t->curve[i + 1] - t->curve[i]) * (minute % 6) / 6;
@@ -1362,7 +1362,7 @@ static void draw_curve(Canvas* canvas, App* app) {
         prev_y = y;
     }
     // Graduations : toutes les 6 heures
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     for(int32_t h = 0; h <= 24; h += 6) {
         int32_t x = left + h * 5;
         canvas_draw_line(canvas, x, bottom + 3, x, bottom + 4);
@@ -1421,7 +1421,7 @@ static void draw_springs(Canvas* canvas, App* app) {
         if(spring < 0 && sm[d] >= sm[d - 1] && sm[d] > sm[d + 1]) spring = d;
         if(neap < 0 && sm[d] <= sm[d - 1] && sm[d] < sm[d + 1]) neap = d;
     }
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     for(int32_t d = 1; d <= TIDE_DAYS; d++) {
         // Hauteur de barre : de 5 px (plus petit marnage) a 24 px (plus grand)
         int32_t x = 1 + (d - 1) * 8, h = 5 + (r[d] - lo) * 19 / (hi > lo ? hi - lo : 1);
@@ -1497,7 +1497,7 @@ static void draw_course(Canvas* canvas, App* app) {
     fmt_latlon(lo, sizeof(lo), b->lon, 'E', 'W');
     snprintf(buf, sizeof(buf), "To %s %s", la, lo);
     canvas_draw_str(canvas, 1, 51, buf);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     snprintf(buf, sizeof(buf), "Var %d%c  Straight line", abs(app->nav_var), app->nav_var >= 0 ? 'E' : 'W');
     canvas_draw_box(canvas, 0, 56, HH_W, 8);
     hh_bg(canvas, app);

@@ -93,7 +93,7 @@ void help_draw(Canvas* canvas, App* app) {
     hh_bg(canvas, app);
     canvas_set_font(canvas, FontPrimary);
     canvas_draw_str(canvas, 3, 10, h->topic->title);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str_aligned(canvas, HH_W - 3, 9, AlignRight, AlignBottom, "?");
     hh_fg(canvas, app);
 

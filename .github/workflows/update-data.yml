@@ -1,10 +1,11 @@
 name: Weekly data update
 
 # Chaque lundi : telecharge les elements orbitaux (TLE) a jour, les enregistre dans le depot,
-# recompile les apps et remet a jour la release "data" (pre-release, distincte des versions
-# vX.Y.Z) avec les .fap et le fichier tle.txt. Liens stables :
+# recompile les apps pour chaque firmware (fap.yml) et remet a jour la release "data"
+# (pre-release, distincte des versions vX.Y.Z) avec les .fap et les fichiers TLE. Liens stables :
 #   https://github.com/dafreshtouch/flipverse/releases/download/data/tle.txt
-#   https://github.com/dafreshtouch/flipverse/releases/download/data/space_shuttle.fap
+#   https://github.com/dafreshtouch/flipverse/releases/download/data/space_shuttle-momentum.fap
+#   (space_shuttle-official.fap, space_shuttle-unleashed.fap, uplink-<firmware>.fap de meme)
 
 on:
   schedule:
@@ -17,6 +18,8 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -37,21 +40,45 @@ jobs:
             git push
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
+          # Les .fap sont compiles sur ce commit, donnees du jour comprises
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
-      - name: Build with ufbt (Momentum SDK)
-        uses: flipperdevices/flipperzero-ufbt-action@v0.1
-        id: build-app
+  fap:
+    needs: update
+    uses: ./.github/workflows/fap.yml
+    with:
+      ref: ${{ needs.update.outputs.sha }}
+
+  publish:
+    needs: [update, fap]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
         with:
-          sdk-channel: release
-          sdk-index-url: https://up.momentum-fw.dev/firmware/directory.json
+          ref: ${{ needs.update.outputs.sha }}
+
+      - name: Download .fap files
+        uses: actions/download-artifact@v4
+        with:
+          pattern: fap-*
+          path: fap/
+
+      - name: Name each .fap after its firmware
+        run: |
+          mkdir -p assets
+          for firmware in official unleashed momentum; do
+            for f in fap/fap-$firmware/apps/*.fap; do
+              cp "$f" "assets/$(basename "$f" .fap)-$firmware.fap"
+            done
+          done
 
       - name: Publish data release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete data --yes --cleanup-tag 2>/dev/null || true
-          gh release create data dist/*.fap data/tle.txt data/tle_ham.txt \
+          gh release create data assets/*.fap data/tle.txt data/tle_ham.txt \
             --title "Weekly data $(date -u +%Y-%m-%d)" \
-            --notes "Fresh satellite data (TLE) and apps rebuilt with it, every Monday. Copy tle.txt and tle_ham.txt to SD Card/apps_data/flipverse/, or the .fap files to SD Card/apps/Flipverse/. Versioned releases are the vX.Y.Z ones." \
+            --notes "Fresh satellite data (TLE) and apps rebuilt with it, every Monday. Copy tle.txt and tle_ham.txt to SD Card/apps_data/flipverse/, or the .fap files to SD Card/apps/Flipverse/: pick the ones named after your firmware (-official, -unleashed or -momentum). Versioned releases are the vX.Y.Z ones." \
             --prerelease \
             --latest=false

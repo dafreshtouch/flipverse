@@ -523,10 +523,11 @@ Ce sont des propositions de départ, à réécrire avec ta voix.
 ## 23. Informations pratiques
 
 - Dépôt : `github.com/dafreshtouch/flipverse`
-- Compatibilité : Flipper Zero, firmware Momentum (testé dans l'émulateur du dépôt, compilé
-  pour Momentum).
-- Installation : le pack `flipverse-X.Y.Z-sd-card.zip` de chaque release, à décompresser à
-  la racine de la carte SD ; il contient les dix-huit apps.
+- Compatibilité : Flipper Zero, firmwares officiel, Unleashed et Momentum (une build par
+  firmware, testé dans l'émulateur du dépôt).
+- Installation : le pack `flipverse-X.Y.Z-<firmware>-sd-card.zip` de chaque release
+  (`official`, `unleashed` ou `momentum`), à décompresser à la racine de la carte SD ; il
+  contient les dix-huit apps.
 - Matériel : Thermal, Richter et Becquerel demandent un petit module branché sur le GPIO
   (de 3 à 25 euros environ, voir la section *Matériel* du README) ; Sonde Hunter se sert de la
   radio du Flipper ; les autres apps n'ont besoin de rien.

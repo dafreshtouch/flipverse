@@ -145,7 +145,7 @@ static void draw_wind(Canvas* canvas, App* app) {
         float ax = ox + sinf(heading * RAD) * c->tas * k, ay = oy - cosf(heading * RAD) * c->tas * k;
         float gx = ox + sinf(c->tc * RAD) * gs * k, gy = oy - cosf(c->tc * RAD) * gs * k;
         canvas_draw_circle(canvas, 34, 38, 26);
-        canvas_set_font(canvas, FontBatteryPercent);
+        hh_font_small(canvas);
         canvas_draw_str_aligned(canvas, 34, 13, AlignCenter, AlignTop, "N");
         arrow(canvas, ox, oy, ax, ay, false);
         arrow(canvas, ax, ay, gx, gy, true);
@@ -162,7 +162,7 @@ static void draw_wind(Canvas* canvas, App* app) {
         canvas_draw_str(canvas, 70, 41, buf);
         snprintf(buf, sizeof(buf), "WCA %ld%s", lroundf(fabsf(wca)), wca >= 0.0f ? "R" : "L");
         canvas_draw_str(canvas, 70, 51, buf);
-        canvas_set_font(canvas, FontBatteryPercent);
+        hh_font_small(canvas);
         canvas_draw_str(canvas, 70, 57, "dots: wind");
         canvas_draw_str(canvas, 70, 63, "bold: ground");
         return;
@@ -251,7 +251,7 @@ static void draw_crosswind(Canvas* canvas, App* app) {
     fmt_components(buf, sizeof(buf), head, cross);
     canvas_set_font(canvas, FontPrimary);
     canvas_draw_str(canvas, 2, 56, buf);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     if(c->xw_gust > c->xw_spd) {
         aero_wind_components(rwy, c->xw_dir, c->xw_gust, &head, &cross);
         fmt_components(val, sizeof(val), head, cross);
@@ -267,7 +267,7 @@ static void draw_crosswind(Canvas* canvas, App* app) {
     int32_t cx = 106, cy = 38;
     canvas_draw_frame(canvas, cx - 6, 14, 13, 49);
     for(int32_t y = 22; y < 54; y += 7) canvas_draw_line(canvas, cx, y, cx, y + 3);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     snprintf(val, sizeof(val), "%02u", c->rwy);
     canvas_draw_str_aligned(canvas, cx + 1, 61, AlignCenter, AlignBottom, val);
     snprintf(val, sizeof(val), "%02u", (unsigned)((c->rwy + 17) % 36 + 1));
@@ -589,7 +589,7 @@ static void draw_transponder(Canvas* canvas, App* app) {
 
     // La face du transpondeur
     canvas_draw_rframe(canvas, 2, 13, 124, 30, 3);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str(canvas, 7, 21, "SQUAWK");
     canvas_draw_str(canvas, 7, 39, "ALT");
     bool ident = s->ident && (app->ticks / 5) % 2 == 0;
@@ -682,7 +682,7 @@ static void draw_lights(Canvas* canvas, App* app) {
     }
     canvas_set_font(canvas, FontPrimary);
     canvas_draw_str(canvas, 33, 22, l->name);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str(canvas, 33, 29, on ? (l->color == 2 ? "white" : red ? "red" : "green") : "");
 
     canvas_draw_str(canvas, 2, 37, "IN FLIGHT");

@@ -173,7 +173,7 @@ void tools_header(Canvas* canvas, App* app, const char* title, const char* right
     canvas_set_font(canvas, FontPrimary);
     canvas_draw_str(canvas, 2, 9, title);
     int32_t used = 2 + canvas_string_width(canvas, title);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     if(right && used + 4 + canvas_string_width(canvas, right) <= 126) {
         canvas_draw_str_aligned(canvas, 126, 8, AlignRight, AlignBottom, right);
     }
@@ -216,7 +216,7 @@ void tools_field_deg(Canvas* canvas, App* app, int32_t x, int32_t y, int32_t w, 
 
 void tools_hint(Canvas* canvas, App* app, const char* text) {
     hh_fg(canvas, app);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str_aligned(canvas, HH_W / 2, 63, AlignCenter, AlignBottom, text);
     canvas_set_font(canvas, FontSecondary);
 }

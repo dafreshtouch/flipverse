@@ -220,7 +220,7 @@ static void draw_detector(Canvas* canvas, App* app) {
     tools_fixed(a, sizeof(a), thr, 1);
     tools_field(canvas, app, 0, 37, 63, "Trigger", a, s->field == 0);
     tools_field(canvas, app, 64, 37, 64, "Alarm", c->alarm ? "on" : "off", s->field == 1);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     if(rh.ev_count) {
         const Quake* q = &rh.events[0];
         fmt_time(a, sizeof(a), q->start);
@@ -248,7 +248,7 @@ static void draw_events(Canvas* canvas, App* app) {
     if(s->sel >= rh.ev_count) s->sel = 0;
     const Quake* q = &rh.events[s->sel];
     hh_big_text(canvas, 2, 14, seismo_roman(q->mmi10 / 10.0f), 3);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str(canvas, 2, 43, "intensity");
     canvas_set_font(canvas, FontSecondary);
     fmt_time(a, sizeof(a), q->start);
@@ -311,7 +311,7 @@ static void draw_wiring(Canvas* canvas, App* app) {
         canvas_draw_str(canvas, 90, y, chip[i]);
     }
     canvas_draw_frame(canvas, 86, 12, 38, 38);
-    canvas_set_font(canvas, FontBatteryPercent);
+    hh_font_small(canvas);
     canvas_draw_str(canvas, 2, 56, "AD0: GND=0x68 3V3=0x69");
     if(rh.mpu.ok) {
         snprintf(buf, sizeof(buf), "Found at 0x%02X (id 0x%02X)", rh.mpu.addr, rh.mpu.who);

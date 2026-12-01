@@ -46,8 +46,8 @@ void widgets_tour_scene_settings_on_enter(void* context) {
     item = variable_item_list_add(list, "LED", COUNT_OF(led_names), led_changed, app);
     variable_item_set_current_value_index(item, app->led);
     variable_item_set_current_value_text(item, led_names[app->led]);
-    item = variable_item_list_add(list, "Pro mode", 1, NULL, app);
-    variable_item_set_locked(item, true, "Locked in\nthis demo");
+    // Pas de ligne verrouillee (variable_item_set_locked) : le firmware officiel ne l'a pas,
+    // seuls Momentum et Unleashed l'ajoutent, et l'exemple doit compiler partout
     view_dispatcher_switch_to_view(app->view_dispatcher, WidgetsTourViewSettings);
 }
 
