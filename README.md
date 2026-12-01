@@ -98,7 +98,7 @@ any older copy of the same app first, so that it does not show up twice.
 
 The apps show up in `Apps > Flipverse`. Builds of the latest commit, for each firmware, are
 also in the repository's **Actions** tab (latest *Build* run, *Artifacts* section, for example
-`flipverse-flipverse-momentum-api87`).
+`flipverse-flipverse-momentum-api87.1`).
 
 If the Flipper shows an API version error on launch, the `.fap` does not match the firmware:
 take the build for your firmware, update the firmware if it is older than the release, or
