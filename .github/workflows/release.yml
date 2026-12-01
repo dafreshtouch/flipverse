@@ -38,9 +38,10 @@ jobs:
         run: |
           # A decompresser a la racine de la carte SD : apps/Flipverse/ et apps_data/flipverse/
           version="${GITHUB_REF_NAME#v}"
-          mkdir -p pack/apps/Flipverse pack/apps_data/flipverse
+          mkdir -p pack/apps/Flipverse pack/apps_data/flipverse/tides
           cp dist/*.fap pack/apps/Flipverse/
           cp data/tle.txt data/tle_ham.txt pack/apps_data/flipverse/
+          cp data/tides/README.txt pack/apps_data/flipverse/tides/
           (cd pack && zip -r "../flipverse-$version-sd-card.zip" .)
 
       - name: Publish release

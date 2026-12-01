@@ -5,3 +5,4 @@ emulator/build/
 *.fap
 __pycache__/
 emulator/examples/*/build/
+.cache/

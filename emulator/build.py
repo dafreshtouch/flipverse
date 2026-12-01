@@ -58,6 +58,8 @@ def sd_defaults():
     files = {}
     for txt in sorted((ROOT / "data").glob("tle*.txt")):
         files["/ext/apps_data/flipverse/" + txt.name] = base64.b64encode(txt.read_bytes()).decode()
+    for table in sorted((ROOT / "data" / "tides").glob("*")):  # tables de marees de Marlin
+        files["/ext/apps_data/flipverse/tides/" + table.name] = base64.b64encode(table.read_bytes()).decode()
     return files
 
 
@@ -152,6 +154,7 @@ def fresh_sd(path):
     (path / "apps_data" / "flipverse").mkdir(parents=True)
     for txt in (ROOT / "data").glob("tle*.txt"):
         shutil.copy(txt, path / "apps_data" / "flipverse" / txt.name)
+    shutil.copytree(ROOT / "data" / "tides", path / "apps_data" / "flipverse" / "tides")
 
 
 def smoke_test(spec, binary):

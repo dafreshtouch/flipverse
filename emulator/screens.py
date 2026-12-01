@@ -56,9 +56,13 @@ APPS = {
     ]),
     "marlin": ("Marlin", "sea", [
         ("Menu", []),
-        ("Tide curve", ["down", "ok", "wait:10"]),
-        ("Depth & draft", ["down", "down", "ok", "wait:10"]),
-        ("Course & distance", ["down", "down", "down", "down", "ok", "wait:5"]),
+        ("Tide port: regions", ["down", "ok", "left"]),
+        ("Tide port: Brittany", ["down", "ok", "left"] + ["down"] * 4 + ["right"]),
+        ("Tide table: Brest", ["down", "ok", "left"] + ["down"] * 4 + ["right", "down", "down", "ok", "wait:5"]),
+        ("Tide curve: Le Havre", ["down", "ok", "left", "down", "down", "down", "right", "down", "ok", "wait:5",
+                                  "back", "down", "ok", "wait:10"]),
+        ("Table from the SD card", ["down", "ok", "left", "up", "right", "ok", "down"]),
+        ("Depth & draft", ["down", "down", "down", "ok", "wait:10"]),
         ("Course to steer", ["up", "up", "up", "up", "up", "ok", "ok"]),
         ("Anchoring", ["up", "up", "up", "up", "up", "ok", "down", "down", "down", "ok"]),
     ]),
@@ -187,6 +191,9 @@ def shoot(appid, keys, tmp, name):
     (sd / "apps_data" / "flipverse").mkdir(parents=True, exist_ok=True)
     for tle in (ROOT / "data").glob("tle*.txt"):
         (sd / "apps_data" / "flipverse" / tle.name).write_bytes(tle.read_bytes())
+    (sd / "apps_data" / "flipverse" / "tides").mkdir(exist_ok=True)
+    for table in (ROOT / "data" / "tides").glob("*"):
+        (sd / "apps_data" / "flipverse" / "tides" / table.name).write_bytes(table.read_bytes())
     for saved in (sd / "apps_data" / "flipverse").glob("*.bin"):
         saved.unlink()  # chaque capture part des reglages par defaut
     png = tmp / f"{name}.png"

@@ -221,6 +221,26 @@ bool hh_read_data_lines(const char* name, bool (*line)(const char* text, void* c
     return found;
 }
 
+// Appelle `file` pour chaque fichier du sous-dossier `dir` des donnees (false : arrete la liste)
+bool hh_list_data_dir(const char* dir, bool (*file)(const char* name, void* ctx), void* ctx) {
+    char path[96];
+    snprintf(path, sizeof(path), "%s/%s", HH_DATA_DIR, dir);
+    Storage* storage = furi_record_open(RECORD_STORAGE);
+    File* handle = storage_file_alloc(storage);
+    bool found = storage_dir_open(handle, path);
+    if(found) {
+        FileInfo info;
+        char name[64];
+        while(storage_dir_read(handle, &info, name, sizeof(name))) {
+            if(!file_info_is_dir(&info) && !file(name, ctx)) break;
+        }
+    }
+    storage_dir_close(handle);
+    storage_file_free(handle);
+    furi_record_close(RECORD_STORAGE);
+    return found;
+}
+
 /* ---------- Ancien dossier de donnees ---------- */
 
 // Recopie une fois les fichiers de apps_data/flippywood/ dans apps_data/flipverse/,

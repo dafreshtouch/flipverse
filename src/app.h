@@ -120,6 +120,7 @@ typedef enum {
     ModeTideSprings,
     ModeCourse,
     ModeDepth,
+    ModeTidePort,
     // Boite a outils : tournage et photo (onset.c)
     ModeSlate,
     ModeTimelapse,
@@ -815,7 +816,7 @@ typedef struct {
     int32_t day; // jour local affiche (jours depuis 1970)
     uint8_t port;
     bool valid;
-    int16_t curve[TIDE_SAMPLES]; // cm au-dessus du TAW
+    int16_t curve[TIDE_SAMPLES]; // cm : TAW (ports belges), niveau moyen (europeens), table
     uint8_t event_count;
     int16_t event_min[TIDE_EVENTS]; // minute locale dans la journee
     int16_t event_cm[TIDE_EVENTS]; // TIDE_NO_HEIGHT : heure seule
@@ -827,11 +828,14 @@ typedef struct {
     int16_t range_cm[TIDE_DAYS + 4]; // [2] = aujourd'hui
     int32_t range_from;
     uint8_t field; // calcul de profondeur : champ selectionne
+    // Choix du port : liste des regions (level 0) ou des ports d'une region (level 1)
+    uint8_t pick_level, pick_region, pick_pos, pick_top;
 } TideState;
 
 /* ---------- Fuseaux horaires ---------- */
 
 #define ZONE_COUNT 12
+#define ZONE_LONDON 4
 #define ZONE_BRUSSELS 5
 
 typedef struct {
@@ -1137,6 +1141,7 @@ bool hh_append_data_file(const char* name, const void* buf, size_t size); // ajo
 // Appelle line() pour chaque ligne du fichier (95 caracteres au plus, sans fin de ligne) ;
 // line() renvoie false pour arreter. Renvoie false si le fichier n'existe pas.
 bool hh_read_data_lines(const char* name, bool (*line)(const char* text, void* ctx), void* ctx);
+bool hh_list_data_dir(const char* dir, bool (*file)(const char* name, void* ctx), void* ctx); // fichiers d'un sous-dossier
 void hh_click(App* app); // clic de 1 ms (compteur Geiger), sans toucher a un son en cours
 
 /* ---------- Menus et modules (decrits par app_flippywood.c, app_savers.c, app_space.c) ---------- */

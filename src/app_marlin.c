@@ -3,7 +3,8 @@
  * Utilise par : Marlin
  *
  * Point d'entree de l'app, ses pages de menu et ses modules.
- * Contenu : la mer : marees de la cote belge, profondeur, cap et distance, lune et soleil,
+ * Contenu : la mer : marees de la cote belge et des grands ports europeens, profondeur, cap et
+ * distance, lune et soleil,
  * et les outils de navigation (cap a suivre, vitesse-temps-distance, feux, mouillage, Beaufort).
  *
  * SPDX-FileCopyrightText: 2026 dafreshtouch
@@ -14,6 +15,7 @@
 
 static const MenuItem menu_main[] = {
     {"Tide table", ActMode, ModeTideTable},
+    {"Tide port", ActMode, ModeTidePort},
     {"Tide curve", ActMode, ModeTideCurve},
     {"Depth & draft", ActMode, ModeDepth},
     {"Springs & neaps", ActMode, ModeTideSprings},
@@ -46,7 +48,7 @@ static const Module module_sky = {sky_enter, sky_tick, sky_draw, sky_input};
 static const Module module_nav = {nav_enter, nav_tick, nav_draw, nav_input};
 
 const Module* module_of(Mode mode) {
-    if(mode >= ModeTideTable && mode <= ModeDepth) return &module_marine;
+    if(mode >= ModeTideTable && mode <= ModeTidePort) return &module_marine;
     if(mode == ModeMoon || mode == ModeSun) return &module_sky;
     if(mode >= ModeCourseToSteer && mode <= ModeBeaufort) return &module_nav;
     return NULL;
