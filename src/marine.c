@@ -1531,6 +1531,8 @@ void marine_draw(Canvas* canvas, App* app) {
 /* ---------- Choix du port ---------- */
 
 #define PICK_ROWS 6
+#define PICK_MAX 128 // ports d'une region au plus (9 belges + 73 europeens + 12 tables en tout)
+_Static_assert(BEL_PORTS + EURO_PORTS + TABLES_MAX <= PICK_MAX, "too many ports");
 
 // Ports d'une region, dans l'ordre de leurs numeros
 static uint8_t region_ports(uint8_t region, uint8_t* out, uint8_t max) {
@@ -1558,7 +1560,7 @@ static void pick_scroll(TideState* t) {
 // Ouvre la liste des ports de la region du port choisi, sur ce port
 static void pick_open_region(App* app, uint8_t region) {
     TideState* t = &app->s.tide;
-    uint8_t ports[255];
+    uint8_t ports[PICK_MAX];
     uint8_t n = region_ports(region, ports, sizeof(ports));
     t->pick_level = 1;
     t->pick_region = region;
@@ -1593,7 +1595,7 @@ static void draw_picker(Canvas* canvas, App* app) {
     TideState* t = &app->s.tide;
     char buf[16];
     if(t->pick_level == 0) {
-        uint8_t regions[TIDE_REGIONS], ports[255];
+        uint8_t regions[TIDE_REGIONS], ports[PICK_MAX];
         uint8_t n = used_regions(regions);
         header(canvas, app, "TIDE PORTS", "PICK A REGION");
         canvas_set_font(canvas, FontSecondary);
@@ -1605,7 +1607,7 @@ static void draw_picker(Canvas* canvas, App* app) {
         draw_scrollbar(canvas, t->pick_top, n);
         return;
     }
-    uint8_t ports[255];
+    uint8_t ports[PICK_MAX];
     uint8_t n = region_ports(t->pick_region, ports, sizeof(ports));
     snprintf(buf, sizeof(buf), "%u/%u", (unsigned)(t->pick_pos + 1), (unsigned)n);
     header(canvas, app, tide_regions[t->pick_region], buf);
@@ -1620,7 +1622,7 @@ static void draw_picker(Canvas* canvas, App* app) {
 static void picker_input(App* app, InputKey key, InputType type) {
     TideState* t = &app->s.tide;
     if(type != InputTypeShort && type != InputTypeRepeat) return;
-    uint8_t regions[TIDE_REGIONS], ports[255];
+    uint8_t regions[TIDE_REGIONS], ports[PICK_MAX];
     uint8_t n = t->pick_level == 0 ? used_regions(regions) : region_ports(t->pick_region, ports, sizeof(ports));
     if(!n) return;
     if(key == InputKeyUp) t->pick_pos = (uint8_t)((t->pick_pos + n - 1) % n);
