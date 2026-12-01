@@ -53,8 +53,10 @@ compile l'app en natif avec les sanitizers et joue les touches : `up`, `down`, `
 `right`, `ok`, `back` (appui court), `long:ok`, `hold:right:2000` (maintenu 2 s, avec
 répétitions), `wait:20` (20 × 50 ms), `shot:fichier.png`, `dump:fichier.bin` (tampon d'écran
 brut), `fuzz:500` (appuis au hasard), `restart`, `sim:CLÉ=VALEUR` (un paramètre du
-[matériel simulé](#matériel-simulé), par exemple `sim:cpm=500` ou `sim:unplug=1` ; l'exécution
-WebAssembly `tests/wasm_run.js` prend les mêmes étapes). Options :
+[matériel simulé](#matériel-simulé), par exemple `sim:cpm=500` ou `sim:unplug=1`),
+`expect:CLÉ=VALEUR` ou `expect:CLÉ>=VALEUR` (arrête avec le code de sortie 3 si ce paramètre
+n'a pas cette valeur, par exemple `expect:deck_link=1` ; l'exécution WebAssembly
+`tests/wasm_run.js` prend les mêmes étapes). Options :
 `--time "2026-12-24 21:00:00"` pour l'horloge, `--sd dossier` pour la carte SD (par défaut
 `mon_app/build/emulator/<appid>/sd`). Un plantage, une erreur mémoire ou un comportement
 indéfini arrête l'exécution avec un code de sortie non nul : c'est un test pour la CI.
@@ -92,7 +94,7 @@ aussi avec ufbt :
 - **Exécution** : son (une onde carrée, comme le buzzer), pause, pas de 50 ms, relance,
   captures.
 - **Capteurs** : un quatrième panneau, qui apparaît dès que l'app touche au matériel (bus I2C,
-  interruptions GPIO, sortie 5 V, radio Sub-GHz), avec les [paramètres](#matériel-simulé) des
+  interruptions GPIO, sortie 5 V, radio Sub-GHz, port série), avec les [paramètres](#matériel-simulé) des
   appareils qu'elle utilise : curseurs et interrupteurs pour le monde qu'ils mesurent (la
   montée du planeur, les séismes, la radioactivité, la sonde…), un interrupteur qui débranche
   tout, et les mesures en direct (altitude, impulsions, altitude et distance de la sonde,
@@ -106,7 +108,7 @@ aussi avec ufbt :
 | --- | --- |
 | furi | threads (`furi_thread_*`, flags, join), files de messages, stream buffers (`FuriStreamBuffer`), mutex (récursifs aussi), sémaphores, event flags, timers (un thread des timers, comme FreeRTOS), records, pubsub, `FuriString`, logs, `furi_delay_*`, `furi_get_tick` |
 | HAL | RTC et `DateTime`, nombres aléatoires, haut-parleur, vibreur, LED et rétroéclairage, batterie et version |
-| Matériel | le connecteur GPIO (`furi_hal_gpio.h`, les broches `gpio_ext_*` de `furi_hal_resources.h`) : modes, lectures, écritures et callbacks d'interruption ; le bus I2C externe (`furi_hal_i2c.h`) : prise et libération vérifiées, adresses 7 bits décalées d'un bit vers la gauche, avec un indice dans le journal quand une adresse ne l'est pas ; la sortie 5 V (OTG) par `furi_hal_power` ou le service power (`power/power_service/power.h`) ; le service Expansion (`expansion/expansion.h`), qui tient la ligne d'interruption 7 jusqu'à `expansion_disable()` ; le récepteur Sub-GHz (`furi_hal_subghz.h`, réception seulement) : fréquence, préréglages (`lib/subghz/devices/cc1101_configs.h`), RSSI et capture asynchrone. Les appareils branchés dessus sont [simulés](#matériel-simulé) |
+| Matériel | le connecteur GPIO (`furi_hal_gpio.h`, les broches `gpio_ext_*` de `furi_hal_resources.h`) : modes, lectures, écritures et callbacks d'interruption ; le bus I2C externe (`furi_hal_i2c.h`) : prise et libération vérifiées, adresses 7 bits décalées d'un bit vers la gauche, avec un indice dans le journal quand une adresse ne l'est pas ; la sortie 5 V (OTG) par `furi_hal_power` ou le service power (`power/power_service/power.h`) ; le service Expansion (`expansion/expansion.h`), qui tient la ligne d'interruption 7 jusqu'à `expansion_disable()` ; le récepteur Sub-GHz (`furi_hal_subghz.h`, réception seulement) : fréquence, préréglages (`lib/subghz/devices/cc1101_configs.h`), RSSI et capture asynchrone ; les ports série (`furi_hal_serial.h`, `furi_hal_serial_control.h`) : prise et libération, vitesse, envoi, réception asynchrone en mode interruption ; les callbacks d'image de la GUI (`gui_add_framebuffer_callback`), qui reçoivent chaque image. Les appareils branchés dessus sont [simulés](#matériel-simulé) |
 | GUI | couches de `Gui` (Desktop, Window sous la barre d'état, Fullscreen), view ports, canvas (polices, alignements, cadres, disques, triangles, XBM, icônes, rotations, mode bitmap), `elements_*`, dessin direct |
 | Vues | `View` avec modèles (`with_view_model`), `ViewDispatcher` (événements custom, navigation, tick), `ViewHolder`, `SceneManager` |
 | Modules | Submenu, VariableItemList, TextInput (le clavier du firmware), ByteInput (simplifié), Popup, DialogEx, TextBox, Widget, Loading, EmptyScreen |
@@ -172,7 +174,14 @@ Les appareils répondent registre par registre, comme les vraies puces :
   démarrage de l'émulateur, elle monte à 5 m/s, éclate à 30 km et redescend sous son
   parachute, emportée par le courant-jet. Ses trames sont encodées octet par octet, une par
   seconde, et envoyées en GFSK avec des erreurs de bits qui dépendent du niveau du signal au
-  récepteur ; calé ailleurs, le récepteur entend du bruit.
+  récepteur ; calé ailleurs, le récepteur entend du bruit ;
+- un **Flipverse Deck**, le boîtier grand écran (`runtime/sim_deck.c`, [`deck/`](../deck/)),
+  sur l'USART : il salue le Flipper toutes les 500 ms à la vitesse de `src/deck_proto.h`,
+  tient sa propre copie de l'écran à partir des images complètes et des différences qu'il
+  reçoit (et redemande une image complète quand il en manque une), et envoie les appuis de
+  ses boutons. Avec **Big screen** sur ON, l'app affiche ON dans son menu et le panneau
+  Capteurs dit si le boîtier montre exactement l'écran du Flipper ; ses boutons flèches, OK
+  et Retour appuient sur les touches du boîtier.
 
 Tout est calculé à partir de l'horloge virtuelle, avec des calculs et des nombres aléatoires
 maison (`runtime/sim.c`) : une exécution native et une exécution WebAssembly voient les mêmes
@@ -186,7 +195,9 @@ valeurs. Les paramètres se règlent dans le panneau Capteurs de la page, par de
 | `mpu6050`, `pga`, `quake_every`, `noise`, `tilt_x`, `tilt_y` | l'accéléromètre, l'accélération maximale du sol des séismes (g) et leur période (s), le bruit du sol (mg), l'inclinaison (°) |
 | `geiger`, `cpm` | le tube Geiger, la radioactivité (coups par minute) |
 | `sonde`, `sonde_mhz` | la radiosonde et sa fréquence (MHz) |
+| `deck`, `deck_key` | le Deck (0 : débranché), un appui court sur une de ses touches : 1 Haut, 2 Bas, 3 Droite, 4 Gauche, 5 OK, 6 Retour (revient à 0 une fois envoyé) |
 | `otg`, `alt`, `pulses`, `sonde_alt`, `sonde_km`, `rssi` | lecture seule : la sortie 5 V, l'altitude du planeur, les impulsions jusqu'ici, l'altitude de la sonde et sa distance à Bruxelles, le signal au Flipper (dBm) |
+| `deck_link`, `deck_frames`, `deck_match` | lecture seule : le Deck affiche une app, les images qu'il a reçues, son écran est exactement celui du Flipper |
 
 ## Apps Flipverse
 
@@ -258,7 +269,8 @@ les callbacks de dessin et d'entrée tournent là où le firmware les fait tourn
 | `sdk/` | Les en-têtes du SDK qu'une app inclut (`furi.h`, `furi_hal_gpio.h`, `furi_hal_i2c.h`, `furi_hal_subghz.h`, `gui/…`, `notification/…`, `storage/storage.h`…), mêmes noms et signatures |
 | `runtime/` | Le runtime : `sched.c` threads, `sync.c` files et mutex, `timer.c`, `string.c`, `hal.c`, `canvas.c`, `elements.c`, `gui.c` (services GUI et entrées), `view.c`, `modules/`, `notification.c`, `storage.c`, `dialogs.c`, `app.c` |
 | `runtime/hw.c` | Le matériel : GPIO et callbacks d'interruption, bus I2C externe, sortie 5 V, récepteur Sub-GHz, vérifications à la fin de l'app |
-| `runtime/sim*.c` | Les appareils simulés : `sim.c` (paramètres, calculs et nombres aléatoires, scénario du vario), `sim_bmp280.c`, `sim_mpu6050.c`, `sim_rs41.c` |
+| `runtime/serial.c` | Les ports série, avec le Deck sur l'USART |
+| `runtime/sim*.c` | Les appareils simulés : `sim.c` (paramètres, calculs et nombres aléatoires, scénario du vario), `sim_bmp280.c`, `sim_mpu6050.c`, `sim_rs41.c`, `sim_deck.c` |
 | `runtime/host.h` | La frontière entre le runtime et son hôte (navigateur ou natif) |
 | `web/runtime.js` | Hôte du navigateur : ordonnancement Asyncify, carte SD, imports ; tourne aussi sous Node |
 | `web/index.html` | La page |

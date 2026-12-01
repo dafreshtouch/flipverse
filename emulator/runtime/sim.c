@@ -18,7 +18,7 @@ typedef struct {
     const char* key;
     const char* label;
     const char* unit;
-    const char* group; // i2c, gpio, subghz, all
+    const char* group; // i2c, gpio, subghz, uart, all
     double min, max, step, value;
     bool readonly;
 } SimDef;
@@ -47,6 +47,11 @@ static SimDef defs[SimCount] = {
     [SimSondeAlt] = {"sonde_alt", "Altitude of the sonde", "m", "subghz", 0, 40000, 1, 0, true},
     [SimSondeKm] = {"sonde_km", "Distance from Brussels", "km", "subghz", 0, 1000, 0.1, 0, true},
     [SimRssi] = {"rssi", "Signal at the Flipper", "dBm", "subghz", -130, 0, 1, -130, true},
+    [SimDeck] = {"deck", "Flipverse Deck (big screen) on the USART", "", "uart", 0, 1, 1, 1, false},
+    [SimDeckKey] = {"deck_key", "Press a Deck key: 1 Up 2 Down 3 Right 4 Left 5 OK 6 Back", "", "uart", 0, 6, 1, 0, false},
+    [SimDeckLink] = {"deck_link", "Deck shows the app", "", "uart", 0, 1, 1, 0, true},
+    [SimDeckFrames] = {"deck_frames", "Frames received by the Deck", "", "uart", 0, 1e9, 1, 0, true},
+    [SimDeckMatch] = {"deck_match", "Deck screen = Flipper screen", "", "uart", 0, 1, 1, 0, true},
 };
 
 static uint32_t used;
@@ -85,7 +90,7 @@ bool sim_connected(SimParam device) {
 /* ---------- Exports for the hosts ---------- */
 
 EMU_EXPORT(emu_sim_describe) const char* emu_sim_describe(void) {
-    static char json[4096];
+    static char json[8192];
     size_t n = 0;
     n += (size_t)snprintf(json + n, sizeof(json) - n, "[");
     for(int32_t i = 0; i < SimCount && n < sizeof(json); i++) {

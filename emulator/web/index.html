@@ -521,9 +521,12 @@ const SIM_FR = {
   noise: 'Bruit du sol', tilt_x: 'Inclinaison X', tilt_y: 'Inclinaison Y', geiger: 'Compteur Geiger sur A7, alimenté en 5 V',
   cpm: 'Radioactivité', sonde: 'Radiosonde RS41 en vol', sonde_mhz: 'Sa fréquence', otg: 'Sortie 5 V (OTG)',
   alt: 'Altitude du planeur', pulses: 'Impulsions Geiger', sonde_alt: 'Altitude de la sonde', sonde_km: 'Distance depuis Bruxelles',
-  rssi: 'Signal au Flipper',
+  rssi: 'Signal au Flipper', deck: 'Flipverse Deck (grand écran) sur l\'USART', deck_key: 'Boutons du Deck',
+  deck_link: "Le Deck affiche l'app", deck_frames: 'Images reçues par le Deck', deck_match: 'Écran du Deck = écran du Flipper',
 };
-const SIM_GROUPS = { all: 15, i2c: 1, gpio: 6, subghz: 8 };
+const SIM_GROUPS = { all: 31, i2c: 1, gpio: 6, subghz: 8, uart: 16 };
+// Boutons du Deck : valeurs de deck_key (runtime/serial.c)
+const DECK_KEYS = [['\u2191', 1], ['\u2193', 2], ['\u2190', 4], ['\u2192', 3], ['OK', 5], ['\u21a9', 6]];
 let simShown = -1;
 const simLabel = p => (lang === 'fr' && SIM_FR[p.key]) || p.label;
 function simValue(p) {
@@ -541,12 +544,19 @@ function renderSensors(force) {
   $('sim-list').innerHTML = params.map(p => {
     const label = esc(simLabel(p));
     if (p.ro) return `<div class="sim ro"><span>${label}</span><output data-sim-val="${p.key}">${esc(simValue(p))}</output></div>`;
+    if (p.key === 'deck_key') {
+      return `<div class="sim"><span>${label}</span><span>` +
+        DECK_KEYS.map(([t, v]) => `<button type="button" data-deck-key="${v}">${t}</button>`).join(' ') + '</span></div>';
+    }
     if (p.min === 0 && p.max === 1 && p.step === 1) {
       return `<label class="sim"><span>${label}</span><input type="checkbox" data-sim="${p.key}"${p.value > 0.5 ? ' checked' : ''}></label>`;
     }
     return `<label class="sim"><span>${label}</span><output data-sim-val="${p.key}">${esc(simValue(p))}</output>` +
       `<input type="range" data-sim="${p.key}" min="${p.min}" max="${p.max}" step="${p.step}" value="${p.value}"></label>`;
   }).join('');
+  $('sim-list').querySelectorAll('[data-deck-key]').forEach(el => {
+    el.onclick = () => { if (app) app.sim('deck_key', +el.dataset.deckKey); refreshSensors(); };
+  });
   $('sim-list').querySelectorAll('[data-sim]').forEach(el => {
     el.oninput = () => { if (app) app.sim(el.dataset.sim, el.type === 'checkbox' ? (el.checked ? 1 : 0) : +el.value); refreshSensors(); };
   });

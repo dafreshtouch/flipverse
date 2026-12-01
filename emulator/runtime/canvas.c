@@ -79,7 +79,7 @@ void canvas_reset(Canvas* canvas) {
 }
 
 void canvas_commit(Canvas* canvas) {
-    host_frame(canvas->buffer);
+    emu_gui_frame(canvas->buffer);
 }
 
 const uint8_t* emu_canvas_buffer(Canvas* canvas) {

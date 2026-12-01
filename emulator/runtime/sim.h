@@ -41,6 +41,11 @@ typedef enum {
     SimSondeAlt,
     SimSondeKm,
     SimRssi,
+    SimDeck, // boitier grand ecran Flipverse Deck sur l'USART
+    SimDeckKey, // ecrire 1..6 : un appui court sur Haut, Bas, Droite, Gauche, OK, Retour du boitier
+    SimDeckLink, // lecture seule
+    SimDeckFrames,
+    SimDeckMatch,
     SimCount,
 } SimParam;
 
@@ -49,6 +54,7 @@ typedef enum {
 #define SIM_USED_GPIO   2u
 #define SIM_USED_OTG    4u
 #define SIM_USED_SUBGHZ 8u
+#define SIM_USED_SERIAL 16u
 
 double sim_get(SimParam p);
 void sim_set(SimParam p, double value);
@@ -106,6 +112,17 @@ void sim_rs41_state(double unix_s, double* lat, double* lon, double* alt, double
 void sim_rs41_frame(uint32_t unix_s, uint8_t out[RS41_FRAME]);
 double sim_rs41_rssi(uint32_t unix_s); // dBm a la reception, sur la bonne frequence
 uint16_t sim_crc16(const uint8_t* data, size_t len); // CRC-16/CCITT, depart 0xFFFF
+
+/* Flipverse Deck on the USART (sim_deck.c): the case's side of src/deck_proto.h */
+void sim_deck_reset(void); // mise sous tension
+void sim_deck_receive(const uint8_t* data, size_t size, uint32_t now_ms); // octets du Flipper
+size_t sim_deck_send(uint32_t now_ms, uint8_t* out, size_t max); // octets du boitier, maintenant dus
+uint32_t sim_deck_next(uint32_t now_ms); // ms avant le prochain envoi
+void sim_deck_press(uint8_t key); // appui court (Press, Short, Release) ; DECK_KEY_* de deck_proto.h
+bool sim_deck_live(void); // une app lui envoie son ecran
+uint32_t sim_deck_frames(void); // images recues
+const uint8_t* sim_deck_screen(void); // ce qu'il affiche (1024 octets, format u8g2)
+const char* sim_deck_name(void); // titre de l'app
 
 /* Geiger tube on pin A7: time of the next pulse (ms of the virtual clock), 0 = none */
 uint32_t sim_geiger_next(uint32_t now_ms, bool powered);

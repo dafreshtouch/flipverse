@@ -20,6 +20,7 @@ static const MenuItem menu_main[] = {
     {"Cold War legends", ActMode, ModeRadioLegends},
     {"Sound", ActSound, 0},
     {"Theme", ActTheme, 0},
+    {"Big screen", ActDeck, 0},
     {"Home zone", ActZone, 0},
 };
 

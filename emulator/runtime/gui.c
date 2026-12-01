@@ -5,7 +5,9 @@
  * Flipper's events (Press, Short, Long after 300 ms, Repeat every 150 ms, Release) and
  * publishes them on RECORD_INPUT_EVENTS. The GUI service draws the view ports layer by
  * layer (Fullscreen covers everything, Window sits under the status bar, Desktop below)
- * and sends each input event to the top enabled view port, all in its own thread.
+ * and sends each input event to the top enabled view port, all in its own thread. Every
+ * frame also goes to the framebuffer callbacks (gui_add_framebuffer_callback), as in the
+ * firmware: that is how an app mirrors the screen elsewhere (the Flipverse Deck, deck.c).
  *
  * SPDX-FileCopyrightText: 2026 dafreshtouch
  * SPDX-License-Identifier: MIT
@@ -38,6 +40,12 @@ struct ViewPort {
 };
 
 #define LAYER_MAX 8
+#define FB_CALLBACK_MAX 4
+
+typedef struct {
+    GuiCanvasCommitCallback callback;
+    void* context;
+} FbCallback;
 
 struct Gui {
     FuriThread* thread;
@@ -48,6 +56,11 @@ struct Gui {
     uint32_t ongoing_input;
     ViewPort* ongoing_input_view_port;
     bool direct_draw;
+    // Tenu pendant les appels : une fois gui_remove_framebuffer_callback revenu, plus d'appel
+    FuriMutex* fb_mutex;
+    FbCallback fb_callbacks[FB_CALLBACK_MAX];
+    uint8_t fb_count;
+    uint8_t last_frame[1024];
 };
 
 static Gui* gui_instance;
@@ -191,6 +204,54 @@ void gui_direct_draw_release(Gui* gui) {
     gui_update(gui);
 }
 
+/* ---------- Framebuffer callbacks ---------- */
+
+void gui_add_framebuffer_callback(Gui* gui, GuiCanvasCommitCallback callback, void* context) {
+    furi_check(gui && callback);
+    furi_mutex_acquire(gui->fb_mutex, FuriWaitForever);
+    for(uint8_t i = 0; i < gui->fb_count; i++) {
+        if(gui->fb_callbacks[i].callback == callback && gui->fb_callbacks[i].context == context) {
+            furi_crash("gui_add_framebuffer_callback: this callback is already added");
+        }
+    }
+    if(gui->fb_count >= FB_CALLBACK_MAX) furi_crash("gui_add_framebuffer_callback: too many callbacks");
+    gui->fb_callbacks[gui->fb_count++] = (FbCallback){callback, context};
+    furi_mutex_release(gui->fb_mutex);
+    gui_update(gui); // le firmware redessine aussi : le nouvel abonne recoit l'ecran tout de suite
+}
+
+void gui_remove_framebuffer_callback(Gui* gui, GuiCanvasCommitCallback callback, void* context) {
+    furi_check(gui && callback);
+    furi_mutex_acquire(gui->fb_mutex, FuriWaitForever);
+    for(uint8_t i = 0; i < gui->fb_count; i++) {
+        if(gui->fb_callbacks[i].callback == callback && gui->fb_callbacks[i].context == context) {
+            memmove(&gui->fb_callbacks[i], &gui->fb_callbacks[i + 1], sizeof(FbCallback) * (gui->fb_count - i - 1u));
+            gui->fb_count--;
+            break;
+        }
+    }
+    furi_mutex_release(gui->fb_mutex);
+}
+
+const uint8_t* emu_gui_last_frame(void) {
+    return gui_instance ? gui_instance->last_frame : NULL;
+}
+
+// Une image part vers l'ecran : la page (ou le runner) et les abonnes
+void emu_gui_frame(const uint8_t* buffer) {
+    host_frame(buffer);
+    Gui* gui = gui_instance;
+    if(!gui) return;
+    memcpy(gui->last_frame, buffer, sizeof(gui->last_frame));
+    furi_mutex_acquire(gui->fb_mutex, FuriWaitForever);
+    for(uint8_t i = 0; i < gui->fb_count; i++) {
+        uint8_t copy[1024]; // l'abonne recoit un tampon qu'il peut lire sans se soucier du suivant
+        memcpy(copy, buffer, sizeof(copy));
+        gui->fb_callbacks[i].callback(copy, sizeof(copy), CanvasOrientationHorizontal, gui->fb_callbacks[i].context);
+    }
+    furi_mutex_release(gui->fb_mutex);
+}
+
 /* ---------- Drawing ---------- */
 
 static void draw_view_port(Gui* gui, ViewPort* vp, int32_t x, int32_t y, size_t width, size_t height) {
@@ -236,7 +297,7 @@ static void gui_redraw(Gui* gui) {
         }
         if(!vp || layer_top(gui, GuiLayerWindow)) draw_status_bar(canvas);
     }
-    host_frame(emu_canvas_buffer(canvas));
+    emu_gui_frame(emu_canvas_buffer(canvas));
 }
 
 /* ---------- Input dispatch (same rules as the firmware) ---------- */
@@ -294,6 +355,7 @@ void emu_gui_service_start(void) {
     Gui* gui = calloc(1, sizeof(Gui));
     gui->canvas = emu_canvas_alloc();
     gui->input_queue = furi_message_queue_alloc(16, sizeof(InputEvent));
+    gui->fb_mutex = furi_mutex_alloc(FuriMutexTypeNormal);
     gui->thread = emu_thread_spawn("GuiSrv", 2048, gui_service, gui);
     furi_pubsub_subscribe(emu_input_pubsub(), gui_input_events_callback, gui);
     gui_instance = gui;

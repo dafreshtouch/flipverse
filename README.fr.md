@@ -34,6 +34,8 @@ l'**émulateur** fait tourner leur vrai code dans un navigateur, et il fait auss
   [Slingshot](#slingshot) · [Thermal](#thermal) · [Richter](#richter) ·
   [Becquerel](#becquerel) · [Uplink](#uplink) · [Sonde Hunter](#sonde-hunter)
 - [Matériel](#matériel) : les modules à brancher pour Thermal, Richter et Becquerel
+- [Grand écran : le Deck](#grand-écran--le-deck) : un boîtier ESP32 avec un écran 3,5" et des
+  boutons, pour toutes les apps
 - [Développement](#développement) : [dépôt](#organisation-du-dépôt) ·
   [code](#organisation-du-code) · [compilation](#compiler) · [émulateur](#émulateur) ·
   [versions et releases](#versions-et-releases) · [mises à jour automatiques](#mises-à-jour-automatiques)
@@ -114,7 +116,8 @@ la même.
 ## Réglages et carte SD
 
 Réglages dans le menu de chaque app : **Sound** (bips et vibreur, à couper pendant une prise
-son), **Theme** (Dark = texte allumé sur écran éteint, Light = l'inverse) et **Home zone** (la
+son), **Theme** (Dark = texte allumé sur écran éteint, Light = l'inverse), **Big screen** (voir
+[Grand écran : le Deck](#grand-écran--le-deck)) et **Home zone** (la
 ville où se trouve le Flipper, voir [Horloge binaire et fuseaux
 horaires](#horloge-binaire-et-fuseaux-horaires) ; seulement dans les apps qui s'en servent :
 Flippywood, Skywave, Space Shuttle, Marlin, Sextant, Chronoflip, Uplink et Sonde Hunter). Les
@@ -128,7 +131,7 @@ Tous les fichiers sont dans `SD Card/apps_data/flipverse/` :
 
 | Fichier | Rôle | Créé par |
 | --- | --- | --- |
-| `settings.bin` | Son, thème, Home zone, réglages du compte à rebours, du Pomodoro et de l'horloge binaire | Les apps, à la fermeture |
+| `settings.bin` | Son, thème, grand écran, Home zone, réglages du compte à rebours, du Pomodoro et de l'horloge binaire | Les apps, à la fermeture |
 | `marine.bin` | Réglages de Marlin : port, niveau de référence, tirant d'eau, sonde, pied de pilote, déclinaison, trajet et vitesse | Marlin |
 | `tools.bin` | Numéros du clap, méridienne et valeurs des outils de Flippywood, d'Ohm Sweet Ohm et de la navigation de Marlin | Flippywood, Ohm Sweet Ohm, Sextant, Marlin |
 | `terminal.txt` | Texte personnalisé du Hacker terminal (facultatif) | Toi, voir [Movie props](#movie-props) |
@@ -1253,6 +1256,34 @@ Branchement, avec les numéros de broches imprimés sur le Flipper :
   d'extension et libère le bus.
 - L'[émulateur](#émulateur) simule ces appareils : les apps s'essaient sans eux.
 
+## Grand écran : le Deck
+
+Un boîtier imprimé en 3D, avec un écran couleur de 3,5" et une ESP32-S3, se branche sur le
+port GPIO du Flipper (broches 1, 11, 13 et 14 : 5 V, masse et l'USART). Chaque app Flipverse
+y affiche son écran trois fois plus grand, en vert phosphore ou d'autres couleurs, et la
+croix, OK et Retour du boîtier pilotent l'app exactement comme ceux du Flipper (appuis
+courts, longs et répétés) ; les touches du Flipper continuent de marcher. Le bouton MODE, sur
+le côté, reste dans le boîtier : couleurs, luminosité et style des pixels. Active-le avec
+**Big screen** dans le menu principal de l'app :
+
+| Valeur | Signification |
+| --- | --- |
+| OFF | Le port GPIO n'est pas utilisé |
+| Wait | Le Flipper écoute, aucun boîtier n'a encore répondu. Rien n'est envoyé avant |
+| ON | Le boîtier affiche l'écran de l'app et ses boutons la pilotent |
+| Busy | Une autre app tient le port série : ferme-la, puis coupe et rallume Big screen |
+
+Le choix est mémorisé avec les autres réglages. Tant que le lien est ouvert, le service
+*Expansion Modules* est en pause et la sortie 5 V reste allumée (partagée avec le tube Geiger
+de Becquerel : le dernier qui s'arrête l'éteint). Les capteurs de Thermal et Richter
+(broches 9, 15, 16) et le tube de Becquerel (broche 2) peuvent rester branchés en même temps.
+
+![Le Deck](deck/img/deck_front.png)
+
+Pièces, impression, câblage, montage, firmware et protocole : [`deck/README.md`](deck/README.md).
+L'[émulateur](#émulateur) a un Deck simulé sur son USART, avec ses boutons dans le panneau
+Capteurs.
+
 ## Développement
 
 ### Organisation du dépôt
@@ -1274,6 +1305,7 @@ flipverse/
 ├── docs/                   fiche des apps et captures d'écran
 ├── emulator/               émulateur : runtime Flipper, matériel simulé, flipemu.py, page,
 │                           exemples, tests
+├── deck/                   boîtier grand écran : firmware ESP32, pièces 3D, aperçus, docs
 ├── tools/                  update_tle.py (TLE), gen_stars.py (étoiles), gen_moon.py (séries
 │                           de la Lune), gen_elements.py (éléments), gen_motors.py (moteurs
 │                           de fusée), gen_tides.py et tide_model.py (constantes et
@@ -1293,6 +1325,8 @@ Chaque fichier de `src/` commence par un en-tête : son rôle et les apps qui le
 | `app.h` | En-tête unique : modes, état de chaque écran, menus, modules, prototypes | toutes |
 | `main.c` | Glue Flipper : écran, timer, son, LED, vibreur, carte SD, réglages, reprise de l'ancien dossier, fichiers de données (`hh_append_data_file`, `hh_read_data_lines`, `hh_list_data_dir` pour lister un sous-dossier des données), clic du compteur Geiger (`hh_click`) | toutes |
 | `core.c` | Moteur de menu et aiguillage des modes | toutes |
+| `deck.c`, `deck.h` | Grand écran : envoie chaque image au boîtier Deck, rejoue ses boutons comme des touches | toutes |
+| `deck_proto.h` | Protocole série du grand écran, partagé avec le firmware du boîtier (`deck/firmware`) | toutes |
 | `help.c` | Écrans d'aide : texte replié et défilant, ouvert depuis le menu (maintenir OK) | toutes |
 | `help_<appid>.c` | Textes d'aide de Space Shuttle, de Marlin et des dix apps de Squawk à Sonde Hunter (`help_none.c` : les apps qui n'en ont pas encore) | chacune de ces apps |
 | `gfx.c` | Thème, rectangles rognés, gros texte, sprites, tramage, framebuffer, mini terminal | toutes |
@@ -1344,7 +1378,7 @@ Chaque fichier de `src/` commence par un en-tête : son rôle et les apps qui le
 | `app_touchdown.c`, `touchdown.c` | Point d'entrée et menu ; le jeu d'atterrissage | Touchdown |
 | `app_slingshot.c`, `slingshot.c` | Point d'entrée et menu ; grille des niveaux, visée, vol, étoiles | Slingshot |
 | `sling.c` | Physique du jeu sans affichage : niveaux, planètes fixes ou en orbite, intégration de la sonde (chaque niveau résolu par les tests) | Slingshot |
-| `hw.c` | Connecteur GPIO : bus I2C externe (pris et rendu à chaque appel), sortie 5 V (OTG) | Thermal, Richter, Becquerel |
+| `hw.c` | Connecteur GPIO : bus I2C externe (pris et rendu à chaque appel), sortie 5 V (OTG) et pause d'Expansion, comptées pour que le grand écran et Becquerel les partagent | toutes |
 | `app_thermal.c`, `thermal.c` | Point d'entrée et menu ; vario, graphique, journal de vol, réglages, branchement | Thermal |
 | `bmp280.c` | Pilote du BMP280 / BME280 (I2C) | Thermal |
 | `vario.c` | Altitude d'après la pression et le QNH, filtre de Kalman de la vitesse verticale | Thermal |
@@ -1374,6 +1408,12 @@ Quelques recettes :
   `icons/icon_<appid>.png` et un bloc `App(...)` dans `application.fam` avec
   `fap_category="Flipverse"`. Ses réglages vont dans leur propre fichier avec `prefs_open`
   (`src/tools.c`). L'émulateur, les tests et les releases la prennent automatiquement.
+- **Donner le grand écran à une nouvelle app** : `src/deck.c` et `src/hw.c` dans ses
+  `sources` de `application.fam` (sans eux, `main.c` ne se lie pas) et
+  `{"Big screen", ActDeck, 0}` dans son menu principal. Les boutons du boîtier prennent le
+  même chemin que les touches du Flipper : tous les écrans de l'app y répondent sans rien
+  écrire de plus. Pour des couleurs par défaut à elle sur le boîtier, ajoute le titre de son
+  menu à `APP_DEFAULTS` dans `deck/firmware/src/main.cpp`.
 - **Ajouter une ville** : une ligne au tableau `zones` de `src/zones.c` (avec ses
   coordonnées) et `ZONE_COUNT` dans `src/app.h`.
 - **Mettre à jour une grille radio** : les tableaux `sched_…` en haut de `src/radio.c`.
@@ -1513,6 +1553,7 @@ copier les fichiers sur la carte SD.
 | --- | --- | --- |
 | `build.yml` | Chaque push et pull request | Vérifie la version, compile les `.fap` pour chaque firmware, teste les apps dans l'émulateur, publie l'émulateur en artifact |
 | `release.yml` | Tag `vX.Y.Z`, ou push sur `main` dont le `VERSION` n'a pas encore de release (il crée alors le tag) | Publie la release : un pack pour la carte SD et un jeu de `.fap` par firmware, `tle.txt`, émulateur, notes du CHANGELOG |
+| `deck.yml` | Push et pull requests qui touchent `deck/` ou `src/deck_proto.h` | Compile le firmware du Deck (écrans 3,5" et 2,8") et exporte ses pièces 3D en artifacts |
 | `update-data.yml` | Chaque lundi, ou **Actions** > *Weekly data update* > *Run workflow* | Télécharge les TLE à jour (`tools/update_tle.py`) : sur CelesTrak pour Space Shuttle, enregistrés dans `data/tle.txt` et `src/tle_builtin.inc` ; dans le `nasabare.txt` de l'AMSAT (à défaut, le groupe amateur de CelesTrak) pour Uplink, enregistrés dans `data/tle_ham.txt` et `src/tle_ham.inc`. Puis recompile pour chaque firmware et remet à jour la release `data` |
 
 Liens stables vers les données de la semaine, à garder en favori sur le téléphone :

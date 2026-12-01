@@ -11,7 +11,33 @@ dans le [README](README.fr.md#versions-et-releases), section *Versions et releas
 
 ## [Non publié]
 
+### Ajouté
+
+- **Grand écran : le Flipverse Deck.** Toutes les apps ont une ligne **Big screen** dans leur
+  menu principal (OFF, Wait, ON, Busy ; mémorisée dans `settings.bin`, format 4, qui relit le
+  format 3). Activée, l'app envoie chaque image au boîtier ESP32-S3 + écran 3,5" par l'USART
+  du port GPIO (broches 13 et 14, 921 600 bauds, seulement les octets qui changent), et les
+  boutons du boîtier (croix, OK, Retour : appuis courts, longs et répétés) pilotent l'app par
+  le même chemin que les touches du Flipper, qui continuent de marcher. Le bouton MODE
+  (couleurs, luminosité, style des pixels) reste dans le boîtier. Code : `src/deck.c`,
+  protocole partagé avec le firmware dans `src/deck_proto.h`. Repris du prototype de
+  Flippywood et étendu aux dix-huit apps.
+- `deck/` : firmware du boîtier (PlatformIO, écrans ST7796 3,5" et ILI9341 2,8", couleurs
+  par défaut pour chaque app), pièces OpenSCAD et STL, câblage et montage
+  (`deck/README.md`). Le workflow `deck.yml` compile le firmware et exporte les STL.
+- Émulateur : ports série (`furi_hal_serial.h`, `furi_hal_serial_control.h`), callbacks
+  d'image de la GUI (`gui_add_framebuffer_callback`) et un Deck simulé sur l'USART
+  (`runtime/serial.c`, `runtime/sim_deck.c`), avec ses boutons dans le panneau Capteurs et
+  les paramètres `deck`, `deck_key`, `deck_link`, `deck_frames`, `deck_match`. Nouvelle étape
+  `expect:CLÉ=VALEUR` des exécutions natives et WebAssembly. `tests/deck_test.py` vérifie que
+  le boîtier montre exactement l'écran du Flipper, que ses touches donnent le même écran que
+  celles du Flipper, le débranchement et la mémorisation.
+
 ### Modifié
+
+- `src/hw.c` est compilé dans toutes les apps : la sortie 5 V et la pause du service
+  Expansion se comptent, pour que le grand écran et le tube Geiger de Becquerel les partagent
+  sans que l'un coupe l'autre.
 
 - **Une build par firmware** : chaque release publie un pack carte SD et un jeu de `.fap`
   pour le firmware officiel, Unleashed et Momentum
