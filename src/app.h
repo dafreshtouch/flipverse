@@ -162,6 +162,19 @@ typedef enum {
     ModeMolar,
     ModeConstants,
     ModeUnits,
+    // Liftoff : fusees modeles reduits (liftoff.c)
+    ModeMotors,
+    ModeApogee,
+    ModeChute,
+    ModeRangeSafety,
+    ModeLaunchCount,
+    // Touchdown : jeu d'atterrissage (touchdown.c)
+    ModeLandCalm,
+    ModeLandCrosswind,
+    ModeLandGusty,
+    ModeLandShort,
+    // Slingshot : jeu d'assistance gravitationnelle (slingshot.c)
+    ModeSlingshot,
     // Aide (help.c)
     ModeHelp,
 } Mode;
@@ -279,6 +292,105 @@ typedef struct {
     uint8_t top; // premiere ligne visible d'une liste
     uint8_t pick; // element sous le curseur du tableau (0..117)
 } ChemState;
+
+/* Liftoff (rocket.c, liftoff.c) */
+#define MOTOR_CURVE  16
+#define ROCKET_TRACE 200 // altitude toutes les 0,1 s : 20 s
+
+typedef struct {
+    char name[6];
+    const char* maker;
+    uint8_t diameter_mm;
+    float impulse; // N.s
+    float avg_thrust; // N
+    float burn_s; // duree certifiee
+    float total_g, prop_g;
+    const char* delays; // "0,3,5,7"
+    float curve_s; // duree de la courbe
+    uint16_t curve[MOTOR_CURVE]; // dixiemes de newton
+} Motor;
+
+typedef struct {
+    float dry_g; // fusee sans moteur
+    float diam_mm;
+    float cd;
+    float rod_m;
+} RocketSpec;
+
+typedef struct {
+    bool ok;
+    float apogee_m, apogee_s;
+    float max_speed, max_accel_g;
+    float burnout_alt, burnout_speed;
+    float rod_speed;
+    float thrust_weight;
+    uint8_t trace_n;
+    int16_t trace[ROCKET_TRACE]; // m
+} RocketFlight;
+
+typedef struct {
+    const char* name;
+    float min_ns, max_ns;
+    uint16_t site_ft; // plus petit cote du terrain
+    uint8_t distance_ft, complex_ft; // distance des spectateurs (fusee simple, complexe)
+} RocketClass;
+
+typedef struct {
+    uint8_t field;
+    uint8_t view;
+    bool valid; // flight calcule pour les reglages actuels
+    RocketFlight flight;
+    // Compte a rebours
+    bool running, done;
+    uint32_t start;
+    int8_t last_second;
+} LiftoffState;
+
+/* Touchdown (touchdown.c) */
+typedef struct {
+    uint8_t phase; // 0 briefing, 1 en vol, 2 resultat
+    bool keys[5]; // touches tenues : haut, bas, droite, gauche, OK
+    float x, y, h; // m : le long de la piste (0 au seuil), a droite de l'axe, hauteur
+    float v; // m/s, vitesse air
+    float gamma, gamma_cmd; // pente, degres (negatif : descente)
+    float heading; // degres par rapport a l'axe de piste
+    float bank; // degres
+    float wind_x, wind_y; // vent, m/s (wind_y : vers la droite)
+    float gust;
+    bool flare; // sous 30 ft : les fleches deviennent le palonnier
+    bool power_idle;
+    uint32_t t;
+    // Resultat
+    int16_t score;
+    int16_t vs_fpm;
+    int16_t touch_x, touch_y;
+    int8_t touch_heading;
+    uint8_t reason; // 0 pose, sinon cause de l'accident
+    uint16_t seed;
+} LandState;
+
+/* Slingshot (slingshot.c) */
+#define SLING_TRAIL   96
+#define SLING_MAX_TICKS 300 // 15 s de vol au plus
+#define SLING_PREVIEW 48
+
+typedef struct {
+    uint8_t level;
+    uint8_t phase; // 0 choix du niveau, 1 visee, 2 vol, 3 gagne, 4 perdu
+    float angle; // degres, 0 vers la droite, sens horaire a l'ecran
+    uint8_t power; // 1..30
+    uint8_t boosts; // poussees restantes en vol
+    float px, py, vx, vy;
+    uint32_t t; // ticks depuis le debut du niveau (planetes en mouvement)
+    uint32_t flight_t;
+    uint8_t fuel; // carburant depense
+    uint8_t stars;
+    uint8_t reason;
+    uint8_t trail_n, trail_head;
+    int8_t trail_x[SLING_TRAIL], trail_y[SLING_TRAIL];
+    uint8_t preview_n;
+    int8_t preview_x[SLING_PREVIEW], preview_y[SLING_PREVIEW];
+} SlingState;
 
 /* Aide : un sujet par ecran, par page de menu, plus le guide de l'app (help_*.c) */
 typedef enum {
@@ -806,6 +918,30 @@ typedef struct {
     int8_t unit_exp; // puissance de 10 de la valeur
 } ChemPrefs;
 
+typedef struct {
+    uint8_t motor; // index dans rocket_motors
+    uint16_t dry_g; // fusee sans moteur
+    uint8_t diam_mm;
+    uint8_t cd100;
+    uint8_t rod_dm; // longueur de la tige, decimetres
+    uint8_t descent10; // parachute : vitesse de descente, dixiemes de m/s
+    uint8_t chute_cd100;
+    uint8_t safety_class;
+    uint8_t count_s; // compte a rebours
+} LiftoffPrefs;
+
+typedef struct {
+    uint16_t best[4]; // meilleur score de chaque niveau
+    uint16_t landings;
+} LandPrefs;
+
+#define SLING_LEVELS 12
+
+typedef struct {
+    uint8_t stars[SLING_LEVELS]; // etoiles gagnees (0 : pas reussi)
+    uint8_t level; // dernier niveau joue
+} SlingPrefs;
+
 typedef struct App {
     Mode mode;
     bool sound;
@@ -868,6 +1004,9 @@ typedef struct App {
         MoonTrackState moontrack;
         SquawkState squawk;
         ChemState chem;
+        LiftoffState liftoff;
+        LandState land;
+        SlingState sling;
     } s;
     // Outils marins : choix gardes d'un ecran a l'autre
     uint8_t tide_port;
@@ -897,6 +1036,9 @@ typedef struct App {
         uint32_t none;
         SquawkPrefs squawk;
         ChemPrefs chem;
+        LiftoffPrefs liftoff;
+        LandPrefs land;
+        SlingPrefs sling;
     } cfg;
 } App;
 
@@ -1206,6 +1348,65 @@ void mendeleev_enter(App* app);
 void mendeleev_tick(App* app);
 void mendeleev_draw(Canvas* canvas, App* app);
 void mendeleev_input(App* app, InputKey key, InputType type);
+
+/* rocket.c : vol d'une fusee modele reduit */
+extern const Motor rocket_motors[];
+extern const uint8_t rocket_motor_count;
+float rocket_thrust(const Motor* m, float t);
+void rocket_simulate(const Motor* m, const RocketSpec* r, RocketFlight* out);
+const RocketClass* rocket_class(uint8_t index);
+uint8_t rocket_class_count(void);
+uint8_t rocket_class_of(float impulse);
+uint8_t rocket_best_delay(const Motor* m, float ideal_s); // 255 : aucun retard
+float rocket_chute_diameter_m(float mass_g, float descent_ms, float cd);
+
+void liftoff_prefs_init(App* app);
+void liftoff_enter(App* app);
+void liftoff_tick(App* app);
+void liftoff_draw(Canvas* canvas, App* app);
+void liftoff_input(App* app, InputKey key, InputType type);
+
+void touchdown_prefs_init(App* app);
+void touchdown_enter(App* app);
+void touchdown_tick(App* app);
+void touchdown_draw(Canvas* canvas, App* app);
+void touchdown_input(App* app, InputKey key, InputType type);
+
+/* slingshot.c */
+typedef struct {
+    float x, y; // centre (pixels), ou centre de l'orbite
+    float orbit_r; // 0 : immobile
+    float period; // ticks pour un tour (negatif : sens inverse)
+    float phase; // degres au debut du niveau
+    float gm; // gravite, pixels^3 / tick^2
+    uint8_t radius; // pixels
+    uint8_t style;
+} SlingBody;
+
+typedef struct {
+    const char* name;
+    float sx, sy; // depart
+    float tx, ty; // cible
+    uint8_t target_r;
+    uint8_t bodies;
+    SlingBody body[4];
+    uint8_t preview; // points de trajectoire montres avant le tir
+    uint8_t par; // carburant pour 3 etoiles
+    uint8_t boosts;
+} SlingLevel;
+
+const SlingLevel* sling_level(uint8_t index);
+void sling_body_pos(const SlingBody* b, uint32_t t, float* x, float* y);
+// Un pas de vol (un quart de tick) ; renvoie 0 en vol, 1 cible atteinte, 2 ecrase, 3 perdu
+uint8_t sling_step(const SlingLevel* lv, uint32_t t, float* px, float* py, float* vx, float* vy);
+uint8_t sling_launch_speed_fuel(uint8_t power); // carburant d'un tir
+void sling_launch(uint8_t power, float angle, float* vx, float* vy);
+
+void slingshot_prefs_init(App* app);
+void slingshot_enter(App* app);
+void slingshot_tick(App* app);
+void slingshot_draw(Canvas* canvas, App* app);
+void slingshot_input(App* app, InputKey key, InputType type);
 
 /* tools.c */
 void tools_load(App* app);

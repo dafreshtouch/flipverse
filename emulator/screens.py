@@ -101,6 +101,25 @@ APPS = {
         ("Constants", ["down", "down", "ok"]),
         ("Unit converter", ["down", "down", "down", "ok", "right", "right", "right"]),
     ]),
+    "liftoff": ("Liftoff", "model rocketry", [
+        ("Motors", ["ok"]),
+        ("Apogee & delay", ["down", "ok"]),
+        ("Flight curve", ["down", "ok", "ok"]),
+        ("Parachute", ["down", "down", "ok"]),
+        ("Range safety", ["down", "down", "down", "ok"]),
+        ("Countdown", ["down", "down", "down", "down", "ok", "ok", "wait:70"]),
+    ]),
+    "touchdown": ("Touchdown", "landing game", [
+        ("Menu", []),
+        ("Briefing", ["down", "ok"]),
+        ("Final approach", ["ok", "ok", "wait:200"]),
+        ("Short final", ["ok", "ok", "wait:520"]),
+    ]),
+    "slingshot": ("Slingshot", "gravity assist game", [
+        ("Levels", ["ok"]),
+        ("Aiming", ["ok", "ok", "wait:4"]),
+        ("In flight", ["ok", "ok", "ok", "wait:45"]),
+    ]),
     "ohm_sweet_ohm": ("Ohm Sweet Ohm", "electronics", [
         ("Menu", []),
         ("Resistor colors", ["ok"]),
