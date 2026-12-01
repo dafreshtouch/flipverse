@@ -39,6 +39,16 @@ dans le [README](README.fr.md#versions-et-releases), section *Versions et releas
   Expansion se comptent, pour que le grand écran et le tube Geiger de Becquerel les partagent
   sans que l'un coupe l'autre.
 
+## [0.10.0] - 2026-12-01
+
+### Modifié
+
+- **Sécurité du dépôt** : `SECURITY.md` (signalement privé des failles), `CODEOWNERS`,
+  mises à jour Dependabot regroupées en une PR par mois, `.gitignore` qui écarte `.env` et
+  les clés. Les workflows sont en lecture seule par défaut (seuls les jobs qui publient
+  peuvent écrire), ne gardent le jeton git que pour pousser les données de la semaine, et
+  leurs actions sont épinglées par SHA : `actions/checkout` v7, `actions/upload-artifact` v7,
+  `actions/download-artifact` v4.3, `flipperzero-ufbt-action` v0.1.4.
 - **Une build par firmware** : chaque release publie un pack carte SD et un jeu de `.fap`
   pour le firmware officiel, Unleashed et Momentum
   (`flipverse-X.Y.Z-<firmware>-sd-card.zip`, `<app>-<firmware>.fap`, avec `official`,
@@ -312,5 +322,6 @@ FW Marine, en `fap_version` 0.8 ou 0.9).
   L'émulateur partage les lignes EXTI comme le STM32, réserve celles du firmware (boutons,
   service Expansion) et reproduit ce plantage, pour que les tests l'attrapent.
 
-[Non publié]: https://github.com/dafreshtouch/flipverse/compare/v0.9.0...HEAD
+[Non publié]: https://github.com/dafreshtouch/flipverse/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/dafreshtouch/flipverse/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/dafreshtouch/flipverse/releases/tag/v0.9.0

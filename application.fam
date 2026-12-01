@@ -31,7 +31,7 @@ App(
     stack_size=4 * 1024,
     fap_category="Flipverse",
     fap_icon="icons/icon_flippywood.png",
-    fap_version="0.9",
+    fap_version="0.10",
     fap_author="dafreshtouch",
     fap_description="Cinema: fake movie screens, retro boot sequences, digital slate, timelapse, ND filter, depth of field, golden hour",
 )
@@ -57,7 +57,7 @@ App(
     stack_size=4 * 1024,
     fap_category="Flipverse",
     fap_icon="icons/icon_skywave.png",
-    fap_version="0.9",
+    fap_version="0.10",
     fap_author="dafreshtouch",
     fap_description="Shortwave radio encyclopedia: 30 legendary stations with receiver, decoder and live schedules",
 )
@@ -92,7 +92,7 @@ App(
     stack_size=4 * 1024,
     fap_category="Flipverse",
     fap_icon="icons/icon_space_shuttle.png",
-    fap_version="0.9",
+    fap_version="0.10",
     fap_author="dafreshtouch",
     fap_description="Space: ISS tracker with passes, eclipses, Moon rise and set, planets, Mars clock, Voyager, orbit calculators and a docking game",
 )
@@ -121,7 +121,7 @@ App(
     stack_size=4 * 1024,
     fap_category="Flipverse",
     fap_icon="icons/icon_marlin.png",
-    fap_version="0.9",
+    fap_version="0.10",
     fap_author="dafreshtouch",
     fap_description="Sailor's tools: tides of 82 ports from Belgium to the Mediterranean and the UK, your own tide tables, depth vs draft, course to steer, anchoring",
 )
@@ -150,7 +150,7 @@ App(
     stack_size=4 * 1024,
     fap_category="Flipverse",
     fap_icon="icons/icon_sextant.png",
-    fap_version="0.9",
+    fap_version="0.10",
     fap_author="dafreshtouch",
     fap_description="Night sky and celestial navigation: 57 navigational stars and Polaris, noon sight latitude, astro clock, meteor showers",
 )
@@ -178,7 +178,7 @@ App(
     stack_size=4 * 1024,
     fap_category="Flipverse",
     fap_icon="icons/icon_afterglow.png",
-    fap_version="0.9",
+    fap_version="0.10",
     fap_author="dafreshtouch",
     fap_description="Screensavers: retro, demoscene and space, from starfield and plasma to rocket launch and hyperspace",
 )
@@ -205,7 +205,7 @@ App(
     stack_size=4 * 1024,
     fap_category="Flipverse",
     fap_icon="icons/icon_chronoflip.png",
-    fap_version="0.9",
+    fap_version="0.10",
     fap_author="dafreshtouch",
     fap_description="Geek clocks: binary, Nixie, flip, analog, stopwatch, Pomodoro, calendar, moon phase, sun and golden hour",
 )
@@ -232,7 +232,7 @@ App(
     stack_size=4 * 1024,
     fap_category="Flipverse",
     fap_icon="icons/icon_ohm_sweet_ohm.png",
-    fap_version="0.9",
+    fap_version="0.10",
     fap_author="dafreshtouch",
     fap_description="Electronics: resistor color code, LED resistor, voltage divider, 555 timer, number bases",
 )
@@ -260,7 +260,7 @@ App(
     stack_size=4 * 1024,
     fap_category="Flipverse",
     fap_icon="icons/icon_squawk.png",
-    fap_version="0.9",
+    fap_version="0.10",
     fap_author="dafreshtouch",
     fap_description="Pilot's flight computer: wind triangle, crosswind, true airspeed and density altitude, fuel, standard atmosphere, ICAO alphabet, transponder codes, light signals",
 )
@@ -288,7 +288,7 @@ App(
     stack_size=4 * 1024,
     fap_category="Flipverse",
     fap_icon="icons/icon_mendeleev.png",
-    fap_version="0.9",
+    fap_version="0.10",
     fap_author="dafreshtouch",
     fap_description="Chemistry: the periodic table with a sheet for each element, molar mass, physical constants, unit converter",
 )
@@ -317,7 +317,7 @@ App(
     stack_size=4 * 1024,
     fap_category="Flipverse",
     fap_icon="icons/icon_liftoff.png",
-    fap_version="0.9",
+    fap_version="0.10",
     fap_author="dafreshtouch",
     fap_description="Model rocketry: certified motor data and thrust curves, apogee simulator with ejection delay, parachute size, NAR safety distances, countdown",
 )
@@ -344,7 +344,7 @@ App(
     stack_size=4 * 1024,
     fap_category="Flipverse",
     fap_icon="icons/icon_touchdown.png",
-    fap_version="0.9",
+    fap_version="0.10",
     fap_author="dafreshtouch",
     fap_description="Landing game in a cockpit view: final approach with PAPI, crosswind, gusts and a short field, scored on every touchdown",
 )
@@ -372,7 +372,7 @@ App(
     stack_size=4 * 1024,
     fap_category="Flipverse",
     fap_icon="icons/icon_slingshot.png",
-    fap_version="0.9",
+    fap_version="0.10",
     fap_author="dafreshtouch",
     fap_description="Gravity assist puzzle game: twelve levels of planets, moons and moving targets, three stars each",
 )
@@ -401,7 +401,7 @@ App(
     stack_size=4 * 1024,
     fap_category="Flipverse",
     fap_icon="icons/icon_thermal.png",
-    fap_version="0.9",
+    fap_version="0.10",
     fap_author="dafreshtouch",
     fap_description="Variometer with a BMP280 pressure sensor on the GPIO: climb tones, altitude, thermal average, climb graph, flight log on the SD card",
 )
@@ -430,7 +430,7 @@ App(
     stack_size=4 * 1024,
     fap_category="Flipverse",
     fap_icon="icons/icon_richter.png",
-    fap_version="0.9",
+    fap_version="0.10",
     fap_author="dafreshtouch",
     fap_description="Seismograph with an MPU6050 accelerometer on the GPIO: scrolling drum, STA/LTA quake detector, intensity, event log, bubble level",
 )
@@ -457,7 +457,7 @@ App(
     stack_size=4 * 1024,
     fap_category="Flipverse",
     fap_icon="icons/icon_becquerel.png",
-    fap_version="0.9",
+    fap_version="0.10",
     fap_author="dafreshtouch",
     fap_description="Geiger counter on the GPIO: counts per minute, dose rate, clicks and LED, history, dose since start, minute log on the SD card",
 )
@@ -485,7 +485,7 @@ App(
     stack_size=4 * 1024,
     fap_category="Flipverse",
     fap_icon="icons/icon_uplink.png",
-    fap_version="0.9",
+    fap_version="0.10",
     fap_author="dafreshtouch",
     fap_description="Amateur radio satellites: next passes, antenna pointing and Doppler corrected uplink and downlink frequencies, pass tracks in the sky",
 )
@@ -513,7 +513,7 @@ App(
     stack_size=4 * 1024,
     fap_category="Flipverse",
     fap_icon="icons/icon_sonde_hunter.png",
-    fap_version="0.9",
+    fap_version="0.10",
     fap_author="dafreshtouch",
     fap_description="Weather balloon hunting (experimental): decodes RS41 radiosondes on 400-406 MHz, distance and bearing, wind profile and landing prediction",
 )
