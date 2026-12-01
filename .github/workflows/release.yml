@@ -22,7 +22,8 @@ concurrency:
 
 jobs:
   release:
-    runs-on: ubuntu-latest
+    # Meme Ubuntu que le developpement et que build.yml (voir le job emulator de build.yml)
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 

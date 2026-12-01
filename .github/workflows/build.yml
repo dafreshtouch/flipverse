@@ -52,7 +52,10 @@ jobs:
           path: ${{ steps.build-app.outputs.fap-artifacts }}
 
   emulator:
-    runs-on: ubuntu-latest
+    # Meme Ubuntu que le developpement (glibc 2.39, clang 18, wasi-libc 2023) : la comparaison
+    # WebAssembly = natif veut des images identiques au bit pres, et les libm d'une autre
+    # version (Ubuntu 26.04 : clang 21, wasi-libc 2025) font basculer un chiffre d'Uplink
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 

@@ -15,6 +15,10 @@ dans le [README](README.fr.md#versions-et-releases), section *Versions et releas
 
 - `release.yml` publie aussi la release quand `main` reçoit un `VERSION` sans release : il
   crée alors lui-même le tag `vX.Y.Z` sur ce commit. Pousser le tag n'est plus nécessaire.
+- Les jobs qui construisent l'émulateur (`build.yml`, `release.yml`) tournent sur Ubuntu
+  24.04, comme le développement : sur `ubuntu-latest`, passé à Ubuntu 26.04, d'autres
+  versions de la libm faisaient différer d'un chiffre l'écran d'Uplink entre WebAssembly et
+  natif, et le test de comparaison échouait.
 
 ## [0.9.0] - 2026-12-01
 
