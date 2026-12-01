@@ -4,8 +4,15 @@ name: Release
 # - un tag vX.Y.Z est pousse ;
 # - main recoit un fichier VERSION dont le tag vX.Y.Z n'existe pas encore : la release cree
 #   alors le tag elle-meme, sur ce commit de main (utile quand on ne peut pas pousser de tag).
-# Verifie que la version correspond a VERSION et au CHANGELOG, compile les .fap et l'emulateur,
-# prepare le pack pour la carte SD, puis cree la release GitHub avec les notes du CHANGELOG.
+# Verifie que la version correspond a VERSION et au CHANGELOG, compile les .fap pour chaque
+# firmware (fap.yml : officiel, Unleashed, Momentum) et l'emulateur, prepare un pack carte SD
+# par firmware, puis cree la release GitHub avec les notes du CHANGELOG.
+#
+# Fichiers publies, pour la version X.Y.Z :
+#   flipverse-X.Y.Z-<firmware>-sd-card.zip   pack carte SD (apps/Flipverse/ et apps_data/)
+#   <appid>-<firmware>.fap                   chaque app seule
+#   tle.txt, tle_ham.txt, flipverse-emulator.html
+# <firmware> : official, unleashed ou momentum.
 
 on:
   push:
@@ -21,9 +28,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  release:
-    # Meme Ubuntu que le developpement et que build.yml (voir le job emulator de build.yml)
-    runs-on: ubuntu-24.04
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      publish: ${{ steps.version.outputs.publish }}
     steps:
       - uses: actions/checkout@v4
 
@@ -50,49 +59,81 @@ jobs:
         if: steps.version.outputs.publish == 'true'
         run: python3 tools/version.py check --tag "${{ steps.version.outputs.tag }}"
 
-      - name: Build with ufbt (Momentum SDK)
-        if: steps.version.outputs.publish == 'true'
-        uses: flipperdevices/flipperzero-ufbt-action@v0.1
-        id: build-app
+  fap:
+    needs: version
+    if: needs.version.outputs.publish == 'true'
+    uses: ./.github/workflows/fap.yml
+
+  release:
+    needs: [version, fap]
+    # Meme Ubuntu que le developpement et que build.yml (voir le job emulator de build.yml)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download .fap files
+        uses: actions/download-artifact@v4
         with:
-          sdk-channel: release
-          sdk-index-url: https://up.momentum-fw.dev/firmware/directory.json
+          pattern: fap-*
+          path: fap/
 
       - name: Build web emulator
-        if: steps.version.outputs.publish == 'true'
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q clang lld wasi-libc gcc-multilib binaryen "libclang-rt-$(clang -dumpversion | cut -d. -f1)-dev-wasm32"
           pip install ephem
           python3 emulator/build.py --test
 
-      - name: SD card pack
-        if: steps.version.outputs.publish == 'true'
+      - name: SD card packs and single apps
         run: |
-          # A decompresser a la racine de la carte SD : apps/Flipverse/ et apps_data/flipverse/
-          tag="${{ steps.version.outputs.tag }}"
+          tag="${{ needs.version.outputs.tag }}"
           version="${tag#v}"
-          mkdir -p pack/apps/Flipverse pack/apps_data/flipverse/tides
-          cp dist/*.fap pack/apps/Flipverse/
-          cp data/tle.txt data/tle_ham.txt pack/apps_data/flipverse/
-          cp data/tides/README.txt pack/apps_data/flipverse/tides/
-          (cd pack && zip -r "../flipverse-$version-sd-card.zip" .)
+          mkdir -p assets
+          for firmware in official unleashed momentum; do
+            # Pack a decompresser a la racine de la carte SD : apps/Flipverse/ et apps_data/flipverse/
+            pack="pack-$firmware"
+            mkdir -p "$pack/apps/Flipverse" "$pack/apps_data/flipverse/tides"
+            cp fap/fap-$firmware/apps/*.fap "$pack/apps/Flipverse/"
+            cp data/tle.txt data/tle_ham.txt "$pack/apps_data/flipverse/"
+            cp data/tides/README.txt "$pack/apps_data/flipverse/tides/"
+            (cd "$pack" && zip -r "../assets/flipverse-$version-$firmware-sd-card.zip" .)
+            # Chaque app seule : <appid>-<firmware>.fap
+            for f in fap/fap-$firmware/apps/*.fap; do
+              cp "$f" "assets/$(basename "$f" .fap)-$firmware.fap"
+            done
+          done
+          ls -l assets
 
       - name: Publish release
-        if: steps.version.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="${{ steps.version.outputs.tag }}"
+          tag="${{ needs.version.outputs.tag }}"
           version="${tag#v}"
-          python3 tools/version.py notes "$version" > notes.md
+          api() { cat "fap/fap-$1/api-version.txt"; }
+          {
+            echo "## Quel fichier télécharger"
+            echo
+            echo "Un \`.fap\` ne se lance que sur le firmware pour lequel il a été compilé (même version d'API)."
+            echo
+            echo "| Firmware | Pack carte SD | Une app | API |"
+            echo "| --- | --- | --- | --- |"
+            echo "| Officiel | \`flipverse-$version-official-sd-card.zip\` | \`<app>-official.fap\` | $(api official) |"
+            echo "| Unleashed | \`flipverse-$version-unleashed-sd-card.zip\` | \`<app>-unleashed.fap\` | $(api unleashed) |"
+            echo "| Momentum | \`flipverse-$version-momentum-sd-card.zip\` | \`<app>-momentum.fap\` | $(api momentum) |"
+            echo
+            echo "Installation détaillée : [README](https://github.com/$GITHUB_REPOSITORY#installation)."
+            echo
+            python3 tools/version.py notes "$version"
+          } > notes.md
+          cat notes.md
           # Sur un tag pousse, il existe deja ; depuis main, la release le cree sur ce commit
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then
             target="--verify-tag"
           else
             target="--target=$GITHUB_SHA"
           fi
-          gh release create "$tag" "flipverse-$version-sd-card.zip" dist/*.fap data/tle.txt data/tle_ham.txt emulator/dist/flipverse-emulator.html \
+          gh release create "$tag" assets/* data/tle.txt data/tle_ham.txt emulator/dist/flipverse-emulator.html \
             --title "Flipverse $version" \
             --notes-file notes.md \
             "$target" \

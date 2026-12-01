@@ -1,0 +1,57 @@
+name: FAP per firmware
+
+# Workflow reutilisable (release.yml, update-data.yml) : compile les dix-huit .fap une fois par
+# firmware. Un .fap ne se lance que sur un firmware de la meme version d'API, et les firmwares
+# n'en sont pas tous au meme point (decembre 2026 : Momentum API 87, officiel et Unleashed
+# API 88), d'ou une build par firmware.
+#
+# Pour chaque firmware, un artifact fap-<firmware> contient :
+#   apps/<appid>.fap        les .fap sous leur nom normal (pour le pack carte SD)
+#   api-version.txt         la version d'API du SDK utilise (pour les notes de release)
+# Les cles de firmware (official, unleashed, momentum) donnent les noms des fichiers publies.
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit a compiler (par defaut celui du workflow appelant)
+        type: string
+        default: ""
+
+jobs:
+  fap:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - firmware: official
+            index-url: https://update.flipperzero.one/firmware/directory.json
+          - firmware: unleashed
+            index-url: https://up.unleashedflip.com/directory.json
+          - firmware: momentum
+            index-url: https://up.momentum-fw.dev/firmware/directory.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Build with ufbt (${{ matrix.firmware }} SDK)
+        uses: flipperdevices/flipperzero-ufbt-action@v0.1
+        id: build-app
+        with:
+          sdk-channel: release
+          sdk-index-url: ${{ matrix.index-url }}
+
+      - name: Collect .fap files
+        run: |
+          mkdir -p "out/apps"
+          cp dist/*.fap out/apps/
+          echo "${{ steps.build-app.outputs.api-version }}" > out/api-version.txt
+          echo "${{ matrix.firmware }}: API ${{ steps.build-app.outputs.api-version }}, $(ls out/apps | wc -l) .fap"
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: fap-${{ matrix.firmware }}
+          path: out/
